@@ -8,6 +8,7 @@ import { TextArea } from '@/components/ui/Field';
 import type { FinalGrade } from '@/lib/gradebookApi';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import { HomeworkResultsPanel } from './HomeworkResultsPanel';
 import { backTarget } from '@/lib/fillControlModel';
 import { FillControlPanel } from '@/components/fillControl/FillControlPanel';
 import { useFillControlSummary } from '@/hooks/fillControlQueries';
@@ -88,7 +89,7 @@ import {
 } from '@/lib/attestationModel';
 import { finalValueOptions, QuarterFinalsTable } from './QuarterFinalsTable';
 
-type JournalTab = 'JOURNAL' | 'FINALS' | 'YEAR_FINALS' | 'UNFILLED';
+type JournalTab = 'JOURNAL' | 'FINALS' | 'YEAR_FINALS' | 'UNFILLED' | 'RESULTS';
 
 /**
  * Журнал оценок и итоги четверти (Figma 2098:428, 2098:1324).
@@ -120,7 +121,7 @@ export function JournalPage() {
   const periods = useMemo(() => context?.periods ?? [], [context]);
   const months = useMemo(() => monthOptionsOf(periods), [periods]);
 
-  const tab: JournalTab = params.get('tab') === 'year-finals' ? 'YEAR_FINALS' : params.get('tab') === 'finals' ? 'FINALS' : params.get('tab') === 'unfilled' ? 'UNFILLED' : 'JOURNAL';
+  const tab: JournalTab = params.get('tab') === 'year-finals' ? 'YEAR_FINALS' : params.get('tab') === 'finals' ? 'FINALS' : params.get('tab') === 'unfilled' ? 'UNFILLED' : params.get('tab') === 'results' ? 'RESULTS' : 'JOURNAL';
   // «Месяц» — окно внутри четверти, поэтому у итогов его нет: итог выставляют за четверть.
   const window: JournalWindow = params.get('window') === 'month' ? 'MONTH' : 'PERIOD';
 
@@ -189,10 +190,20 @@ export function JournalPage() {
   }
 
   const onTab = (next: JournalTab) =>
-    patch({ tab: next === 'FINALS' ? 'finals' : next === 'YEAR_FINALS' ? 'year-finals' : next === 'UNFILLED' ? 'unfilled' : null });
+    patch({ tab: next === 'FINALS' ? 'finals' : next === 'YEAR_FINALS' ? 'year-finals' : next === 'UNFILLED' ? 'unfilled' : next === 'RESULTS' ? 'results' : null });
 
   // «Незаполненное» не зависит от выбора класса и предмета журнала: список приходит от сервера
   // по области пользователя, поэтому ждать контекст журнала ему незачем.
+  // «Результаты ДЗ и тестов» — своя выборка по области пользователя, как и «Незаполненное»:
+  // выбор класса и предмета журнала ей не нужен.
+  if (tab === 'RESULTS') {
+    return (
+      <JournalShell tab={tab} onTab={onTab}>
+        <HomeworkResultsPanel />
+      </JournalShell>
+    );
+  }
+
   if (tab === 'UNFILLED') {
     return (
       <JournalShell tab={tab} onTab={onTab}>
@@ -972,6 +983,7 @@ function JournalShell({
           <TabsTrigger value="FINALS">{finalsLabel}</TabsTrigger>
           <TabsTrigger value="YEAR_FINALS">Итоги года и экзамены</TabsTrigger>
           <TabsTrigger value="UNFILLED" count={unfilled.data?.lessons}>Незаполненное</TabsTrigger>
+          <TabsTrigger value="RESULTS">Результаты ДЗ и тестов</TabsTrigger>
         </TabsList>
         {/* Отступ между фильтрами и таблицей: без него карточка таблицы прилипала к полям. */}
         <TabsContent value={tab} className="mt-5 flex flex-col gap-5">

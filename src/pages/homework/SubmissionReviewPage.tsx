@@ -15,8 +15,9 @@ import { homeworkApi, type Attempt, type ReviewDecision } from '@/lib/homeworkAp
 import { AttachmentChip, AttachmentGallery } from './AttachmentLink';
 import { SUBMISSION_STATUS_LABELS, SUBMISSION_STATUS_TONES } from './homeworkModel';
 
-import { useHomeworkGrades, useHomeworkQuestions, useStudentAnswers } from '@/hooks/queries';
-import { SubmissionGradeBlock } from './SubmissionGradeBlock';
+import { useHomeworkGrades, useHomeworkQuestions, useHomeworkValueMode, useStudentAnswers } from '@/hooks/queries';
+import { useHomeworkResultsOf } from '@/hooks/homeworkResultQueries';
+import { SubmissionResultBlock } from './SubmissionResultBlock';
 import { HomeworkTestAnswerReview } from './HomeworkTestAnswerReview';
 import { SubmissionAiReview } from './SubmissionAiReview';
 import { SubmissionAntiCheat } from './SubmissionAntiCheat';
@@ -33,7 +34,8 @@ const PHOTO_LIMIT = 5;
  * перезагружает работу, чтобы учитель решал уже по актуальной версии.
  *
  * Для теста эта страница показывает разбор по вопросам, но не смешивает его с оценкой
- * в журнале: балл за ответ остаётся решением учителя, а Grade ставится отдельным блоком.
+ * в журнале: балл за ответ остаётся решением учителя, а результат работы подтверждается
+ * отдельным блоком — с выбором, вносить ли его в основной журнал.
  */
 export function SubmissionReviewPage() {
   const { homeworkId, studentProfileId } = useParams<{ homeworkId: string; studentProfileId: string }>();
@@ -106,6 +108,14 @@ export function SubmissionReviewPage() {
     (row) => row.studentProfileId === studentId && !row.deleted,
   );
 
+  // Принять работу можно только с подтверждённым результатом — правило сервера
+  // (HOMEWORK_RESULT_REQUIRED). Нужно ли оно для этого задания, говорит value-mode: за задание
+  // 1 класса оценку не ставят, и там «Выполнено» доступно как раньше. Кэш общий с блоком результата.
+  const valueModeQuery = useHomeworkValueMode(Number.isFinite(id) ? id : null);
+  const resultsQuery = useHomeworkResultsOf(Number.isFinite(id) ? id : null);
+  const hasResult = (resultsQuery.data ?? []).some((row) => row.studentProfileId === studentId);
+  const resultMissing = valueModeQuery.data?.resultRequiredToAccept === true && !hasResult;
+
   const review = useMutation({
     mutationFn: (decision: ReviewDecision) => {
       const attemptId = submission?.currentAttempt?.id;
@@ -130,11 +140,14 @@ export function SubmissionReviewPage() {
     },
     onError: (error) => {
       setConfirm(null);
-      if (error instanceof ApiError && error.status === 409) {
+      // Не всякий 409 — новая версия работы: так же сервер отказывает без результата
+      // (HOMEWORK_RESULT_REQUIRED) и при оценке без решения о ней (GRADE_ACTION_REQUIRED).
+      if (error instanceof ApiError && error.code === 'HOMEWORK_WORK_UPDATED') {
         toast.error('Ученик прислал новую версию — работа обновлена, посмотрите её заново');
         void submissionQuery.refetch();
         return;
       }
+      if (error instanceof ApiError && error.code === 'HOMEWORK_RESULT_REQUIRED') void resultsQuery.refetch();
       toast.error(error instanceof ApiError ? error.message : 'Не удалось сохранить решение');
     },
   });
@@ -274,7 +287,12 @@ export function SubmissionReviewPage() {
         Отправка для оценки тоже не обязательна — достаточно быть получателем задания,
         и «двойка за несданное» это нормальный случай, а не край.
       */}
-      <SubmissionGradeBlock homeworkId={id} studentProfileId={studentId} withAiSuggestion={current?.id != null} />
+      <SubmissionResultBlock
+        homeworkId={id}
+        studentProfileId={studentId}
+        attemptId={current?.id ?? null}
+        withAiSuggestion={current?.id != null}
+      />
 
       {canDecide && (
         <section className="card flex flex-col gap-4 p-5">
@@ -334,11 +352,16 @@ export function SubmissionReviewPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {resultMissing && (
+              <p className="mr-auto text-13 text-muted">
+                Чтобы принять работу, сначала подтвердите результат в блоке «Результат работы».
+              </p>
+            )}
             <Button variant="secondary" onClick={() => setConfirm('RETURNED')} disabled={busy}>
               Вернуть
             </Button>
-            <Button onClick={() => setConfirm('DONE')} disabled={busy}>
+            <Button onClick={() => setConfirm('DONE')} disabled={busy || resultMissing}>
               Выполнено
             </Button>
           </div>
