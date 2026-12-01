@@ -623,7 +623,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_18"];
+        get: operations["history_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -671,7 +671,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_41"];
+        get: operations["list_42"];
         put?: never;
         post?: never;
         delete?: never;
@@ -687,7 +687,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_40"];
+        get: operations["list_41"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1589,7 +1589,7 @@ export interface paths {
             cookie?: never;
         };
         /** История классных руководителей, включая архивный класс */
-        get: operations["history_17"];
+        get: operations["history_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2411,7 +2411,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["confirm_1"];
+        post: operations["confirm_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2441,7 +2441,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_16"];
+        get: operations["history_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2649,7 +2649,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_15"];
+        get: operations["history_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2937,7 +2937,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_14"];
+        get: operations["history_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3020,7 +3020,7 @@ export interface paths {
             cookie?: never;
         };
         /** Все версии права, новые сверху */
-        get: operations["history_13"];
+        get: operations["history_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3440,7 +3440,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_39"];
+        get: operations["list_40"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3472,7 +3472,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_38"];
+        get: operations["list_39"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3840,7 +3840,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_37"];
+        get: operations["list_38"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3920,7 +3920,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_36"];
+        get: operations["list_37"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4144,7 +4144,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_35"];
+        get: operations["list_36"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4240,7 +4240,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_12"];
+        get: operations["history_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4976,7 +4976,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["my_5"];
+        get: operations["my_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5072,7 +5072,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_11"];
+        get: operations["history_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5136,7 +5136,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["my_4"];
+        get: operations["my_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5200,7 +5200,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_10"];
+        get: operations["history_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5312,7 +5312,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_9"];
+        get: operations["history_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5474,7 +5474,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["history_8"];
+        get: operations["history_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5668,6 +5668,38 @@ export interface paths {
         };
         get?: never;
         put: operations["setStudents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_35"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework-results/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["my_4"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -6069,6 +6101,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["regenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["forHomework"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/results/{studentProfileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["confirm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/results/{studentProfileId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/results/{studentProfileId}/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addToJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/results/{studentProfileId}/journal/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["removeFromJournal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10011,7 +10123,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["confirm"];
+        post: operations["confirm_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14695,6 +14807,7 @@ export interface components {
         GradeValueModeView: {
             /** @enum {string} */
             defaultWorkType?: "FORMATIVE" | "LESSON_WORK" | "ORAL_ANSWER" | "BOARD_WORK" | "INDEPENDENT_WORK" | "CONTROL_WORK" | "TEST" | "PRACTICAL_OR_LAB" | "PROJECT_OR_PRESENTATION" | "HOMEWORK" | "SUMMATIVE_SECTION" | "SUMMATIVE_TERM" | "OTHER" | "INTERMEDIATE_ASSESSMENT";
+            resultRequiredToAccept?: boolean;
             /** @enum {string} */
             valueMode?: "SCALE" | "POINTS";
             workTypes?: components["schemas"]["SheetWorkTypeView"][];
@@ -15208,6 +15321,19 @@ export interface components {
             id?: number;
             payload?: string;
         };
+        HomeworkLearnerResultView: {
+            /** Format: date-time */
+            confirmedAt?: string;
+            /** @enum {string} */
+            gradeType?: "FORMATIVE" | "LESSON_WORK" | "ORAL_ANSWER" | "BOARD_WORK" | "INDEPENDENT_WORK" | "CONTROL_WORK" | "TEST" | "PRACTICAL_OR_LAB" | "PROJECT_OR_PRESENTATION" | "HOMEWORK" | "SUMMATIVE_SECTION" | "SUMMATIVE_TERM" | "OTHER" | "INTERMEDIATE_ASSESSMENT";
+            /** Format: int64 */
+            homeworkId?: number;
+            inJournal?: boolean;
+            label?: string;
+            maxScore?: number;
+            scaleCode?: string;
+            score?: number;
+        };
         HomeworkLessonRefView: {
             /** Format: int64 */
             id?: number;
@@ -15287,6 +15413,116 @@ export interface components {
             totalCount?: number;
             /** @enum {string} */
             type?: "CLASS" | "SUBGROUP" | "TEMP_GROUP" | "STUDENTS";
+        };
+        HomeworkResultActions: {
+            blockedReason?: string;
+            canAddToJournal?: boolean;
+            canEdit?: boolean;
+            canRemoveFromJournal?: boolean;
+        };
+        HomeworkResultConfirmRequest: {
+            /** Format: int64 */
+            expectedAttemptId?: number;
+            /** Format: int64 */
+            expectedVersion?: number;
+            /** @enum {string} */
+            gradeType?: "FORMATIVE" | "LESSON_WORK" | "ORAL_ANSWER" | "BOARD_WORK" | "INDEPENDENT_WORK" | "CONTROL_WORK" | "TEST" | "PRACTICAL_OR_LAB" | "PROJECT_OR_PRESENTATION" | "HOMEWORK" | "SUMMATIVE_SECTION" | "SUMMATIVE_TERM" | "OTHER" | "INTERMEDIATE_ASSESSMENT";
+            maxScore?: number;
+            replaceJournalGrade?: boolean;
+            scaleCode?: string;
+            score?: number;
+            /** @enum {string} */
+            target: "JOURNAL" | "RESULTS_ONLY";
+        };
+        HomeworkResultHistoryView: {
+            /** @enum {string} */
+            action?: "CONFIRMED" | "UPDATED" | "ADDED_TO_JOURNAL" | "REMOVED_FROM_JOURNAL" | "IMPORTED";
+            actorName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            id?: number;
+            inJournalAfter?: boolean;
+            inJournalBefore?: boolean;
+            valueAfter?: string;
+            valueBefore?: string;
+        };
+        HomeworkResultJournalRequest: {
+            /** Format: int64 */
+            expectedVersion?: number;
+            replaceJournalGrade?: boolean;
+        };
+        HomeworkResultPageView: {
+            items?: components["schemas"]["HomeworkResultRowView"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        HomeworkResultRowView: {
+            actions?: components["schemas"]["HomeworkResultActions"];
+            /** Format: int64 */
+            classId?: number;
+            className?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            demo?: boolean;
+            groupName?: string;
+            /** Format: int64 */
+            homeworkId?: number;
+            homeworkTitle?: string;
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            journalGradeId?: number;
+            /** @enum {string} */
+            journalStatus?: "IN_JOURNAL" | "RESULTS_ONLY";
+            /** @enum {string} */
+            kind?: "HOMEWORK" | "TEST";
+            label?: string;
+            /** Format: int64 */
+            lessonId?: number;
+            maxScore?: number;
+            scaleCode?: string;
+            score?: number;
+            studentName?: string;
+            /** Format: int64 */
+            studentProfileId?: number;
+            /** Format: int64 */
+            subjectId?: number;
+            subjectName?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        HomeworkResultView: {
+            actions?: components["schemas"]["HomeworkResultActions"];
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: date-time */
+            confirmedAt?: string;
+            confirmedByName?: string;
+            /** @enum {string} */
+            gradeType?: "FORMATIVE" | "LESSON_WORK" | "ORAL_ANSWER" | "BOARD_WORK" | "INDEPENDENT_WORK" | "CONTROL_WORK" | "TEST" | "PRACTICAL_OR_LAB" | "PROJECT_OR_PRESENTATION" | "HOMEWORK" | "SUMMATIVE_SECTION" | "SUMMATIVE_TERM" | "OTHER" | "INTERMEDIATE_ASSESSMENT";
+            /** Format: int64 */
+            homeworkId?: number;
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            journalGradeId?: number;
+            /** @enum {string} */
+            journalStatus?: "IN_JOURNAL" | "RESULTS_ONLY";
+            label?: string;
+            maxScore?: number;
+            scaleCode?: string;
+            score?: number;
+            /** Format: int64 */
+            studentProfileId?: number;
+            /** Format: int64 */
+            version?: number;
         };
         HomeworkStudentView: {
             active?: boolean;
@@ -24659,7 +24895,7 @@ export interface operations {
             };
         };
     };
-    history_18: {
+    history_19: {
         parameters: {
             query?: never;
             header?: never;
@@ -24755,7 +24991,7 @@ export interface operations {
             };
         };
     };
-    list_41: {
+    list_42: {
         parameters: {
             query: {
                 accountId?: number;
@@ -24783,7 +25019,7 @@ export interface operations {
             };
         };
     };
-    list_40: {
+    list_41: {
         parameters: {
             query: {
                 stage?: "DRAFT" | "PENDING" | "APPROVED_PENDING_ACTIVATION" | "ACTIVE" | "REJECTED";
@@ -26536,7 +26772,7 @@ export interface operations {
             };
         };
     };
-    history_17: {
+    history_18: {
         parameters: {
             query?: {
                 page?: number;
@@ -28201,7 +28437,7 @@ export interface operations {
             };
         };
     };
-    confirm_1: {
+    confirm_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -28249,7 +28485,7 @@ export interface operations {
             };
         };
     };
-    history_16: {
+    history_17: {
         parameters: {
             query: {
                 entityType: "BELL_TEMPLATE" | "WORKING_DAYS" | "CALENDAR_EVENT" | "TEACHER_AVAILABILITY" | "GROUP_SET" | "SUBGROUP" | "LESSON_GENERATION";
@@ -28601,7 +28837,7 @@ export interface operations {
             };
         };
     };
-    history_15: {
+    history_16: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -29179,7 +29415,7 @@ export interface operations {
             };
         };
     };
-    history_14: {
+    history_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -29347,7 +29583,7 @@ export interface operations {
             };
         };
     };
-    history_13: {
+    history_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -30229,7 +30465,7 @@ export interface operations {
             };
         };
     };
-    list_39: {
+    list_40: {
         parameters: {
             query: {
                 academicYearId: number;
@@ -30279,7 +30515,7 @@ export interface operations {
             };
         };
     };
-    list_38: {
+    list_39: {
         parameters: {
             query: {
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -30983,7 +31219,7 @@ export interface operations {
             };
         };
     };
-    list_37: {
+    list_38: {
         parameters: {
             query: {
                 teacherProfileId?: number;
@@ -31124,7 +31360,7 @@ export interface operations {
             };
         };
     };
-    list_36: {
+    list_37: {
         parameters: {
             query?: {
                 grade?: string;
@@ -31489,7 +31725,7 @@ export interface operations {
             };
         };
     };
-    list_35: {
+    list_36: {
         parameters: {
             query: {
                 classId: number;
@@ -31661,7 +31897,7 @@ export interface operations {
             };
         };
     };
-    history_12: {
+    history_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -32845,7 +33081,7 @@ export interface operations {
             };
         };
     };
-    my_5: {
+    my_6: {
         parameters: {
             query: {
                 academicYearId: number;
@@ -32994,7 +33230,7 @@ export interface operations {
             };
         };
     };
-    history_11: {
+    history_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -33086,7 +33322,7 @@ export interface operations {
             };
         };
     };
-    my_4: {
+    my_5: {
         parameters: {
             query?: {
                 childStudentProfileId?: number;
@@ -33205,7 +33441,7 @@ export interface operations {
             };
         };
     };
-    history_10: {
+    history_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -33379,7 +33615,7 @@ export interface operations {
             };
         };
     };
-    history_9: {
+    history_10: {
         parameters: {
             query: {
                 subjectId: number;
@@ -33646,7 +33882,7 @@ export interface operations {
             };
         };
     };
-    history_8: {
+    history_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -34054,6 +34290,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeworkGroupView"];
+                };
+            };
+        };
+    };
+    list_35: {
+        parameters: {
+            query?: {
+                classId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                from?: string;
+                to?: string;
+                kind?: "HOMEWORK" | "TEST";
+                journalStatus?: "IN_JOURNAL" | "RESULTS_ONLY";
+                q?: string;
+                sort?: string;
+                includeDemo?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultPageView"];
+                };
+            };
+        };
+    };
+    my_4: {
+        parameters: {
+            query: {
+                homeworkIds: number[];
+                childStudentProfileId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkLearnerResultView"][];
                 };
             };
         };
@@ -34748,6 +35040,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeworkAiJobView"];
+                };
+            };
+        };
+    };
+    forHomework: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultView"][];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+                studentProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkResultConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultView"];
+                };
+            };
+        };
+    };
+    history_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+                studentProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultHistoryView"][];
+                };
+            };
+        };
+    };
+    addToJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+                studentProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HomeworkResultJournalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultView"];
+                };
+            };
+        };
+    };
+    removeFromJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+                studentProfileId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HomeworkResultJournalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkResultView"];
                 };
             };
         };
@@ -43104,7 +43522,7 @@ export interface operations {
             };
         };
     };
-    confirm: {
+    confirm_1: {
         parameters: {
             query?: never;
             header: {

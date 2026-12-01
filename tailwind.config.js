@@ -104,10 +104,9 @@ export default {
         },
       },
       fontFamily: {
-        // ВНИМАНИЕ: в макете шрифт Geist (Regular/Medium/SemiBold/Bold).
-        // Здесь оставлен Inter — Geist не добавлен в зависимости,
-        // подстановка сломала бы рендер. Решение по шрифту не принято.
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        // Geist — шрифт макета (Figma). Грузится с Google Fonts в index.html, с кириллицей
+        // (в т. ч. казахские буквы — подмножество cyrillic-ext).
+        sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       fontSize: {
         26: 'var(--text-26)',
