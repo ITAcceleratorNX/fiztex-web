@@ -160,6 +160,7 @@ describe('маршрутизация по роли', () => {
       '/feedback',
       '/service',
       '/teacher-requests',
+      '/action-journal',
     ]);
 
     const admin = navSectionsForRole('ADMIN').flatMap((s) => s.items.flatMap((i) => i.children?.map((child) => child.to) ?? [i.to]));

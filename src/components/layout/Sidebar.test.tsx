@@ -169,7 +169,7 @@ describe('Sidebar — группы-аккордеон', () => {
     const group = screen.getByRole('button', { name: /Управление школой/i });
     expect(group).toHaveAttribute('aria-expanded', 'false');
     // Число — единственное, что закрытая группа может сказать о себе.
-    expect(within(group).getByText('9')).toBeInTheDocument();
+    expect(within(group).getByText('10')).toBeInTheDocument();
     expect(within(nav()).queryByRole('link', { name: 'Классы' })).not.toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe('Sidebar — контраст и клавиатурный фокус', 
     const group = screen.getByRole('button', { name: /Управление школой/i });
 
     expect(group).toHaveClass('text-sidebar-heading', 'hover:text-white/80', 'focus-visible:ring-2');
-    expect(within(group).getByText('9')).toHaveClass('text-sidebar-heading');
+    expect(within(group).getByText('10')).toHaveClass('text-sidebar-heading');
   });
 
   it('сохраняет контраст подпунктов на раскрытой светлой подложке', () => {

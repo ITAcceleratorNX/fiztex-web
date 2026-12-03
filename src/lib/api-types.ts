@@ -920,6 +920,550 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/action-journal/archive/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalArchiveSummary_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/catalog/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalogDetails_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/events/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["event_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/events/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenDetails_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestActionJournalExport_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/exports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/exports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadActionJournalExport_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/filter-options/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalFilterOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/filter-values/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["filterValues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["groups_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/groups/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenGroups_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/groups/{groupBy}/{groupKey}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["groupEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/groups/{groupBy}/{key}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenTimeline_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/import-jobs/preflight/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalImportJobsPreflight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/import-jobs/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalImportJobsSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/import-jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalImportJobsStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/import-jobs/{id}/quarantine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalImportJobsQuarantine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/import-jobs/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalImportJobsCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/imports/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preferences"];
+        put: operations["preferences_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalRetentionPolicy"];
+        put: operations["ActionJournalRetentionSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ActionJournalRetentionHolds"];
+        put?: never;
+        post: operations["ActionJournalRetentionHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/holds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ActionJournalRetentionRelease"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalRetentionPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/previews/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalRetentionConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["archiveSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/settings/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archivePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/retention/settings/previews/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archiveConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/saved-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalSavedFilters_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/saved-filters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["actionJournalSaveFilter_1"];
+        post?: never;
+        delete: operations["actionJournalDeleteFilter_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/action-journal/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/admissions/announcements": {
         parameters: {
             query?: never;
@@ -4089,6 +4633,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admissions/attempts/{attemptId}/interaction-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalInteractionStartAdmissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admissions/attempts/{attemptId}/interaction-sessions/{sessionId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalInteractionIngestAdmissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admissions/attempts/{attemptId}/submit": {
         parameters: {
             query?: never;
@@ -5925,6 +6501,38 @@ export interface paths {
         get: operations["valueMode"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/interaction-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalInteractionStartHomework"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/homework/{homeworkId}/interaction-sessions/{sessionId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActionJournalInteractionIngestHomework"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9470,6 +10078,326 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teacher/action-journal/archive/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalArchiveSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/catalog/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalogDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["events_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/events/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenEvents_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["event"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/events/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestActionJournalExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/exports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/exports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadActionJournalExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/filter-options/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalFilterOptions_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/filter-values/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["filterValues_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/groups/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/groups/{groupBy}/{groupKey}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["groupEvents_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/groups/{groupBy}/{key}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preferences_2"];
+        put: operations["preferences_3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/saved-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalSavedFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/saved-filters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["actionJournalSaveFilter"];
+        post?: never;
+        delete: operations["actionJournalDeleteFilter"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/action-journal/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["actionJournalScreenSummary_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teacher/ai-reports": {
         parameters: {
             query?: never;
@@ -11839,6 +12767,510 @@ export interface components {
             id?: number;
             name?: string;
         };
+        ActionJournalActor: {
+            /** Format: int64 */
+            id?: number;
+            kind?: string;
+            label?: string;
+            role?: string;
+        };
+        ActionJournalArchiveOverview: {
+            /** Format: int64 */
+            archived?: number;
+            /** Format: int64 */
+            current?: number;
+            /** Format: int64 */
+            policyRevision?: number;
+            policyState?: string;
+            timezone?: string;
+        };
+        ActionJournalArchivePreview: {
+            /** Format: int64 */
+            appliedRevision?: number;
+            cleanupEnabled?: boolean;
+            /** Format: date-time */
+            confirmedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int64 */
+            holdRevision?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            revision?: number;
+            /** Format: int64 */
+            toArchive?: number;
+            /** Format: int64 */
+            toRestore?: number;
+        };
+        ActionJournalArchiveProposal: {
+            /** Format: int64 */
+            revision?: number;
+            rules?: {
+                [key: string]: number;
+            };
+        };
+        ActionJournalArchiveRule: {
+            /** Format: int32 */
+            amount?: number;
+            /** Format: int64 */
+            archived?: number;
+            /** Format: int64 */
+            held?: number;
+            key?: string;
+            label?: string;
+            /** Format: int32 */
+            maximum?: number;
+            /** Format: int32 */
+            minimum?: number;
+            /** Format: int32 */
+            suggested?: number;
+            /** Format: int64 */
+            total?: number;
+            unit?: string;
+        };
+        ActionJournalArchiveSettings: {
+            /** Format: date-time */
+            activatedAt?: string;
+            cleanupEnabled?: boolean;
+            /** Format: int64 */
+            revision?: number;
+            rules?: components["schemas"]["ActionJournalArchiveRule"][];
+            state?: string;
+            timezone?: string;
+            /** Format: int64 */
+            unconfiguredCount?: number;
+        };
+        ActionJournalCatalogEntry: {
+            category?: string;
+            code?: string;
+            module?: string;
+            objectType?: string;
+            outcome?: string;
+            retentionClass?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+        };
+        ActionJournalClientSignal: {
+            /** Format: uuid */
+            clientEventId?: string;
+            /** Format: date-time */
+            clientTime?: string;
+            /** Format: int64 */
+            questionId?: number;
+            /** Format: int64 */
+            sequence?: number;
+            type?: string;
+        };
+        ActionJournalContext: {
+            /** Format: int64 */
+            academicYearId?: number;
+            /** Format: int64 */
+            classId?: number;
+            /** Format: int64 */
+            homeworkId?: number;
+            /** Format: int64 */
+            lessonId?: number;
+            /** Format: date */
+            objectDate?: string;
+            quality?: string;
+            /** Format: int64 */
+            studentProfileId?: number;
+            /** Format: int64 */
+            subgroupId?: number;
+            /** Format: int64 */
+            subjectId?: number;
+        };
+        ActionJournalEventView: {
+            actor?: components["schemas"]["ActionJournalActor"];
+            after?: components["schemas"]["JsonNode"];
+            before?: components["schemas"]["JsonNode"];
+            category?: string;
+            channel?: string;
+            context?: components["schemas"]["ActionJournalContext"];
+            /** Format: uuid */
+            eventId?: string;
+            eventType?: string;
+            module?: string;
+            objectId?: string;
+            objectLabel?: string;
+            objectType?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: uuid */
+            operationId?: string;
+            outcome?: string;
+            provenance?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            retentionClass?: string;
+            /** Format: int32 */
+            schemaVersion?: number;
+            /** Format: uuid */
+            schoolId?: string;
+            source?: components["schemas"]["ActionJournalSource"];
+        };
+        ActionJournalExportJob: {
+            /** Format: date-time */
+            createdAt?: string;
+            errorCode?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            rowCount?: number;
+            status?: string;
+        };
+        ActionJournalExportRequest: {
+            extra?: components["schemas"]["ActionJournalScreenFilter"];
+            filter: components["schemas"]["ActionJournalFilter"];
+            /** @enum {string} */
+            provenance: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string} */
+            view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+        };
+        ActionJournalFilter: {
+            /** Format: int64 */
+            academicYearId?: number;
+            /** Format: int64 */
+            actorId?: number;
+            actorKind?: string;
+            category?: string;
+            /** Format: int64 */
+            classId?: number;
+            eventType?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: int64 */
+            homeworkId?: number;
+            /** Format: int64 */
+            lessonId?: number;
+            module?: string;
+            objectId?: string;
+            objectType?: string;
+            /** Format: uuid */
+            operationId?: string;
+            outcome?: string;
+            search?: string;
+            /** Format: int64 */
+            studentProfileId?: number;
+            /** Format: int64 */
+            subgroupId?: number;
+            /** Format: int64 */
+            subjectId?: number;
+            /** Format: date */
+            to?: string;
+        };
+        ActionJournalFilterOption: {
+            actorKind?: string;
+            label?: string;
+            labelOrigin?: string;
+            namespace?: string;
+            objectType?: string;
+            value?: string;
+        };
+        ActionJournalFilterOptionPage: {
+            hasMore?: boolean;
+            items?: components["schemas"]["ActionJournalFilterOption"][];
+            nextCursor?: string;
+        };
+        ActionJournalGroup: {
+            key?: string;
+            /** Format: date-time */
+            lastOccurredAt?: string;
+            outcome?: string;
+            /** Format: uuid */
+            positionId?: string;
+            /** Format: int64 */
+            visibleCount?: number;
+        };
+        ActionJournalImportJob: {
+            /** Format: int64 */
+            afterId?: number;
+            /** Format: int64 */
+            existing?: number;
+            /** Format: int64 */
+            highWater?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            inserted?: number;
+            /** Format: int32 */
+            pass?: number;
+            /** Format: int64 */
+            quarantined?: number;
+            source?: string;
+            /** Format: int64 */
+            sourceRows?: number;
+            status?: string;
+        };
+        ActionJournalImportPreflight: {
+            dryRun?: boolean;
+            /** Format: int64 */
+            highWater?: number;
+            provenance?: string;
+            /** Format: int64 */
+            rows?: number;
+            source?: string;
+        };
+        ActionJournalImportQuarantine: {
+            errorCode?: string;
+            /** Format: int64 */
+            sourceId?: number;
+        };
+        ActionJournalInteractionSession: {
+            /** Format: int64 */
+            attemptId?: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: uuid */
+            id?: string;
+        };
+        ActionJournalPreferences: {
+            columns?: ("TIME" | "ACTOR" | "MODULE" | "EVENT" | "OBJECT" | "OUTCOME" | "CONTEXT" | "PROVENANCE")[];
+            /** @enum {string} */
+            groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int64 */
+            version?: number;
+        };
+        ActionJournalRetentionPolicy: {
+            cleanupEnabled?: boolean;
+            /** Format: int64 */
+            revision?: number;
+            rules?: {
+                [key: string]: components["schemas"]["Bounds"];
+            };
+            state?: string;
+        };
+        ActionJournalRetentionPreview: {
+            cleanupEnabled?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            eligibleForArchive?: number;
+            /** Format: int64 */
+            holdRevision?: number;
+            /** Format: uuid */
+            id?: string;
+            /** Format: int64 */
+            policyRevision?: number;
+        };
+        ActionJournalSavedFilter: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            state?: components["schemas"]["ActionJournalSavedFilterState"];
+            /** Format: date-time */
+            updatedAt?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        ActionJournalSavedFilterSave: {
+            name?: string;
+            state?: components["schemas"]["ActionJournalSavedFilterState"];
+            /** Format: int64 */
+            version?: number;
+        };
+        ActionJournalSavedFilterState: {
+            extra?: components["schemas"]["ActionJournalScreenFilter"];
+            filter?: components["schemas"]["ActionJournalFilter"];
+            /** @enum {string} */
+            groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+            /** Format: int32 */
+            pageSize?: number;
+            period?: string;
+            /** @enum {string} */
+            provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            /** @enum {string} */
+            view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+        };
+        ActionJournalScreenActor: {
+            /** Format: int64 */
+            id?: number;
+            kind?: string;
+            name?: string;
+            nameOrigin?: string;
+            role?: string;
+            roleLabel?: string;
+            self?: boolean;
+        };
+        ActionJournalScreenAttempt: {
+            /** Format: date-time */
+            finishedAt?: string;
+            id?: string;
+            learner?: string;
+            /** Format: double */
+            maximum?: number;
+            metadataOrigin?: string;
+            namespace?: string;
+            /** Format: int32 */
+            number?: number;
+            /** Format: double */
+            score?: number;
+            /** Format: date-time */
+            startedAt?: string;
+            status?: string;
+            telemetryState?: string;
+            title?: string;
+            variant?: string;
+        };
+        ActionJournalScreenChange: {
+            after?: components["schemas"]["JsonNode"];
+            afterState?: string;
+            before?: components["schemas"]["JsonNode"];
+            beforeState?: string;
+            field?: string;
+            label?: string;
+        };
+        ActionJournalScreenEvent: {
+            actor?: components["schemas"]["ActionJournalScreenActor"];
+            attempt?: components["schemas"]["ActionJournalScreenAttempt"];
+            changes?: components["schemas"]["ActionJournalScreenChange"][];
+            context?: {
+                [key: string]: components["schemas"]["ActionJournalScreenLabel"];
+            };
+            event?: components["schemas"]["ActionJournalEventView"];
+            moduleLabel?: string;
+            object?: components["schemas"]["ActionJournalScreenObjectInfo"];
+            outcomeLabel?: string;
+            reason?: string;
+            requestedBy?: components["schemas"]["ActionJournalScreenActor"];
+            sourceLabel?: string;
+            timezone?: string;
+            title?: string;
+        };
+        ActionJournalScreenEventPage: {
+            counts?: components["schemas"]["ActionJournalScreenTotals"];
+            items?: components["schemas"]["ActionJournalScreenEvent"][];
+            pagination?: components["schemas"]["ActionJournalScreenPagination"];
+        };
+        ActionJournalScreenFilter: {
+            actorRole?: string;
+            /** Format: int64 */
+            attemptId?: number;
+            attemptNamespace?: string;
+            categories?: string[];
+            channel?: string;
+            /** @enum {string} */
+            history?: "CURRENT" | "ARCHIVE" | "ALL";
+            /** Format: date */
+            lessonDate?: string;
+            modules?: string[];
+            outcomes?: string[];
+            /** @enum {string} */
+            scope?: "ALL_AVAILABLE" | "MY_CLASS";
+            sourceNamespace?: string;
+        };
+        ActionJournalScreenGroup: {
+            actor?: components["schemas"]["ActionJournalScreenActor"];
+            attempt?: components["schemas"]["ActionJournalScreenAttempt"];
+            context?: {
+                [key: string]: components["schemas"]["ActionJournalScreenLabel"];
+            };
+            /** Format: date-time */
+            firstOccurredAt?: string;
+            /** @enum {string} */
+            groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+            key?: string;
+            /** Format: date-time */
+            lastOccurredAt?: string;
+            moduleLabel?: string;
+            outcome?: string;
+            outcomes?: components["schemas"]["ActionJournalScreenOutcomes"];
+            participantName?: string;
+            singleEvent?: components["schemas"]["ActionJournalScreenEvent"];
+            standalone?: boolean;
+            title?: string;
+            /** Format: int64 */
+            visibleCount?: number;
+        };
+        ActionJournalScreenGroupPage: {
+            counts?: components["schemas"]["ActionJournalScreenTotals"];
+            items?: components["schemas"]["ActionJournalScreenGroup"][];
+            pagination?: components["schemas"]["ActionJournalScreenPagination"];
+        };
+        ActionJournalScreenLabel: {
+            origin?: string;
+            value?: string;
+        };
+        ActionJournalScreenNavigation: {
+            kind?: string;
+            parameters?: {
+                [key: string]: string;
+            };
+        };
+        ActionJournalScreenObjectInfo: {
+            explanation?: string;
+            label?: string;
+            navigation?: components["schemas"]["ActionJournalScreenNavigation"];
+            status?: string;
+        };
+        ActionJournalScreenOutcomes: {
+            /** Format: int64 */
+            denied?: number;
+            /** Format: int64 */
+            failed?: number;
+            /** Format: int64 */
+            successful?: number;
+        };
+        ActionJournalScreenPagination: {
+            /** Format: int64 */
+            from?: number;
+            hasNext?: boolean;
+            hasPrevious?: boolean;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            to?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int64 */
+            totalPages?: number;
+        };
+        ActionJournalScreenTimeline: {
+            hasMore?: boolean;
+            items?: components["schemas"]["ActionJournalScreenEvent"][];
+            nextCursor?: string;
+            /** Format: int64 */
+            visibleCount?: number;
+        };
+        ActionJournalScreenTotals: {
+            /** Format: int64 */
+            activity?: number;
+            /** Format: int64 */
+            changes?: number;
+            /** Format: int64 */
+            denied?: number;
+            /** Format: int64 */
+            failed?: number;
+            /** Format: int64 */
+            successful?: number;
+            /** Format: int64 */
+            system?: number;
+            timezone?: string;
+            /** Format: int64 */
+            total?: number;
+        };
+        ActionJournalSignalAck: {
+            /** Format: uuid */
+            clientEventId?: string;
+            duplicate?: boolean;
+            /** Format: int64 */
+            sequence?: number;
+        };
+        ActionJournalSource: {
+            namespace?: string;
+            recordId?: string;
+        };
         ActivateByCodeRequest: {
             code?: string;
             password?: string;
@@ -13134,6 +14566,15 @@ export interface components {
             /** @enum {string} */
             type?: "AVAILABLE" | "UNAVAILABLE";
         };
+        BatchResult: {
+            /** Format: int32 */
+            existing?: number;
+            hasMore?: boolean;
+            /** Format: int32 */
+            inserted?: number;
+            /** Format: int64 */
+            nextAfterId?: number;
+        };
         BellScheduleTemplateView: {
             /** Format: int64 */
             academicYearId?: number;
@@ -13176,6 +14617,12 @@ export interface components {
         BindingReplacementView: {
             created?: components["schemas"]["TextbookBindingView"];
             ended?: components["schemas"]["TextbookBindingView"];
+        };
+        Bounds: {
+            /** Format: int32 */
+            maximumDays?: number;
+            /** Format: int32 */
+            minimumDays?: number;
         };
         CalendarEventTargetView: {
             /** Format: int64 */
@@ -14475,6 +15922,11 @@ export interface components {
             /** Format: date-time */
             writtenOffAt?: string;
         };
+        EventPage: {
+            hasMore?: boolean;
+            items?: components["schemas"]["ActionJournalEventView"][];
+            nextCursor?: string;
+        };
         EventSnapshotRunView: {
             sources?: components["schemas"]["SnapshotSourceResult"][];
         };
@@ -15000,7 +16452,7 @@ export interface components {
         };
         GradingPolicyHistoryView: {
             /** @enum {string} */
-            action?: "CREATE" | "UPDATE" | "ACTIVATE" | "RETIRE";
+            action?: "CREATE" | "UPDATE" | "ACTIVATE" | "DELETE" | "RETIRE";
             /** Format: int64 */
             actorId?: number;
             actorName?: string;
@@ -15050,6 +16502,11 @@ export interface components {
             workTypes?: components["schemas"]["PolicyWorkTypeDto"][];
             /** @enum {string} */
             yearMethod?: "AVERAGE_OF_PERIOD_FINALS";
+        };
+        GroupPage: {
+            hasMore?: boolean;
+            items?: components["schemas"]["ActionJournalGroup"][];
+            nextCursor?: string;
         };
         GroupSetRef: {
             /** Format: int64 */
@@ -15144,6 +16601,20 @@ export interface components {
             /** Format: int32 */
             number?: number;
             opening?: components["schemas"]["AttestationPeriodRefView"];
+        };
+        Hold: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            id?: string;
+            objectId?: string;
+            objectType?: string;
+            /** Format: date-time */
+            releasedAt?: string;
+        };
+        HoldRequest: {
+            objectId?: string;
+            objectType?: string;
         };
         HomeroomAssignmentView: {
             /** Format: int64 */
@@ -25390,6 +26861,1138 @@ export interface operations {
             };
         };
     };
+    actionJournalArchiveSummary_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalArchiveOverview"];
+                };
+            };
+        };
+    };
+    catalog_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    catalogDetails_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalCatalogEntry"][];
+                };
+            };
+        };
+    };
+    events: {
+        parameters: {
+            query?: {
+                gradeId?: number;
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenEvents: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenEventPage"];
+                };
+            };
+        };
+    };
+    event_1: {
+        parameters: {
+            query?: {
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalEventView"];
+                };
+            };
+        };
+    };
+    actionJournalScreenDetails_1: {
+        parameters: {
+            query?: {
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenEvent"];
+                };
+            };
+        };
+    };
+    requestActionJournalExport_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalExportJob"];
+                };
+            };
+        };
+    };
+    status_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalExportJob"];
+                };
+            };
+        };
+    };
+    downloadActionJournalExport_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    actionJournalFilterOptions: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                field: "MODULE" | "CATEGORY" | "EVENT_TYPE" | "OUTCOME" | "ACTOR_KIND" | "ACTOR_ID" | "ACADEMIC_YEAR_ID" | "CLASS_ID" | "SUBGROUP_ID" | "SUBJECT_ID" | "STUDENT_PROFILE_ID" | "LESSON_ID" | "HOMEWORK_ID" | "OBJECT_TYPE" | "OBJECT_ID" | "ATTEMPT_ID";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalFilterOptionPage"];
+                };
+            };
+        };
+    };
+    filterValues: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                after?: string;
+            };
+            header?: never;
+            path: {
+                field: "MODULE" | "CATEGORY" | "EVENT_TYPE" | "OUTCOME" | "ACTOR_KIND" | "ACTOR_ID" | "ACADEMIC_YEAR_ID" | "CLASS_ID" | "SUBGROUP_ID" | "SUBJECT_ID" | "STUDENT_PROFILE_ID" | "LESSON_ID" | "HOMEWORK_ID" | "OBJECT_TYPE" | "OBJECT_ID" | "ATTEMPT_ID";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    groups_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenGroups_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenGroupPage"];
+                };
+            };
+        };
+    };
+    groupEvents: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                groupBy: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                groupKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenTimeline_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                groupBy: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenTimeline"];
+                };
+            };
+        };
+    };
+    ActionJournalImportJobsPreflight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalImportPreflight"];
+                };
+            };
+        };
+    };
+    ActionJournalImportJobsSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    ActionJournalImportJobsStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalImportJob"];
+                };
+            };
+        };
+    };
+    ActionJournalImportJobsQuarantine: {
+        parameters: {
+            query?: {
+                afterId?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalImportQuarantine"][];
+                };
+            };
+        };
+    };
+    ActionJournalImportJobsCreate: {
+        parameters: {
+            query: {
+                requestId: string;
+            };
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalImportJob"];
+                };
+            };
+        };
+    };
+    importBatch: {
+        parameters: {
+            query?: {
+                afterId?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchResult"];
+                };
+            };
+        };
+    };
+    preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalPreferences"];
+                };
+            };
+        };
+    };
+    preferences_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalPreferences"];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalRetentionPolicy"];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalRetentionPolicy"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalRetentionPolicy"];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionHolds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hold"][];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoldRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hold"];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ActionJournalRetentionPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalRetentionPreview"];
+                };
+            };
+        };
+    };
+    ActionJournalRetentionConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalRetentionPreview"];
+                };
+            };
+        };
+    };
+    archiveSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalArchiveSettings"];
+                };
+            };
+        };
+    };
+    archivePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalArchiveProposal"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalArchivePreview"];
+                };
+            };
+        };
+    };
+    archiveConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalArchivePreview"];
+                };
+            };
+        };
+    };
+    actionJournalSavedFilters_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSavedFilter"][];
+                };
+            };
+        };
+    };
+    actionJournalSaveFilter_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalSavedFilterSave"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSavedFilter"];
+                };
+            };
+        };
+    };
+    actionJournalDeleteFilter_1: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    actionJournalScreenSummary: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenTotals"];
+                };
+            };
+        };
+    };
     list_26: {
         parameters: {
             query: {
@@ -31656,6 +34259,61 @@ export interface operations {
             };
         };
     };
+    ActionJournalInteractionStartAdmissions: {
+        parameters: {
+            query: {
+                requestId: string;
+            };
+            header: {
+                Authorization: string;
+            };
+            path: {
+                attemptId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalInteractionSession"];
+                };
+            };
+        };
+    };
+    ActionJournalInteractionIngestAdmissions: {
+        parameters: {
+            query?: never;
+            header: {
+                Authorization: string;
+            };
+            path: {
+                attemptId: number;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalClientSignal"][];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSignalAck"][];
+                };
+            };
+        };
+    };
     submit_3: {
         parameters: {
             query?: never;
@@ -34694,6 +37352,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradeValueModeView"];
+                };
+            };
+        };
+    };
+    ActionJournalInteractionStartHomework: {
+        parameters: {
+            query: {
+                requestId: string;
+            };
+            header?: never;
+            path: {
+                homeworkId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalInteractionSession"];
+                };
+            };
+        };
+    };
+    ActionJournalInteractionIngestHomework: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                homeworkId: number;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalClientSignal"][];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSignalAck"][];
                 };
             };
         };
@@ -42412,6 +45121,784 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeacherAchievementView"];
+                };
+            };
+        };
+    };
+    actionJournalArchiveSummary: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalArchiveOverview"];
+                };
+            };
+        };
+    };
+    catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    catalogDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalCatalogEntry"][];
+                };
+            };
+        };
+    };
+    events_1: {
+        parameters: {
+            query?: {
+                gradeId?: number;
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenEvents_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenEventPage"];
+                };
+            };
+        };
+    };
+    event: {
+        parameters: {
+            query?: {
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalEventView"];
+                };
+            };
+        };
+    };
+    actionJournalScreenDetails: {
+        parameters: {
+            query?: {
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenEvent"];
+                };
+            };
+        };
+    };
+    requestActionJournalExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalExportJob"];
+                };
+            };
+        };
+    };
+    status_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalExportJob"];
+                };
+            };
+        };
+    };
+    downloadActionJournalExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    actionJournalFilterOptions_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                field: "MODULE" | "CATEGORY" | "EVENT_TYPE" | "OUTCOME" | "ACTOR_KIND" | "ACTOR_ID" | "ACADEMIC_YEAR_ID" | "CLASS_ID" | "SUBGROUP_ID" | "SUBJECT_ID" | "STUDENT_PROFILE_ID" | "LESSON_ID" | "HOMEWORK_ID" | "OBJECT_TYPE" | "OBJECT_ID" | "ATTEMPT_ID";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalFilterOptionPage"];
+                };
+            };
+        };
+    };
+    filterValues_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                after?: string;
+            };
+            header?: never;
+            path: {
+                field: "MODULE" | "CATEGORY" | "EVENT_TYPE" | "OUTCOME" | "ACTOR_KIND" | "ACTOR_ID" | "ACADEMIC_YEAR_ID" | "CLASS_ID" | "SUBGROUP_ID" | "SUBJECT_ID" | "STUDENT_PROFILE_ID" | "LESSON_ID" | "HOMEWORK_ID" | "OBJECT_TYPE" | "OBJECT_ID" | "ATTEMPT_ID";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    groups: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenGroups: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                groupBy?: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenGroupPage"];
+                };
+            };
+        };
+    };
+    groupEvents_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                groupBy: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                groupKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+        };
+    };
+    actionJournalScreenTimeline: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                view?: "ALL" | "CHANGES" | "ACTIVITY" | "SYSTEM";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                groupBy: "OPERATION" | "LESSON" | "OBJECT" | "STUDENT" | "ACTOR" | "ATTEMPT";
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenTimeline"];
+                };
+            };
+        };
+    };
+    preferences_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalPreferences"];
+                };
+            };
+        };
+    };
+    preferences_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalPreferences"];
+                };
+            };
+        };
+    };
+    actionJournalSavedFilters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSavedFilter"][];
+                };
+            };
+        };
+    };
+    actionJournalSaveFilter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionJournalSavedFilterSave"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalSavedFilter"];
+                };
+            };
+        };
+    };
+    actionJournalDeleteFilter: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    actionJournalScreenSummary_1: {
+        parameters: {
+            query?: {
+                objectType?: string;
+                objectId?: string;
+                module?: string;
+                category?: string;
+                eventType?: string;
+                outcome?: string;
+                actorKind?: string;
+                actorId?: number;
+                academicYearId?: number;
+                classId?: number;
+                subgroupId?: number;
+                subjectId?: number;
+                studentProfileId?: number;
+                lessonId?: number;
+                homeworkId?: number;
+                operationId?: string;
+                from?: string;
+                to?: string;
+                search?: string;
+                modules?: string[];
+                categories?: string[];
+                outcomes?: string[];
+                actorRole?: string;
+                sourceNamespace?: string;
+                channel?: string;
+                attemptNamespace?: string;
+                attemptId?: number;
+                lessonDate?: string;
+                scope?: "ALL_AVAILABLE" | "MY_CLASS";
+                history?: "CURRENT" | "ARCHIVE" | "ALL";
+                provenance?: "OFFICIAL" | "DEMO" | "UNKNOWN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionJournalScreenTotals"];
                 };
             };
         };

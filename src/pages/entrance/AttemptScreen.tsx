@@ -9,6 +9,7 @@ import { TextArea } from '@/components/ui/Field';
 import { MathText } from '@/components/ui/MathText';
 import { QuestionFigure } from '@/components/ui/QuestionFigure';
 import { useAttemptEvents } from './useAttemptEvents';
+import { useQuestionObservations } from './useQuestionObservations';
 import { PhotoAnswerBlock } from './PhotoAnswerBlock';
 import { SaveStatusChip, type SaveStatus } from './SaveStatusChip';
 import type { AnswerPhotoRef, ApplicantView, AttemptDetail, AttemptQuestion } from '@/lib/entranceTypes';
@@ -107,6 +108,8 @@ export function AttemptScreen({
 
   const { contentHidden, resume, showTabSwitchWarning, dismissTabSwitchWarning } =
     useAttemptEvents(attemptId, !submitting, attempt.tabSwitchCount ?? 0, () => currentQuestionIdRef.current);
+
+  useQuestionObservations(attemptId, !submitting && !contentHidden, currentQuestionIdRef.current);
 
   useEffect(() => {
     const seed: Record<number, string> = {};

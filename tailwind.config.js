@@ -185,6 +185,7 @@ export default {
         'col-textbook-actions': '262px',
       },
       minWidth: {
+        journal: '960px',
         'planning-table': 'var(--size-planning-table)',
         // Ниже этого сетка занятости уезжает в свой горизонтальный скролл,
         // чтобы дни не схлопывались в нечитаемые колонки.

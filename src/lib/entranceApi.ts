@@ -1,4 +1,6 @@
 import { ApiError } from './api';
+import type { Schema } from './apiSchemas';
+import type { TestSignal } from './supplementaryTestSignals';
 import type {
   AssignmentListResponse,
   ApplicantResult,
@@ -51,7 +53,8 @@ interface RequestOptions {
   keepalive?: boolean;
 }
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function request<T>(path: string, options: RequestOptions = {}, expectedToken?: string | null): Promise<T> {
+  if (expectedToken !== undefined && expectedToken !== entranceToken) throw new ApiError(401, "Сессия изменилась");
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (entranceToken) headers['Authorization'] = `Bearer ${entranceToken}`;
@@ -68,6 +71,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw new ApiError(0, 'Нет связи с сервером. Проверьте интернет и попробуйте снова.');
   }
 
+  if (expectedToken !== undefined && expectedToken !== entranceToken) throw new ApiError(401, "Сессия изменилась");
   if (response.status === 401) {
     clearEntranceSession();
     throw new ApiError(401, 'Сессия истекла. Войдите по коду заново.');
@@ -179,6 +183,11 @@ export const entranceApi = {
 
   submitAttempt: (attemptId: number) =>
     request<SubmitResponse>(`/admissions/attempts/${attemptId}/submit`, { method: 'POST', body: {} }),
+
+  openObservations: (attemptId: number, requestId: string, token: string | null) =>
+    request<Schema<'ActionJournalInteractionSession'>>(`/admissions/attempts/${attemptId}/interaction-sessions?requestId=${encodeURIComponent(requestId)}`, {method: 'POST'}, token),
+  sendObservations: (attemptId: number, sessionId: string, events: TestSignal[], token: string | null) =>
+    request<Schema<'ActionJournalSignalAck'>[]>(`/admissions/attempts/${attemptId}/interaction-sessions/${encodeURIComponent(sessionId)}/events`, {method: 'POST', body: events, keepalive: true}, token),
 
   logEvent: (
     attemptId: number,
