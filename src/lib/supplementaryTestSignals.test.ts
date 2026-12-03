@@ -10,6 +10,28 @@ const ack = (events: TestSignal[]) =>
   events.map(({ clientEventId, sequence }) => ({ clientEventId, sequence }));
 afterEach(() => vi.useRealTimers());
 describe("supplementary test observations", () => {
+  it("spends the sequence of a signal dropped by a full queue so the server sees the gap", async () => {
+    let release: (value: { id: string }) => void = () => {};
+    const open = vi.fn().mockReturnValue(new Promise((resolve) => (release = resolve)));
+    const send = vi
+      .fn()
+      .mockImplementation((_id, events) => Promise.resolve(ack(events)));
+    const queue = createSupplementarySignals({ open, send });
+    queue.resume();
+    for (let i = 0; i < 501; i++) queue.record("QUESTION_OPENED", 7);
+    release({ id: "session" });
+    await tick();
+    await queue.flush();
+    queue.record("QUESTION_OPENED", 8);
+    await tick();
+    await queue.flush();
+    const sent = send.mock.calls.flatMap(([, events]) => events as TestSignal[]);
+    expect(sent.map((e) => e.sequence)).toEqual([
+      ...Array.from({ length: 500 }, (_, i) => i + 1),
+      502,
+    ]);
+    queue.pause();
+  });
   it("retries a lost response with identical IDs, sequence and contents and opens once", async () => {
     vi.useFakeTimers();
     const open = vi.fn().mockResolvedValue({ id: "session" });

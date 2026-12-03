@@ -89,10 +89,15 @@ export function createSupplementarySignals(transport: Transport) {
         !["QUESTION_OPENED", "ANSWER_CHANGED"].includes(type) ||
         !Number.isSafeInteger(questionId) ||
         questionId <= 0 ||
-        pending.length >= 500 ||
         sequence >= 5000
       )
         return;
+      // Переполненная очередь выбрасывает событие, но его номер расходуется: сервер видит
+      // разрыв и пишет «история неполная», а не молча считает её полной.
+      if (pending.length >= 500) {
+        ++sequence;
+        return;
+      }
       pending.push({
         clientEventId: uuid(),
         sequence: ++sequence,

@@ -4,6 +4,7 @@ import type {
   JournalQuery,
   JournalState,
 } from "@/lib/actionJournalApi";
+import { pluralRu } from "@/lib/format";
 
 export const VIEWS = [
   ["ALL", "Все события", "total"],
@@ -225,4 +226,28 @@ export function objectRoute(event: JournalEvent): string | null {
   if (n?.kind === "LESSON_GRADEBOOK")
     return `/lesson-schedule/lessons/${id}/grades`;
   return null;
+}
+
+/**
+ * Полнота сигналов попытки считает сервер по номерам событий (`telemetryState`):
+ * GAPS — часть не дошла, NO_GAPS — разрывов нет, но хвост перед закрытием приложения
+ * невидим, UNKNOWN — сессий наблюдения не было. Отсутствие сигналов не выдаём за полноту.
+ */
+export function signalCompleteness(attempt?: {
+  telemetryState?: string;
+  missingSignals?: number;
+} | null): { incomplete: boolean; text: string } {
+  if (attempt?.telemetryState === "GAPS") {
+    const n = Math.max(1, attempt.missingSignals ?? 1);
+    return {
+      incomplete: true,
+      text: `История неполная: не дошло не менее ${n} ${pluralRu(n, ["сигнала", "сигналов", "сигналов"])} с устройства ученика.`,
+    };
+  }
+  if (attempt?.telemetryState === "NO_GAPS")
+    return {
+      incomplete: false,
+      text: "Разрывов в сигналах нет. Сигналы, не отправленные до закрытия приложения, сервер увидеть не может.",
+    };
+  return { incomplete: false, text: "Полнота клиентских сигналов неизвестна." };
 }

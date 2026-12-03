@@ -9,6 +9,7 @@ import {
   resolvePeriod,
   schoolDay,
   screenQuery,
+  signalCompleteness,
 } from "./journalModel";
 
 describe("journal dates and filters", () => {
@@ -141,5 +142,25 @@ describe("read-only presentation and access", () => {
     expect(navSectionsForRole("TEACHER")[0].items.at(-1)?.to).toBe(
       ROUTES.actionJournal,
     );
+  });
+});
+
+describe("signal completeness", () => {
+  it("names a lower bound of lost signals and never calls a silent attempt complete", () => {
+    expect(signalCompleteness({ telemetryState: "GAPS", missingSignals: 3 })).toEqual({
+      incomplete: true,
+      text: "История неполная: не дошло не менее 3 сигналов с устройства ученика.",
+    });
+    expect(signalCompleteness({ telemetryState: "GAPS", missingSignals: 1 }).text).toContain(
+      "не менее 1 сигнала",
+    );
+    expect(signalCompleteness({ telemetryState: "NO_GAPS", missingSignals: 0 })).toMatchObject({
+      incomplete: false,
+    });
+    expect(signalCompleteness({ telemetryState: "NO_GAPS" }).text).toContain("до закрытия приложения");
+    expect(signalCompleteness({ telemetryState: "UNKNOWN" }).text).toBe(
+      "Полнота клиентских сигналов неизвестна.",
+    );
+    expect(signalCompleteness(null).incomplete).toBe(false);
   });
 });

@@ -29,6 +29,7 @@ import {
   FIELD_LABELS,
   objectRoute,
   OUTCOMES,
+  signalCompleteness,
 } from "./journalModel";
 
 export function Outcome({ value }: { value?: string }) {
@@ -314,6 +315,11 @@ export function GroupRows({
                   "Статус неизвестен"}
               </p>
               <p>Вариант: {attempt.variant ?? "нет данных"}</p>
+              {signalCompleteness(attempt).incomplete && (
+                <p className="font-medium text-orange-700">
+                  {signalCompleteness(attempt).text}
+                </p>
+              )}
               {attempt.score != null && (
                 <p>
                   Результат: {attempt.score}
@@ -390,8 +396,8 @@ export function GroupRows({
                 {attempt && (
                   <p className="mt-3 flex items-start gap-2 text-xs text-muted">
                     <Info className="size-4 shrink-0" aria-hidden />
-                    Полнота клиентских сигналов не подтверждена. Потеря фокуса
-                    или связи сама по себе не подтверждает нарушение.
+                    {signalCompleteness(attempt).text} Потеря фокуса или связи
+                    сама по себе не подтверждает нарушение.
                   </p>
                 )}
               </div>
@@ -565,9 +571,15 @@ export function EventDrawer({
                   Попытка {item.attempt.number ?? "—"} · {item.attempt.title}
                 </h3>
                 <p>{item.attempt.learner}</p>
-                <p className="text-xs text-muted">
-                  Сведения из текущего источника. Полнота клиентских сигналов
-                  неизвестна.
+                <p
+                  className={
+                    signalCompleteness(item.attempt).incomplete
+                      ? "text-xs font-medium text-orange-700"
+                      : "text-xs text-muted"
+                  }
+                >
+                  Сведения из текущего источника.{" "}
+                  {signalCompleteness(item.attempt).text}
                 </p>
               </section>
             )}

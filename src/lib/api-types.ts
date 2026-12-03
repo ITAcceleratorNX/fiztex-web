@@ -13109,6 +13109,11 @@ export interface components {
             /** Format: double */
             maximum?: number;
             metadataOrigin?: string;
+            /**
+             * Format: int32
+             * @description Не менее стольких сигналов не дошло; 0, если разрывов нет или полнота неизвестна
+             */
+            missingSignals?: number;
             namespace?: string;
             /** Format: int32 */
             number?: number;
@@ -13117,7 +13122,11 @@ export interface components {
             /** Format: date-time */
             startedAt?: string;
             status?: string;
-            telemetryState?: string;
+            /**
+             * @description UNKNOWN — сессий наблюдения нет; NO_GAPS — разрывов в номерах нет (хвост перед закрытием приложения не виден); GAPS — часть сигналов не дошла
+             * @enum {string}
+             */
+            telemetryState?: "UNKNOWN" | "NO_GAPS" | "GAPS";
             title?: string;
             variant?: string;
         };
