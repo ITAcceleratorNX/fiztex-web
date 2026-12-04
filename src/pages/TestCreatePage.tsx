@@ -9,6 +9,7 @@ import type { TestStatus } from '@/lib/types';
 import { applicantGradeOptions } from './modals/applicantFormHelpers';
 import { useTestForm } from './modals/useTestForm';
 import { VersionDecisionModal } from './modals/VersionDecisionModal';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 function FormField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -120,20 +121,20 @@ export function TestCreatePage() {
 
       <form id="test-create-form" onSubmit={f.onSubmit} className="mt-6">
         {f.error && (
-          <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error" className="mb-4">
             {f.error}
-          </div>
+          </StatusNotice>
         )}
 
         {f.activationViolations.length > 0 && (
-          <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error" className="mb-4">
             <p className="mb-2 font-medium">Тест нельзя активировать:</p>
             <ul className="list-inside list-disc space-y-1">
               {f.activationViolations.map((v, i) => (
                 <li key={`${v.code}-${v.questionOrderIndex ?? 'g'}-${i}`}>{v.message}</li>
               ))}
             </ul>
-          </div>
+          </StatusNotice>
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -237,16 +238,10 @@ export function TestCreatePage() {
               </div>
             </div>
 
-            <div className="flex gap-3 rounded-2xl bg-amber-50 px-4 py-4 ring-1 ring-amber-100">
-              <Lightbulb className="h-4 w-4 shrink-0 text-amber-500" />
-              <div>
-                <p className="text-sm font-semibold text-amber-800">Подсказка</p>
-                <p className="mt-1 text-sm text-amber-700">
+            <StatusNotice tone="attention" icon={Lightbulb} title="Подсказка">
                   Сначала создайте карточку теста и настройте правила прохождения. Вопросы будут
                   добавляться на следующем этапе.
-                </p>
-              </div>
-            </div>
+</StatusNotice>
           </div>
         </div>
 

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { FileDropzone } from '@/components/ui/FileDropzone';
 import { Modal } from '@/components/ui/Modal';
 import { MultiSelect } from '@/components/ui/MultiSelect';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import {
   useCheckTextbookDuplicate,
@@ -267,16 +266,15 @@ export function AddTextbookModal({
             </Field>
 
             {duplicate && (
-              <NoticeBar tone="warning" icon={<AlertTriangle className="mt-px size-4 text-brand-500" />}>
-                <p>Такой файл уже есть в библиотеке: «{duplicate.title}».</p>
+              <StatusNotice tone="warning" title={`Такой файл уже есть в библиотеке: «${duplicate.title}»`}>
                 <button
                   type="button"
                   onClick={switchToExisting}
-                  className="mt-1.5 font-medium text-navy-700 underline transition hover:text-navy-800"
+                  className="font-medium text-navy-700 underline transition hover:text-navy-800"
                 >
                   Использовать существующий вместо загрузки
                 </button>
-              </NoticeBar>
+              </StatusNotice>
             )}
           </>
         )}

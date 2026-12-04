@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowLeft, Clock, HelpCircle, Info } from 'lucide-react'
 import { EntranceShell } from './EntranceShell';
 import { cx } from '@/lib/format';
 import type { ApplicantView, AssignmentItem } from '@/lib/entranceTypes';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /** Prep / instructions — mobile Figma + desktop two-column mockup. */
 export function InstructionScreen({
@@ -157,16 +158,10 @@ export function InstructionScreen({
                   доступны после проверки приёмной комиссией.
                 </p>
               </div>
-              <div className="flex gap-3 rounded-2xl bg-red-50 p-4">
-                <AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-500" strokeWidth={2} />
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-red-600">Во время тестирования</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#1e293b]">
+              <StatusNotice tone="error" title="Во время тестирования">
                     Не закрывайте страницу, не обновляйте браузер и не переключайте вкладки. Все
                     выходы фиксируются системой.
-                  </p>
-                </div>
-              </div>
+</StatusNotice>
               {rules.length > 0 ? (
                 <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                   <p className="text-sm font-semibold text-[#111827]">Правила</p>

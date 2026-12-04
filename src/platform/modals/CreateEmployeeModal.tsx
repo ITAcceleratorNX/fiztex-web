@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput, Select } from '@/components/ui/Field';
@@ -16,6 +15,7 @@ import { createUser, findAccountByPhone, setAccountActive } from '../services';
 import type { PlatformUser } from '../types';
 import { formatPhoneMask, isPhoneComplete, normalizedPhone } from './createUserHelpers';
 import { IssuedCodeResult } from './IssuedCodeResult';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Создание внутреннего сотрудника: клининг, техслужба, охрана (ТЗ SERVICE-FE-004 §3, §4)
@@ -261,9 +261,7 @@ function PhoneTakenBlock({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-3 rounded-xl bg-amber-50 p-4">
-        <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
-        <p className="text-13 leading-relaxed text-amber-900">
+      <StatusNotice tone="warning">
           {unblockable
             ? 'Этот телефон уже принадлежит заблокированному сотруднику. Новый аккаунт не создаётся — вместо этого разблокируется существующий.'
             : !isEmployeeRole(user.role)
@@ -271,8 +269,7 @@ function PhoneTakenBlock({
               : employeeState(user.status) === 'INACTIVE'
                   ? 'Этот телефон принадлежит аккаунту в архиве. Вернуть его этой кнопкой нельзя — освободите номер или укажите другой.'
                 : 'Этот телефон уже принадлежит действующему аккаунту. Второй с тем же номером завести нельзя.'}
-        </p>
-      </div>
+</StatusNotice>
 
       {/* Роль вернётся та, что была: сменить её нечем — у бэкенда нет правки аккаунта. */}
       {roleDiffers && (

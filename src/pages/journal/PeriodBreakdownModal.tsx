@@ -1,6 +1,6 @@
 import { AlertTriangle, Sigma } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock } from '@/components/ui/StateBlock';
 import { usePeriodBreakdown } from '@/hooks/queries';
 import { cx, formatWeekdayDayMonth } from '@/lib/format';
@@ -91,10 +91,10 @@ function BreakdownBody({ data }: { data: PeriodBreakdown }) {
       </div>
 
       {data.recommendationChanged && (
-        <NoticeBar tone="warning" icon={<AlertTriangle className="size-4" />}>
+        <StatusNotice tone="warning" icon={AlertTriangle}>
           Оценки периода изменили после выставления итога — рекомендация сейчас другая. Итог
           остаётся решением учителя и сам не меняется.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <section className="flex flex-col gap-2">

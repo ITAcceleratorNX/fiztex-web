@@ -5,7 +5,9 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock
 import { useLesson, useLessonHomework } from '@/hooks/queries';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { formatWeekdayDayMonth } from '@/lib/format';
+import { useState } from 'react';
 import { LessonHomeworkRows } from './LessonHomeworkRows';
+import { LessonDistributionModal } from './variants/LessonDistributionModal';
 
 /**
  * Домашние задания одного урока (Figma 862:165/257/311) — точка входа из карточки урока
@@ -35,6 +37,9 @@ export function LessonHomeworkPage() {
   // (из карточки урока), но у него это чтение: `POST /api/homework` и
   // `GET /api/homework/{id}` без профиля учителя ответят 403.
   const canManage = lesson?.capabilities?.includes('EDIT_TEACHING_PART') ?? false;
+  const [assignOpen, setAssignOpen] = useState(false);
+  // «Назначить тесты» — только черновики: опубликованный тест живёт в своей карточке.
+  const draftTests = rows.filter((row) => row.answerFormat === 'TEST' && row.status === 'DRAFT');
 
   return (
     <div className="page-stack max-w-4xl">
@@ -79,10 +84,14 @@ export function LessonHomeworkPage() {
           </div>
 
           {canManage && (
-            <div>
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => navigate(`/homework/new?lessonId=${id}`)}>Создать задание</Button>
+              {draftTests.length > 0 && (
+                <Button variant="secondary" onClick={() => setAssignOpen(true)}>Назначить тесты</Button>
+              )}
             </div>
           )}
+          {assignOpen && <LessonDistributionModal lessonId={id} onClose={() => setAssignOpen(false)} />}
         </>
       )}
     </div>

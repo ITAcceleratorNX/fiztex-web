@@ -77,6 +77,7 @@ import {
 import type { AcademicPeriod, AcademicYear, SchoolClass } from '../types';
 import { scheduleSettingsHref } from '@/lib/scheduleNavigation';
 import { useScheduleNavigation } from '../hooks/useScheduleNavigation';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 const SETTINGS_CARDS = [
   {
@@ -1355,9 +1356,9 @@ export function LessonSchedulePage() {
       </section>
 
       {saveHint && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
+        <StatusNotice tone="success">
           {saveHint}
-        </div>
+        </StatusNotice>
       )}
 
       {yearsLoading && <LoadingBlock label="Загружаем учебные годы..." />}

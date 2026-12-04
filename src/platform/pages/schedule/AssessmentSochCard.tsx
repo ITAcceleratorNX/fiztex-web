@@ -19,6 +19,7 @@ import {
   scoreLabel,
 } from '@/lib/assessmentCorrectionModel';
 import type { Lesson } from '@/lib/lessonsApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Баллы СОЧ на листе оценок урока и исправление выставленного балла
@@ -211,9 +212,7 @@ function CorrectionModal({
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">
-            {error}
-          </p>
+          <StatusNotice tone="error">{error}</StatusNotice>
         )}
       </div>
     </Modal>

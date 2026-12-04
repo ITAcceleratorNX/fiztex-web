@@ -4,7 +4,7 @@ import { AlertTriangle, CalendarArrowUp, CheckCircle2 } from 'lucide-react';
 import { Button, buttonClassName } from '@/components/ui/Button';
 import { ChoiceRow } from '@/components/ui/ChoiceRow';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import {
   useCopyLessonPreparation,
@@ -141,9 +141,9 @@ export function CopyLessonPreparationModal({ lesson, onClose }: { lesson: Lesson
             </section>
 
             {blockedMessage(data.blockedReason) ? (
-              <NoticeBar tone="warning" icon={<AlertTriangle className="size-4" />}>
+              <StatusNotice tone="warning" icon={AlertTriangle}>
                 {blockedMessage(data.blockedReason)}
-              </NoticeBar>
+              </StatusNotice>
             ) : <>
               <section className="flex flex-col gap-2">
                 <p className="text-11 font-bold uppercase text-slate-400">Будет скопировано</p>
@@ -160,11 +160,11 @@ export function CopyLessonPreparationModal({ lesson, onClose }: { lesson: Lesson
                 </p>
               </section>
               {data.targetHasContent && (
-                <NoticeBar tone="warning" icon={<AlertTriangle className="size-4" />}>
+                <StatusNotice tone="warning" icon={AlertTriangle}>
                   В выбранном уроке уже есть {existingSummary(data.existing)}. Тема, конспект, комментарий
                   и учебник будут заменены скопированными, материалы добавятся к уже приложенным.
                   Опубликованный конспект останется у учеников, пока вы не опубликуете новый.
-                </NoticeBar>
+                </StatusNotice>
               )}
             </>}
           </>}

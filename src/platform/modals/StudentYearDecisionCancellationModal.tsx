@@ -8,6 +8,7 @@ import type { Schema } from '@/lib/apiSchemas';
 import { formatDate } from '@/lib/format';
 import { useToast } from '@/context/ToastContext';
 import { StudentYearDecisionHistory } from '../components/StudentYearDecisionHistory';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function StudentYearDecisionCancellationModal({ decision, onClose, onSaved }: {
   decision: Schema<'StudentYearDecision'>; onClose: () => void; onSaved: () => void;
@@ -56,15 +57,13 @@ export function StudentYearDecisionCancellationModal({ decision, onClose, onSave
       {preview.isPending ? <LoadingBlock label="Проверка возможности отмены…" /> : preview.isError
         ? <ErrorBlock message="Не удалось проверить возможность отмены" onRetry={() => void preview.refetch()} />
         : <>
-          {(preview.data?.blockers?.length ?? 0) > 0 && <div role="status" className="rounded-lg bg-warning-bg p-4 text-13 text-warning-fg">
-            <p className="font-semibold">Перед отменой:</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">{preview.data?.blockers?.map(blocker => <li key={blocker}>{blocker}</li>)}</ul>
-            <Button variant="secondary" size="sm" className="mt-3" onClick={() => void preview.refetch()}>Проверить снова</Button>
-          </div>}
-          {(preview.data?.effects?.length ?? 0) > 0 && <div className="rounded-lg bg-info-bg p-4 text-13 text-info-fg">
-            <p className="font-semibold">Что изменится:</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">{preview.data?.effects?.map(effect => <li key={effect}>{effect}</li>)}</ul>
-          </div>}
+          {(preview.data?.blockers?.length ?? 0) > 0 && <StatusNotice tone="warning" title="Перед отменой"
+            action={<Button variant="secondary" size="sm" onClick={() => void preview.refetch()}>Проверить снова</Button>}>
+            <ul className="list-disc space-y-1 pl-5">{preview.data?.blockers?.map(blocker => <li key={blocker}>{blocker}</li>)}</ul>
+          </StatusNotice>}
+          {(preview.data?.effects?.length ?? 0) > 0 && <StatusNotice title="Что изменится">
+            <ul className="list-disc space-y-1 pl-5">{preview.data?.effects?.map(effect => <li key={effect}>{effect}</li>)}</ul>
+          </StatusNotice>}
           {review ? <div className="space-y-2 rounded-lg border border-line p-4 text-13">
             <p className="font-semibold text-ink">Приказ об отмене № {orderNumber} от {formatDate(orderDate)}</p>
             <p>{reason}</p>
@@ -81,7 +80,7 @@ export function StudentYearDecisionCancellationModal({ decision, onClose, onSave
             </Field>
           </div>}
         </>}
-      {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+      {error && <StatusNotice tone="error">{error}</StatusNotice>}
     </div>
   </Modal>;
 }

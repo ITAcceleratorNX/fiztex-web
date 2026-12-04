@@ -16,6 +16,7 @@ import {
 } from '@/lib/lessonHomeworkState';
 import { LessonHomeworkRows } from '@/pages/homework/LessonHomeworkRows';
 import { CopyHomeworkToLessonModal } from '@/pages/workspace/CopyHomeworkToLessonModal';
+import { LessonDistributionModal } from '@/pages/homework/variants/LessonDistributionModal';
 
 /**
  * Раздел «Домашнее задание» в «Материалах урока» — после учебника, в том же виде, что
@@ -41,7 +42,9 @@ export function LessonHomeworkSection({ lesson, locked }: { lesson: Lesson; lock
   const toast = useToast();
   const navigate = useNavigate();
   const [reuseId, setReuseId] = useState<number | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
   const rows = query.data ?? [];
+  const hasDraftTests = rows.some((row) => row.answerFormat === 'TEST' && row.status === 'DRAFT');
   const state = lesson.homeworkState;
   const lessonPath = `/lesson-schedule/lessons/${lessonId}`;
 
@@ -102,6 +105,9 @@ export function LessonHomeworkSection({ lesson, locked }: { lesson: Lesson; lock
               Создать задание
             </Link>
           )}
+          {canCreate && hasDraftTests && (
+            <Button variant="secondary" onClick={() => setAssignOpen(true)}>Назначить тесты</Button>
+          )}
           {canRead && (rows.length > 0 || !canCreate) && (
             <Link to={`${lessonPath}/homework`} className={buttonClassName({ variant: 'secondary' })}>
               {canCreate ? 'Все задания и создание' : 'Все задания'}
@@ -119,6 +125,8 @@ export function LessonHomeworkSection({ lesson, locked }: { lesson: Lesson; lock
 
       {/* «Использовать повторно» у ДЗ и теста: копия-черновик в другой урок сразу
           открывается в обычной форме задания — там её правят и публикуют. */}
+      {assignOpen && lessonId != null && <LessonDistributionModal lessonId={lessonId} onClose={() => setAssignOpen(false)} />}
+
       {reuseId != null && (
         <CopyHomeworkToLessonModal
           sourceId={reuseId}

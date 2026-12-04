@@ -4,7 +4,7 @@ import { cx } from '@/lib/format';
 /**
  * Подсказка «что делать» с круглым значком (Figma `phyztex` 2460:4758 — «Обратитесь к
  * администратору школы»): серая плашка на радиусе 20, белый круг со значком, заголовок и
- * пояснение. Не тревога и не статус — для них `StatusNotice` и `NoticeBar`.
+ * пояснение. Не тревога и не статус — для них `StatusNotice`.
  */
 export function Callout({ icon, title, children, className }: {
   icon: ReactNode;

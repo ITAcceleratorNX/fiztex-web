@@ -4,7 +4,7 @@ import { CalendarClock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import { ApiError, request } from '@/lib/api';
 import type { Schema } from '@/lib/apiSchemas';
@@ -186,17 +186,17 @@ function HorizonModal({
         </Field>
 
         {growing && (
-          <NoticeBar>
+          <StatusNotice>
             Недостающие уроки будут созданы сразу после сохранения.
-          </NoticeBar>
+          </StatusNotice>
         )}
 
         {!invalid && parsed < current && (
-          <NoticeBar tone="solid">
+          <StatusNotice tone="warning">
             Уменьшение горизонта <b>не удаляет</b> уже созданные уроки — вместе с ними
             останутся посещаемость, задания и оценки. Сузится только окно, в котором
             создаются новые.
-          </NoticeBar>
+          </StatusNotice>
         )}
       </div>
     </Modal>

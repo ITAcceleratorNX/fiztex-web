@@ -4,7 +4,7 @@ import { CalendarClock, Check, ClipboardCheck, Lock, TriangleAlert } from 'lucid
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { Select } from '@/components/ui/Select';
 import { EmptyBlock, LoadingBlock } from '@/components/ui/StateBlock';
@@ -180,9 +180,9 @@ function WorkBlock({ work, lesson, canEdit }: { work: AssessmentWork; lesson: Le
       </div>
 
       {work.needsReschedule && (
-        <NoticeBar tone="warning" icon={<TriangleAlert className="size-4" />}>
+        <StatusNotice tone="warning" icon={TriangleAlert}>
           Урок работы отменён или изменён. Выберите новый урок — иначе ученики не получат напоминание.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <div className="flex flex-wrap items-stretch gap-3">
@@ -339,12 +339,12 @@ function AssignModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
           />
         </Field>
         {(sorProblem || sochProblem) && (
-          <NoticeBar tone="warning" icon={<TriangleAlert className="size-4" />}>
+          <StatusNotice tone="warning" icon={TriangleAlert}>
             <span className="flex flex-col gap-1">
               {sorProblem && <span>{sorProblem}</span>}
               {sochProblem && <span>{sochProblem}</span>}
             </span>
-          </NoticeBar>
+          </StatusNotice>
         )}
         {nextWorkHint(kind, limits) && <p className="-mt-3 text-11 text-muted">{nextWorkHint(kind, limits)}</p>}
         <Field label="Максимальный балл" error={maxProblem && maxText !== '20' ? maxProblem : undefined}>
@@ -358,7 +358,7 @@ function AssignModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
             options={REMINDER_OPTIONS.map((option) => ({ value: String(option.days), label: option.label }))}
           />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -406,7 +406,7 @@ function CancelModal({ work, onClose }: { work: AssessmentWork; onClose: () => v
         <Field label="Причина (необязательно)">
           <TextArea value={reason} maxLength={500} disabled={cancel.isPending} onChange={(e) => setReason(e.target.value)} />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -487,7 +487,7 @@ function RescheduleModal({ work, lesson, onClose }: { work: AssessmentWork; less
             ))}
           </ul>
         )}
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );

@@ -8,6 +8,7 @@ import { useSetSurveyAudience } from '@/hooks/surveyQueries';
 import { ApiError } from '@/lib/api';
 import type { Survey } from '@/lib/surveyApi';
 import type { AudienceClass, AudienceGradeGroup } from '@/lib/surveyModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Аудитория опроса — первый настоящий потребитель `ClassGradePicker`: раньше на него
@@ -133,9 +134,9 @@ export function SurveyAudienceTab({
       )}
 
       {error && (
-        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+        <StatusNotice tone="error">
           {error}
-        </div>
+        </StatusNotice>
       )}
 
       {studentsOnly ? (

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Info } from "lucide-react";
 import type {
   JournalApi,
   JournalArchivePreview,
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ErrorBlock } from "@/components/ui/StateBlock";
 import { dateTime } from "./journalModel";
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function retentionAmount(amount: number, unit?: string): string {
   if (!amount) return "Не архивировать";
@@ -106,11 +106,10 @@ export function JournalRetention({
     );
   return (
     <section className="space-y-4 text-sm">
-      <p className="flex items-start gap-2 rounded-lg bg-info-bg p-4 text-13 text-ink">
-        <Info className="size-4 shrink-0" aria-hidden />
+      <StatusNotice>
         После указанного срока события доступны в архиве. Исходная история
         сохраняется полностью. Физическое удаление выключено.
-      </p>
+      </StatusNotice>
       <p className="text-xs text-muted">
         {base.state === "ACTIVE"
           ? `Политика действует с ${dateTime(base.activatedAt, base.timezone ?? "UTC")}`
@@ -197,16 +196,13 @@ export function JournalRetention({
         историю.
       </p>
       {error && (
-        <div
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-13 text-red-700"
-        >
+        <StatusNotice tone="error">
           {forbidden
             ? "Нет права изменять сроки хранения."
             : stale
               ? "Расчёт устарел: политика, состав записей или защита истории изменились. Обновите расчёт или загрузите актуальные сроки."
               : "Не удалось выполнить действие. Повторите попытку."}
-        </div>
+        </StatusNotice>
       )}
       {reloadError && (
         <p role="alert" className="text-13 text-red-600">

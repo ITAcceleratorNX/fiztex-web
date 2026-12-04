@@ -5,6 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import { useDeleteWorkspaceMaterial, useTeacherWorkspaceDependencies } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import type { WorkspaceDependencies, WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 function dependencyLabel(dependency: NonNullable<WorkspaceDependencies['dependencies']>[number]) {
   const type = dependency.type === 'HOMEWORK' ? 'Домашнее задание'
@@ -63,9 +64,9 @@ export function DeleteMaterialModal({ item, onClose }: {
           <span>{dependencyLabel(dependency)}</span>
         </li>)}
       </ul>
-      <p className="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-3 text-13 font-semibold text-orange-700">
+      <StatusNotice tone="attention" className="mt-5">
         После удаления материал перестанет быть доступен в этих местах. Действие нельзя отменить.
-      </p>
+      </StatusNotice>
     </> : <p className="text-sm text-slate-600">«{item?.title}» будет удалено безвозвратно.</p>}
   </Modal>;
 }

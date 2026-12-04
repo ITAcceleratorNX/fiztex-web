@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/Button';
 import { ChoiceRow } from '@/components/ui/ChoiceRow';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useCopyHomeworkToLesson, useHomeworkCard, useNextTaughtLesson } from '@/hooks/queries';
+import { useLessonHomework } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
 import type { Schema } from '@/lib/apiSchemas';
@@ -102,7 +103,8 @@ export function CopyHomeworkToLessonModal({ sourceId, onClose, onCopied }: {
             <p className="mt-1 font-semibold text-ink">{lesson.subjectName} · {lessonAudience(lesson)}</p>
             <p className="mt-0.5 text-sm text-muted">{lessonWhen(lesson)}</p>
           </div>
-          <NoticeBar tone="soft">Получатели нового ДЗ: {lesson.className}{lesson.subgroupName ? `, подгруппа «${lesson.subgroupName}»` : ', весь класс'}.</NoticeBar>
+          {isTest && <TestCopyNotice lessonId={lesson.id ?? null} variantCount={source.data?.variantCount ?? 1} />}
+          <StatusNotice>Получатели нового ДЗ: {lesson.className}{lesson.subgroupName ? `, подгруппа «${lesson.subgroupName}»` : ', весь класс'}.</StatusNotice>
           <Field label="Срок сдачи копии" required>
             <Select value={dueType} disabled={copy.isPending} onChange={(event) => { setDueType(event.target.value as typeof dueType); setError(''); }}>
               <option value="" disabled>Выберите срок</option>
@@ -125,4 +127,23 @@ export function CopyHomeworkToLessonModal({ sourceId, onClose, onCopied }: {
       {error && <p role="alert" className="text-sm text-danger-fg">{error}</p>}
     </div>}
   </Modal>;
+}
+
+/**
+ * Что переносит копия теста (TEST-GEN-002 §7): все варианты, вопросы, ключи, уровни,
+ * порядок, баллы и настройки. Распределение, ответы, попытки, оценки и история не
+ * переносятся — получатели и варианты назначаются заново. Задание в уроке-цели не
+ * заменяется: копия станет отдельным тестом.
+ */
+function TestCopyNotice({ lessonId, variantCount }: { lessonId: number | null; variantCount: number }) {
+  const target = useLessonHomework(lessonId, lessonId != null);
+  const existing = target.data?.length ?? 0;
+  return (
+    <StatusNotice>
+      {variantCount > 1 ? `Скопируются все ${variantCount} варианта` : 'Скопируется вариант'} с вопросами, ключами,
+      уровнями сложности, порядком, баллами и настройками. Распределение по вариантам, ответы, попытки, оценки и
+      история не переносятся — получателей и варианты назначите заново.
+      {existing > 0 && ` В выбранном уроке уже есть задания (${existing}) — копия добавится отдельным тестом и ничего не заменит.`}
+    </StatusNotice>
+  );
 }

@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useCreateTeacherRequest, useTeacherRequestOccupiedRanges, useUpdateTeacherRequest, useUploadTeacherRequestDocument } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { isSupportedTeacherRequestFile, TEACHER_REQUEST_FILE_ACCEPT, TEACHER_REQUEST_MAX_FILE_SIZE, TEACHER_REQUEST_TYPE, type TeacherRequest, type TeacherRequestInput, type TeacherRequestType } from '@/lib/teacherRequestsApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function RequestFormModal({
   open,
@@ -140,7 +141,7 @@ export function RequestFormModal({
         <Field label="Документы" hint="Необязательно. Документ можно добавить и позже, в том числе после согласования.">
           <FileDropzone file={file} onChange={setFile} accept={TEACHER_REQUEST_FILE_ACCEPT} formatsLabel="PDF, JPG, PNG, HEIC · до 10 МБ" appearance="planning" />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </form>
     </Modal>
   );

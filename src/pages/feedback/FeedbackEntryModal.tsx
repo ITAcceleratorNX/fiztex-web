@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { TextArea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import type { DraftState } from '@/lib/feedbackDraft';
 import { cx, formatDayMonthYear } from '@/lib/format';
 import {
@@ -143,35 +142,31 @@ export function FeedbackEntryModal({
         )}
 
         {state.status === 'conflict' && (
-          <NoticeBar tone="warning" icon={<AlertTriangle className="mt-0.5 size-4" aria-hidden />}>
-            <p>Текст изменили на другом устройстве</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => void draft.keepMine()}>
-                Оставить мой
-              </Button>
+          <StatusNotice
+            tone="warning"
+            title="Текст изменили на другом устройстве"
+            action={<>
+              <Button size="sm" onClick={() => void draft.keepMine()}>Оставить мой</Button>
               <Button size="sm" variant="secondary" onClick={() => draft.takeTheirs()}>
                 Взять с другого устройства
               </Button>
-            </div>
-          </NoticeBar>
+            </>}
+          />
         )}
 
         {/* При конфликте своя полоса уже просит выбрать — вторая про «не сохранено» была бы тем же
             вопросом другими словами. */}
         {closeBlocked && (state.status === 'error' || state.status === 'dirty') && (
-          <NoticeBar tone="warning" icon={<AlertTriangle className="mt-0.5 size-4" aria-hidden />}>
-            <p>Изменения не сохранены</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+          <StatusNotice
+            tone={state.status === 'error' ? 'error' : 'warning'}
+            title="Изменения не сохранены"
+            action={<>
               {state.status === 'error' && (
-                <Button size="sm" onClick={() => void saveThen(onClose)}>
-                  Повторить
-                </Button>
+                <Button size="sm" onClick={() => void saveThen(onClose)}>Повторить</Button>
               )}
-              <Button size="sm" variant="secondary" onClick={onClose}>
-                Закрыть без сохранения
-              </Button>
-            </div>
-          </NoticeBar>
+              <Button size="sm" variant="secondary" onClick={onClose}>Закрыть без сохранения</Button>
+            </>}
+          />
         )}
       </div>
     </Modal>

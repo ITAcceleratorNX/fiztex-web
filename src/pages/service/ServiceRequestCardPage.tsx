@@ -34,6 +34,7 @@ import { safeServiceListReturnPath, serviceListPath, serviceOriginFrom } from '@
 import { ReopenServiceRequestModal } from './ReopenServiceRequestModal';
 import { ServicePhotoThumb, ServicePhotoViewer } from './ServicePhoto';
 import { EmergencyChip, ServiceStatusChip, ViewerContextChip } from './ServiceStatusChip';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Детальная страница заявки глазами автора (ТЗ SERVICE-FE-001 §6–§9, Figma «Заявка
@@ -144,10 +145,9 @@ export function ServiceRequestCardPage() {
       {/* §8: чужая заявка доступна только для чтения. Говорим об этом прямо — иначе
           отсутствие действий читается как «ещё не загрузилось». */}
       {foreign && (
-        <p className="flex items-center gap-2 rounded-xl bg-info-bg px-4 py-3 text-13 text-link">
-          <Eye className="size-4 shrink-0" aria-hidden />
+        <StatusNotice tone="navy" icon={Eye}>
           Чужая заявка — только просмотр. Менять статус, службу и исполнителя нельзя.
-        </p>
+        </StatusNotice>
       )}
 
       <section className="card space-y-5 p-6">

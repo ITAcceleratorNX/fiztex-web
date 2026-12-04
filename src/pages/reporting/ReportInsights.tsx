@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Download, Minus, Trophy } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Download, Minus, Trophy } from 'lucide-react';
 import { DynamicsChart } from '@/components/dynamics/DynamicsChart';
 import { Button } from '@/components/ui/Button';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
@@ -24,6 +24,7 @@ import {
   type StudentRatingRow,
 } from '@/lib/reportingModel';
 import { MetricCell, ReportTable, StudentName } from './ReportTable';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Блоки «Учебной отчётности и рейтингов» поверх существующих таблиц отчёта: сводная
@@ -227,10 +228,9 @@ export function ClassRatingTable({
           </span>
         ) : null} />
       {!rating.comparable && rows.length > 1 && (
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-warning-bg px-4 py-3 text-13 text-amber-700">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <StatusNotice tone="warning">
           Сравнение неполное: у части классов данные заполнены не полностью, поэтому лучший класс не определяется.
-        </p>
+        </StatusNotice>
       )}
       {rows.length === 0 ? (
         <p className="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-13 text-slate-500">

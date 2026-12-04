@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useSetEquipmentProblem } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { cx } from '@/lib/format';
@@ -70,7 +70,7 @@ export function EquipmentProblemModal({
       }
     >
       <div className="space-y-4">
-        {error && <NoticeBar tone="warning">{error}</NoticeBar>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
 
         <div className="space-y-2">
           {EQUIPMENT_PROBLEMS.map((problem) => (

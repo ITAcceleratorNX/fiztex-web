@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 import type { Lesson } from '@/lib/lessonsApi';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
 import { LessonDestinationPicker } from './LessonDestinationPicker';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function ReuseLessonPreparationModal({ item, onClose }: { item: WorkspaceSearchItem; onClose: () => void }) {
   const [error, setError] = useState('');
@@ -50,7 +51,7 @@ export function ReuseLessonPreparationModal({ item, onClose }: { item: Workspace
       {lessonId != null && (target.isPending ? <LoadingBlock /> : target.isError ?
         <ErrorBlock message="Не удалось загрузить данные" onRetry={() => target.refetch()} /> :
         !target.data?.canApply ? <p className="text-sm text-slate-600">Этот урок нельзя изменить.</p> : null)}
-      {available && replacing && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Тема или конспект урока уже заполнены. Применение заготовки заменит их сохранённой версией.</p>}
+      {available && replacing && <StatusNotice tone="warning">Тема или конспект урока уже заполнены. Применение заготовки заменит их сохранённой версией.</StatusNotice>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </div>
   </Modal>;

@@ -9,6 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
 import { pluralRu } from '@/lib/format';
 import type { Test } from '@/lib/types';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Копия AI-теста во вступительные.
@@ -129,9 +130,9 @@ export function CopyTestModal({
         </p>
 
         {error && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error">
             {error}
-          </div>
+          </StatusNotice>
         )}
       </form>
     </Modal>

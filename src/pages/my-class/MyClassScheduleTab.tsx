@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarRange, Info } from 'lucide-react';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { WeekStepper } from '@/components/ui/WeekStepper';
 import { useMyClassWeekSchedule } from '@/hooks/queries';
@@ -100,9 +100,9 @@ export function MyClassScheduleTab({
       ) : (
         <>
           {week.kind === 'plan' ? (
-            <NoticeBar tone="warning" icon={<Info className="mt-0.5 size-4" aria-hidden />}>
+            <StatusNotice>
               Уроки на эту неделю ещё не сформированы — показана плановая сетка расписания.
-            </NoticeBar>
+            </StatusNotice>
           ) : (
             <p className="flex items-center gap-2 text-sm text-muted">
               <Info className="size-4 shrink-0" aria-hidden />

@@ -22,6 +22,7 @@ import {
 } from '@/lib/oneTimeEventModel';
 import { ONE_TIME_EVENTS_KEY, oneTimeEventsApi, type OneTimeEvent } from '@/lib/oneTimeEventsApi';
 import { useSchoolClasses } from '@/platform/hooks/useScheduleSettings';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Создание и правка разового события.
@@ -136,9 +137,7 @@ export function OneTimeEventFormModal({
     >
       <form id="one-time-event-form" noValidate onSubmit={submit} className="flex flex-col gap-4">
         {formError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-13 text-red-600">
-            {formError}
-          </p>
+          <StatusNotice tone="error">{formError}</StatusNotice>
         )}
 
         <Field label="Название" required error={errors.title}>

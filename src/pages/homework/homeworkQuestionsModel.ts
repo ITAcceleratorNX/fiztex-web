@@ -25,7 +25,16 @@ export interface QuestionDraft {
   allowPhoto: boolean;
   maxPhotos: number;
   options: OptionDraft[];
+  /**
+   * Уровень сложности (TEST-GEN-002); `null` — «не определено», в т. ч. у старых вопросов.
+   * Набор сохраняется целиком, поэтому уровень и его источник уходят обратно вместе с
+   * вопросом — иначе сохранение молча стёрло бы уровни.
+   */
+  difficulty: QuestionDifficulty | null;
+  difficultySource: 'MANUAL' | 'AI' | null;
 }
+
+export type QuestionDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
 export interface OptionDraft {
   localId: string;
@@ -72,6 +81,8 @@ export function emptyQuestion(): QuestionDraft {
       { localId: newLocalId(), text: '', correct: true },
       { localId: newLocalId(), text: '', correct: false },
     ],
+    difficulty: null,
+    difficultySource: null,
   };
 }
 
@@ -95,6 +106,8 @@ export function toDraft(question: HomeworkQuestion): QuestionDraft {
       text: option.text ?? '',
       correct: option.correct ?? false,
     })),
+    difficulty: question.difficulty ?? null,
+    difficultySource: question.difficultySource ?? null,
   };
 }
 
@@ -118,6 +131,9 @@ export function toRequest(questions: QuestionDraft[]): SaveQuestionsRequest {
         options: isChoiceType(question.type)
           ? question.options.map((option) => ({ text: option.text.trim(), correct: option.correct }))
           : [],
+        ...(question.difficulty
+          ? { difficulty: question.difficulty, difficultySource: question.difficultySource ?? 'MANUAL' }
+          : {}),
       };
     }),
   };
@@ -181,6 +197,11 @@ export function validateQuestions(questions: QuestionDraft[]): Map<number, strin
   });
 
   return problems;
+}
+
+/** Ручной выбор уровня: источник становится «вручную», баллы и содержание не меняются. */
+export function withDifficulty(question: QuestionDraft, difficulty: QuestionDifficulty | null): QuestionDraft {
+  return { ...question, difficulty, difficultySource: difficulty ? 'MANUAL' : null };
 }
 
 /** Переставить вопрос на шаг вверх или вниз; за границами список не меняется. */

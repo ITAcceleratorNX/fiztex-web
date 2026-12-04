@@ -22,6 +22,7 @@ import {
 import { useToast } from '@/context/ToastContext';
 import { surveyListReturnTo } from '@/lib/surveyListNavigation';
 import { ApiError } from '@/lib/api';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 type SurveyTab = 'questions' | 'audience' | 'results' | 'ai';
 
@@ -163,9 +164,9 @@ export function SurveyDetailPage({ variant = 'school' }: { variant?: SurveyVaria
             <p className="mt-2 text-sm text-amber-700">{publishBlockedReason(survey)}</p>
           )}
           {actionError && (
-            <div className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+            <StatusNotice tone="error" className="mt-3">
               {actionError}
-            </div>
+            </StatusNotice>
           )}
 
           <div className="mt-6">

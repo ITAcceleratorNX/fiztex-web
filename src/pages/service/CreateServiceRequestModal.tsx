@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { AlertTriangle, ArrowLeft, Brush, Plus, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Brush, Plus, Wrench, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, focusFirstInvalidField, TextArea, TextInput } from '@/components/ui/Field';
@@ -18,6 +18,7 @@ import {
   type ServiceType,
 } from '@/lib/serviceRequestsApi';
 import { actionErrorText, fieldErrors, floorLabel } from '@/lib/serviceRequestsModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 const TYPES: { value: ServiceType; label: string; icon: typeof Brush }[] = [
   { value: 'CLEANING', label: 'Клининг', icon: Brush },
@@ -287,9 +288,7 @@ export function CreateServiceRequestModal({
       >
         <div ref={fieldsRef} className="space-y-4">
           {create.isPending && (
-            <p role="status" className="rounded-lg bg-info-bg px-3 py-2 text-13 text-link">
-              Отправляем заявку. Дождитесь ответа — закрытие окна не отменит отправку.
-            </p>
+            <StatusNotice>Отправляем заявку. Дождитесь ответа — закрытие окна не отменит отправку.</StatusNotice>
           )}
           <div className="flex items-center justify-between">
             {step === 2 ? (
@@ -314,13 +313,7 @@ export function CreateServiceRequestModal({
           {/* Отказ, не привязанный к полю: сеть, конфликт, что-то ещё. Полевые ошибки
               показывают сами поля — дублировать их плашкой значило бы сказать дважды. */}
           {create.isError && Object.keys(serverFields).length === 0 && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border-l-4 border-red-500 bg-red-50 px-3 py-2.5 text-13 text-red-600"
-            >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {actionErrorText(create.error)}
-            </p>
+            <StatusNotice tone="error">{actionErrorText(create.error)}</StatusNotice>
           )}
 
           <fieldset disabled={create.isPending} className="min-w-0 space-y-4">
