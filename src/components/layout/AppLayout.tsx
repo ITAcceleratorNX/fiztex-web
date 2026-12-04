@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { AppHeader } from './AppHeader';
 import { cx } from '@/lib/format';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function AppLayout({ children }: { children?: ReactNode }) {
   const location = useLocation();
@@ -18,9 +19,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         <div className={cx('mx-auto max-w-[1280px] px-4 py-6 sm:px-6', planning ? 'lg:px-10 lg:py-9' : 'lg:px-8 lg:py-8')}>
           <AppHeader />
           {typeof authNotice === 'string' && (
-            <p role="status" className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-              {authNotice}
-            </p>
+            <StatusNotice tone="warning" className="mb-5">{authNotice}</StatusNotice>
           )}
           {children ?? <Outlet />}
         </div>

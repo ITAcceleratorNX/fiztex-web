@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Loader2, Trash2, AlertTriangle } from 'lucide-react';
+import { Camera, ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { entranceApi, fetchEntrancePhotoBlob } from '@/lib/entranceApi';
 import { ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/lib/format';
 import type { AnswerPhotoRef } from '@/lib/entranceTypes';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 type SlotState = 'idle' | 'uploading' | 'error';
 
@@ -198,18 +199,14 @@ export function PhotoAnswerBlock({
       </p>
 
       {slotState === 'error' && errorMessage && (
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <div>
-            <p>{errorMessage}</p>
-            <p className="mt-1 text-amber-700">
-              Если проблема повторяется, обратитесь к сотруднику школы.
-            </p>
-            <Button size="sm" variant="secondary" className="mt-2" onClick={openPicker}>
-              Повторить
-            </Button>
-          </div>
-        </div>
+        <StatusNotice
+          tone="warning"
+          className="mt-3"
+          title={errorMessage}
+          action={<Button size="sm" variant="secondary" onClick={openPicker}>Повторить</Button>}
+        >
+          Если проблема повторяется, обратитесь к сотруднику школы.
+        </StatusNotice>
       )}
     </div>
   );

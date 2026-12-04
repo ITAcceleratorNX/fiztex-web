@@ -17,6 +17,7 @@ import {
 } from '@/lib/attestationModel';
 import { ApiError } from '@/lib/api';
 import { saveErrorText } from './AttestationStatusModal';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Исправление технической ошибки администрацией (макет А1 2209:5322): опубликованный итог —
@@ -76,7 +77,7 @@ export function FinalGradeCorrectionModal({ grade, studentName, allowedKinds, al
           <TextInput value={document} maxLength={1000} disabled={correction.isPending}
             placeholder="Номер и дата протокола, подтверждающие документы" onChange={(event) => setDocument(event.target.value)} />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -158,7 +159,7 @@ export function RepublishFinalModal({ grade, recommended, studentName, options, 
             {options.map((item) => <option key={item} value={item}>{item}</option>)}
           </Select>
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );

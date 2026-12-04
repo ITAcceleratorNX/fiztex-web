@@ -18,6 +18,7 @@ import {
   eventLabel,
   subjectRoleLabel,
 } from './accessJournalModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 const PAGE_SIZE = 25;
 const COLUMNS = ['w-40', 'w-64', 'flex-1', 'w-48', 'w-24'];
@@ -119,16 +120,17 @@ export function AccessJournalPanel() {
       </div>
 
       {requestId && (
-        <div className="flex items-center gap-3 rounded-lg bg-info-bg px-3 py-2 text-13 text-navy-700">
-          Показана история заявки № {requestId}.
-          <button
+        <StatusNotice
+          action={<button
             type="button"
-            className="font-medium underline"
+            className="font-medium text-navy-700 underline"
             onClick={() => patchParams({ request: null, page: null })}
           >
             Показать весь журнал
-          </button>
-        </div>
+          </button>}
+        >
+          Показана история заявки № {requestId}.
+        </StatusNotice>
       )}
 
       {journal.isPending && <TableSkeleton columns={COLUMNS} rows={8} />}

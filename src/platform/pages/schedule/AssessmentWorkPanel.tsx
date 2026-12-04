@@ -358,7 +358,7 @@ function AssignModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
             options={REMINDER_OPTIONS.map((option) => ({ value: String(option.days), label: option.label }))}
           />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -406,7 +406,7 @@ function CancelModal({ work, onClose }: { work: AssessmentWork; onClose: () => v
         <Field label="Причина (необязательно)">
           <TextArea value={reason} maxLength={500} disabled={cancel.isPending} onChange={(e) => setReason(e.target.value)} />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -487,7 +487,7 @@ function RescheduleModal({ work, lesson, onClose }: { work: AssessmentWork; less
             ))}
           </ul>
         )}
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );

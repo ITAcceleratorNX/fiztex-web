@@ -415,9 +415,7 @@ function AttendanceSheetScreen({ lessonId: id }: { lessonId: number }) {
       ) : null}
 
       {actionError && (
-        <p className="rounded-xl bg-danger-bg px-4 py-3 text-13 font-semibold text-red-600">
-          {actionError}
-        </p>
+        <StatusNotice tone="error">{actionError}</StatusNotice>
       )}
 
       {editing && canFill && !cancelled && (

@@ -47,26 +47,26 @@ export function TestFormModal({
       >
         <form id="test-form" onSubmit={f.onSubmit} className="space-y-5">
           {f.error && (
-            <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+            <StatusNotice tone="error">
               {f.error}
-            </div>
+            </StatusNotice>
           )}
 
           {f.activationViolations.length > 0 && (
-            <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+            <StatusNotice tone="error">
               <p className="mb-2 font-medium">Тест нельзя активировать:</p>
               <ul className="list-inside list-disc space-y-1">
                 {f.activationViolations.map((v, i) => (
                   <li key={`${v.code}-${v.questionOrderIndex ?? 'g'}-${i}`}>{v.message}</li>
                 ))}
               </ul>
-            </div>
+            </StatusNotice>
           )}
 
           {f.form.status === 'ACTIVE' && (test?.questionCount ?? 0) === 0 && (
-            <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-100">
+            <StatusNotice tone="warning">
               Добавьте хотя бы один вопрос, чтобы активировать тест.
-            </div>
+            </StatusNotice>
           )}
 
           <Field label="Название теста" required>

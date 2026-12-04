@@ -6,6 +6,7 @@ import { useCreateSurvey } from '@/hooks/surveyQueries';
 import { ApiError } from '@/lib/api';
 import type { SurveyMode } from '@/lib/surveyApi';
 import { SURVEY_VARIANT_COPY, type SurveyVariant } from '@/lib/surveyModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Создание опроса — модалка, а не отдельная страница: полей мало (название, режим,
@@ -97,9 +98,9 @@ export function SurveyCreateModal({
         className="space-y-4"
       >
         {error && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error">
             {error}
-          </div>
+          </StatusNotice>
         )}
 
         <Field label={copy.nameLabel} required>

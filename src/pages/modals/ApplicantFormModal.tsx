@@ -11,6 +11,7 @@ import {
   normalizeParentPhone,
   validateParentPhone,
 } from './applicantFormHelpers';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function ApplicantFormModal({
   open,
@@ -121,9 +122,9 @@ export function ApplicantFormModal({
     >
       <form id="applicant-form" onSubmit={onSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error">
             {error}
-          </div>
+          </StatusNotice>
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="ФИО поступающего" required>

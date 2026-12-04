@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactNode, type Ref } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowDownToLine, CalendarX2, Check, ChevronRight, CircleSlash, FileText, Info, Lock, Paperclip, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, CalendarX2, Check, ChevronRight, CircleSlash, FileText, Lock, Paperclip, Pencil, Trash2, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -13,6 +13,7 @@ import { teacherRequestsApi, TEACHER_REQUEST_FILE_ACCEPT, TEACHER_REQUEST_MAX_FI
 import { ROUTES } from '@/lib/routes';
 import { formatDateTime, formatPeriod, inclusiveDays, pluralDays } from './TeacherRequestsPage';
 import { RequestFormModal } from './RequestFormModal';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function RequestDetailPage({ admin }: { admin: boolean }) {
   const params = useParams();
@@ -153,7 +154,7 @@ function RequestDetailContent({
           </li>)}</ul> : <p className="mt-2 text-sm text-muted">Документы не прикреплены</p>}
           {fileError && <p role="alert" className="mt-2 text-sm text-red-600">{fileError}</p>}
         </div>
-        {request.status === 'REJECTED' && request.rejectionReason && <div className="rounded-lg bg-red-50 p-3"><p className="text-xs font-semibold text-red-700">Причина отказа</p><p className="mt-1 text-sm text-red-800">{request.rejectionReason}</p></div>}
+        {request.status === 'REJECTED' && request.rejectionReason && <StatusNotice tone="error" title="Причина отказа">{request.rejectionReason}</StatusNotice>}
         <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
           {admin && <DetailValue label="Учитель" value={request.teacherName ?? '—'} />}
           <DetailValue label="Подана" value={formatDateTime(request.createdAt)} />
@@ -230,14 +231,10 @@ export function RequestDetailHeader({ request, admin, onBack }: { request: Teach
         <span className="text-base text-subtle">{dayCount} {pluralDays(dayCount)}</span>
       </header>
     )}
-    {!admin && request.status === 'APPROVED' && <div className="flex items-center gap-2.5 rounded-xl bg-info-bg px-4 py-3 text-sm leading-relaxed text-link">
-      <Lock className="size-4 shrink-0" aria-hidden />
-      <p>Заявка согласована, даты и причину изменить нельзя. Документы можно добавлять в любой момент.</p>
-    </div>}
-    {admin && request.status === 'CANCELLED' && <div className="flex items-center gap-2.5 rounded-xl bg-info-bg px-4 py-3 text-sm leading-relaxed text-link">
-      <Info className="size-4 shrink-0" aria-hidden />
-      <p>Учитель отменил заявку до решения. Рассматривать её не нужно.</p>
-    </div>}
+    {!admin && request.status === 'APPROVED' && <StatusNotice tone="navy" icon={Lock}>
+      Заявка согласована, даты и причину изменить нельзя. Документы можно добавлять в любой момент.
+    </StatusNotice>}
+    {admin && request.status === 'CANCELLED' && <StatusNotice>Учитель отменил заявку до решения. Рассматривать её не нужно.</StatusNotice>}
   </div>;
 }
 

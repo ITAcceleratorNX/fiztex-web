@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, ChevronDown, Clock, Info, Lock, PencilLine, RefreshCw, Send, UserRound, UserX, X } from 'lucide-react';
+import { ChevronDown, Clock, Lock, PencilLine, RefreshCw, Send, UserRound, UserX, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CollapsibleCard } from '@/components/ui/CollapsibleCard';
@@ -238,14 +238,15 @@ export function AbsenceDayDrawer({
   if (notice) {
     footer = (
       <>
-        <div role="status" className="flex basis-full items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-13 font-semibold leading-snug text-emerald-800">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1">{notice}</span>
-          <button type="button" aria-label="Скрыть" onClick={() => setNotice(null)}
-            className="shrink-0 rounded text-emerald-700 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700">
+        <StatusNotice
+          tone="success"
+          className="basis-full"
+          title={notice}
+          action={<button type="button" aria-label="Скрыть" onClick={() => setNotice(null)}
+            className="rounded p-0.5 text-emerald-700 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700">
             <X className="size-4" aria-hidden="true" />
-          </button>
-        </div>
+          </button>}
+        />
         {footer}
       </>
     );
@@ -457,12 +458,10 @@ function ReasonBlock({
             <p className="mt-3 text-lg font-bold text-slate-400 line-through">{reasonLabel(rejected.reason ?? null)}</p>
             {quoted(rejected.comment) && <p className="mt-1 text-sm text-slate-400">{quoted(rejected.comment)}</p>}
             <ResponseAuthor response={rejected} />
-            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-              <p className="text-xs font-bold text-red-700">Отклонено · {momentLabel(rejected.decidedAt)}</p>
-              <p className="mt-1 text-13 text-red-800">
+            <StatusNotice tone="error" className="mt-3" title={`Отклонено · ${momentLabel(rejected.decidedAt)}`}>
+              
                 {rejected.decisionComment || 'Классный руководитель попросил уточнить причину.'}
-              </p>
-            </div>
+</StatusNotice>
           </>
         )}
       </section>
@@ -616,12 +615,11 @@ function ReasonForm({
           onChange={(event) => onComment(event.target.value)}
         />
       </Field>
-      <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-13 leading-relaxed text-blue-900">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <StatusNotice>
         <span>
           Причина сразу считается подтверждённой и появится у {lessonCount === 1 ? 'пропущенного урока' : `всех ${lessonCount} пропущенных уроков`} этой даты.
         </span>
-      </div>
+      </StatusNotice>
     </section>
   );
 }

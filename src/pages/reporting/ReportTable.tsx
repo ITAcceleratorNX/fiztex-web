@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { ChevronRight, Info } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { cx } from '@/lib/format';
 import { GradeChip } from '@/components/ui/GradeChip';
 import { ATTESTATION_TITLES, type FinalCell, type MetricDisplay } from '@/lib/reportingModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Колонка таблицы отчётности. Значения уже посчитаны сервером — колонка только решает,
@@ -168,10 +169,9 @@ export function StudentName({ name }: { name: string }) {
  */
 export function PartialDataNotice({ subject }: { subject: string }) {
   return (
-    <p role="note" className="flex items-center gap-3 rounded-xl bg-info-bg px-4 py-3 text-13 text-navy-700">
-      <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+    <StatusNotice>
       Для части {subject} данные отсутствуют — итоги посчитаны по доступным данным
-    </p>
+    </StatusNotice>
   );
 }
 

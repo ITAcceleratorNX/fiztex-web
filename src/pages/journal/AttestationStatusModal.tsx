@@ -20,6 +20,7 @@ import {
 } from '@/lib/attestationModel';
 import { FINAL_RESULT_LABELS } from '@/lib/finalGradeResult';
 import type { ClassFinalGradeRow } from '@/lib/gradebookApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Где стоит итог. `confirm` — у предмета с «Итоговой аттестацией по предметам» выбор и есть
@@ -74,7 +75,7 @@ export function AttestationStatusModal({
         </div>
         <ReasonField label="Причина" value={reason} disabled={save.pending} onChange={setReason}
           placeholder={REASON_PLACEHOLDER} hint="Причина сохранится в истории итога" />
-        {save.error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{save.error}</p>}
+        {save.error && <StatusNotice tone="error">{save.error}</StatusNotice>}
       </div>
     </Modal>
   );
@@ -143,7 +144,7 @@ export function ChangeFinalResultModal({
         </div>
         <ReasonField label="Причина изменения" value={reason} disabled={save.pending} onChange={setReason}
           hint="Прежний итог, новый итог и причина сохранятся в истории" />
-        {save.error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{save.error}</p>}
+        {save.error && <StatusNotice tone="error">{save.error}</StatusNotice>}
       </div>
     </Modal>
   );

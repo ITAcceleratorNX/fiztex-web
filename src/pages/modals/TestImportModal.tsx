@@ -12,6 +12,7 @@ import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
 import { pluralRu } from '@/lib/format';
 import type { GenerationJobStatus, Test } from '@/lib/types';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 const STATUS_LABELS: Record<GenerationJobStatus, string> = {
   PENDING: 'Файл в очереди…',
@@ -171,14 +172,12 @@ export function TestImportModal({
             </p>
           )}
 
-          <div className="rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-800 ring-1 ring-amber-100">
-            <p className="font-medium">Правильные ответы придётся отметить вручную.</p>
-            <p className="mt-1">
+          <StatusNotice tone="warning" title="Правильные ответы придётся отметить вручную.">
+            
               Если в файле они не размечены, вопросы придут черновиками с пустыми ответами.
               Рисунки и схемы не переносятся: в текст вопроса попадёт их описание, остальное
               дополните руками.
-            </p>
-          </div>
+</StatusNotice>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
         </form>

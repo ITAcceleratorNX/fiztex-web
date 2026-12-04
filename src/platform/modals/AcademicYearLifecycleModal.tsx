@@ -9,6 +9,7 @@ import type { AcademicYear } from '@/platform/types';
 import { YEAR_STATUS_LABELS } from '@/platform/labels';
 import { ApiError } from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export type YearLifecycleAction = 'complete' | 'restore' | 'history';
 
@@ -49,8 +50,8 @@ export function AcademicYearLifecycleModal({ year, action, activeYear, onClose, 
     {action === 'complete' && <>
       <p className="mb-4 text-13 text-muted">После завершения журнал останется доступен для чтения. Изменения потребуют отдельного восстановления года с записью причины в истории.</p>
       {readiness.isPending ? <LoadingBlock /> : readiness.isError ? <ErrorBlock message="Не удалось проверить готовность года" onRetry={() => void readiness.refetch()} />
-        : readiness.data?.canComplete ? <p className="rounded-lg bg-success-bg p-4 text-13 text-success-fg">Проверка готовности пройдена. Можно завершить учебный год.</p>
-        : <div className="rounded-lg bg-danger-bg p-4 text-13 text-danger-fg"><p className="font-semibold">Сначала завершите следующие процессы:</p><ul className="mt-2 list-disc space-y-2 pl-5">{readiness.data?.blockers?.map(item => <li key={item}>{item}</li>)}</ul></div>}
+        : readiness.data?.canComplete ? <StatusNotice tone="success">Проверка готовности пройдена. Можно завершить учебный год.</StatusNotice>
+        : <StatusNotice tone="error" title="Сначала завершите следующие процессы"><ul className="list-disc space-y-2 pl-5">{readiness.data?.blockers?.map(item => <li key={item}>{item}</li>)}</ul></StatusNotice>}
     </>}
     {action === 'restore' && <div className="flex flex-col gap-4">
       <p className="text-13 text-muted">Восстановление открывает год для исправлений. Прежние оценки, уроки и история сохраняются. Оформленные переводы и выпуск учеников сохраняются: восстановление года не отменяет эти решения. Укажите причину; действие и автор будут записаны в историю.</p>
@@ -66,6 +67,6 @@ export function AcademicYearLifecycleModal({ year, action, activeYear, onClose, 
           <p>{event.reason}</p><p className="text-muted">{YEAR_STATUS_LABELS[event.fromStatus as keyof typeof YEAR_STATUS_LABELS]} → {YEAR_STATUS_LABELS[event.toStatus as keyof typeof YEAR_STATUS_LABELS]} · {event.actorName ?? 'Сотрудник школы'} · {event.createdAt ? new Date(event.createdAt).toLocaleString('ru-RU') : ''}</p>
         </div>)}
       </div>)}
-    {error && <p role="alert" className="mt-4 rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+    {error && <StatusNotice tone="error" className="mt-4">{error}</StatusNotice>}
   </Modal>;
 }

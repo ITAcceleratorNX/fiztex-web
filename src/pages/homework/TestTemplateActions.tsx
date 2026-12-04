@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import { useApplyTestTemplate, useCreateTestTemplate, useTestTemplate, useTestTemplateTarget } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
@@ -107,9 +108,9 @@ export function TestTemplateActions({ homeworkId, variantId, homeworkTitle, subj
             <p className="text-sm font-semibold text-slate-900">{template.data?.title ?? selected?.title}</p>
             {subjectId != null && template.data?.subjectId !== subjectId && <p role="alert" className="text-sm text-danger-fg">Предмет этой версии не совпадает с предметом ДЗ. Выберите другую версию.</p>}
             <p className="text-sm text-slate-600">Версия {template.data?.version} · {template.data?.definition?.questions?.length ?? 0} вопросов</p>
-            {(target.data?.questionCount ?? 0) > 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            {(target.data?.questionCount ?? 0) > 0 && <StatusNotice tone="warning">
               В этом ДЗ уже есть вопросы. Применение заготовки заменит их. Ответы учеников не затрагиваются: после первого ответа сервер не разрешит замену.
-            </p>}
+            </StatusNotice>}
           </>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Info, KeyRound, Lock, Unlock } from 'lucide-react';
+import { KeyRound, Lock, Unlock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -22,6 +22,7 @@ import {
 import { statusChip } from '@/lib/serviceRequestsModel';
 import { ACCOUNT_STATUS_LABELS, ROLE_LABELS } from '../labels';
 import type { PlatformUser } from '../types';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Карточка сотрудника (ТЗ SERVICE-FE-004 §3, §4).
@@ -199,14 +200,11 @@ export function EmployeeDetailModal({
 
         {/* §4: что произойдёт с этими заявками, решает и делает бэкенд. Экран об этом
             предупреждает, но сам не двигает ни одной заявки. */}
-        <p className="flex gap-2 rounded-xl bg-info-bg px-3.5 py-3 text-13 leading-relaxed text-link">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            Блокировка и смена роли возвращают в очередь только те заявки, что сейчас в
-            работе у сотрудника и больше не подходят ему по службе. Новые, выполненные и
-            отменённые не меняются.
-          </span>
-        </p>
+        <StatusNotice>
+          Блокировка и смена роли возвращают в очередь только те заявки, что сейчас в
+          работе у сотрудника и больше не подходят ему по службе. Новые, выполненные и
+          отменённые не меняются.
+        </StatusNotice>
       </div>
     </Modal>
   );

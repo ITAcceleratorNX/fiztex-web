@@ -671,13 +671,11 @@ export function AttemptScreen({
               </div>
             </div>
             {unansweredCount > 0 && (
-              <div className="mt-4 rounded-xl bg-brand-500/10 px-4 py-3 text-sm text-brand-700">
-                <p className="font-bold text-brand-600">Есть вопросы без ответа</p>
-                <p className="mt-0.5">
+              <StatusNotice tone="attention" className="mt-4" title="Есть вопросы без ответа">
+                
                   Без ответа: {unansweredCount}{' '}
                   {pluralRu(unansweredCount, ['вопрос', 'вопроса', 'вопросов'])}
-                </p>
-              </div>
+</StatusNotice>
             )}
             <div className="mt-6 flex flex-col gap-3 lg:flex-row-reverse">
               <button

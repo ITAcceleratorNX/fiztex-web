@@ -137,7 +137,7 @@ describe('AdminReportingPage', () => {
     expect(within(empty).getByLabelText('Нет значения. За период оценки не выставлялись')).toBeInTheDocument();
     expect(within(empty).queryByText('0')).not.toBeInTheDocument();
     expect(within(empty).getByText('Не назначен')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('Для части классов данные отсутствуют');
+    expect(screen.getByText(/Для части классов данные отсутствуют/).closest('[role="status"]')).toHaveTextContent('Для части классов данные отсутствуют');
     // Процент успеваемости сервер не считает — пустой колонки нет вовсе.
     expect(within(table).queryByRole('columnheader', { name: 'Успеваемость' })).not.toBeInTheDocument();
   });

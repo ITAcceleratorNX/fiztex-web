@@ -20,6 +20,7 @@ import { buttonClassName } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { ROUTES } from '@/lib/routes';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Подробная публичная карточка анонса (ТЗ §4).
@@ -123,15 +124,9 @@ export function PublicAnnouncementPage() {
           </div>
 
           {/* §5: текст добавляет система, администратор его не заполняет. */}
-          <aside className="mt-8 rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-amber-900">
-              <ShieldAlert className="h-5 w-5 shrink-0" />
-              Правила прохождения тестирования
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-amber-900/90">
-              {announcement.data.antiCheatNotice}
-            </p>
-          </aside>
+          <StatusNotice tone="warning" icon={ShieldAlert} className="mt-8" title="Правила прохождения тестирования">
+            {announcement.data.antiCheatNotice}
+          </StatusNotice>
 
           <div className="mt-8 flex flex-col items-center gap-2 border-t border-slate-200 pt-8">
             <Link to={ROUTES.entrance} className={buttonClassName()}>

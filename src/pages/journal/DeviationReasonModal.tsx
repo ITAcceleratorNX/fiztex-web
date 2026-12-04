@@ -4,6 +4,7 @@ import { Field, TextArea } from '@/components/ui/Field';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { Modal } from '@/components/ui/Modal';
 import { REASON_MAX, reasonProblem } from '@/lib/attestationModel';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Окно основания итога (макеты У4 2224:5513 «Итог отличается от рекомендации» и У6 2224:6523
@@ -49,7 +50,7 @@ export function DeviationReasonModal({ title, subtitle, reasons, placeholder, bu
           <TextArea value={reason} maxLength={REASON_MAX} disabled={busy} placeholder={placeholder}
             onChange={(event) => setReason(event.target.value)} />
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
       </div>
     </Modal>
   );

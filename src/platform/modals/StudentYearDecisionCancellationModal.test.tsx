@@ -60,7 +60,7 @@ it('keeps cancellation unavailable when the server reports a dependency, even wi
     isPending: false, isError: false, refetch: hooks.refetch });
   show();
   const user = await fillForm();
-  expect(screen.getByRole('status')).toHaveTextContent('Сначала восстановите исходный учебный год');
+  expect(screen.getByText('Сначала восстановите исходный учебный год').closest('[role="status"]')).toHaveTextContent('Перед отменой');
   expect(screen.getByRole('button', { name: 'Проверить отмену' })).toBeDisabled();
   await user.click(screen.getByRole('button', { name: 'Проверить снова' }));
   expect(hooks.refetch).toHaveBeenCalledTimes(1);
