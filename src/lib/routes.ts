@@ -13,6 +13,7 @@
  * настоящая граница на бэкенде, — а вопрос того, кому адресована главная.
  */
 export const ROUTES = {
+  actionJournal: '/action-journal',
   /** Публичный раздел анонсов — главная страница сайта. */
   publicAnnouncements: '/',
   publicAnnouncement: (id: number | string) => `/announcements/${id}`,
@@ -248,6 +249,7 @@ export function resolveLoginRedirect(
  */
 export function isRouteAllowedForRole(path: string, role: string | undefined): boolean {
   if (isMobileOnlyRole(role)) return false;
+  if (matchesRoutePrefix(path, ROUTES.actionJournal)) return ['ADMIN', 'SUPER_ADMIN', 'TEACHER'].includes(role ?? '');
   // Профиль общий: он не читает ни одного административного адреса, и роли,
   // которым панель показывает три раздела, тоже должны знать, под кем вошли.
   if (matchesRoutePrefix(path, ROUTES.profile)) return true;

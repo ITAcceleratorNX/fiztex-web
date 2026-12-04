@@ -1,0 +1,32 @@
+.journal-table th:nth-child(1) {
+  width: 12%;
+}
+.journal-table th:nth-child(2) {
+  width: 15%;
+}
+.journal-table th:nth-child(3) {
+  width: 14%;
+}
+.journal-table th:nth-child(4) {
+  width: 23%;
+}
+.journal-table th:nth-child(5) {
+  width: 23%;
+}
+.journal-table th:nth-child(6) {
+  width: 13%;
+}
+.journal-table[data-hidden-columns~="TIME"] [data-journal-row] > :nth-child(1),
+.journal-table[data-hidden-columns~="ACTOR"] [data-journal-row] > :nth-child(2),
+.journal-table[data-hidden-columns~="MODULE"]
+  [data-journal-row]
+  > :nth-child(3),
+.journal-table[data-hidden-columns~="EVENT"] [data-journal-row] > :nth-child(4),
+.journal-table[data-hidden-columns~="OBJECT"]
+  [data-journal-row]
+  > :nth-child(5),
+.journal-table[data-hidden-columns~="OUTCOME"]
+  [data-journal-row]
+  > :nth-child(6) {
+  display: none;
+}

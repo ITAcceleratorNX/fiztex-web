@@ -24,6 +24,7 @@ import { AiTestsPage } from '@/pages/AiTestsPage';
 import { SurveysPage } from '@/pages/SurveysPage';
 import { SurveyDetailPage } from '@/pages/SurveyDetailPage';
 import { HomeworkListPage } from '@/pages/homework/HomeworkListPage';
+import { ActionJournalPage } from '@/pages/action-journal/ActionJournalPage';
 import { JournalPage } from '@/pages/journal/JournalPage';
 import { GradingPolicyPage } from '@/platform/pages/grading/GradingPolicyPage';
 import { TextbooksPage } from '@/pages/textbooks/TextbooksPage';
@@ -171,6 +172,7 @@ export function App() {
         <Route path="/admin/access-codes" element={<AccessCodesPage />} />
         <Route path="/admin/access-codes/requests/:requestId" element={<AccessRequestPage />} />
         <Route path="/admin/import" element={<ImportPage />} />
+        <Route path={ROUTES.actionJournal} element={<ActionJournalPage />} />
 
         {/* Admissions & school modules */}
         {/* Subjects are now a tab inside Вступительные тесты; keep the path as a deep link. */}

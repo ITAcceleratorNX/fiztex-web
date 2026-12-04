@@ -1,5 +1,6 @@
 import {
   Home,
+  History,
   Users,
   School,
   CalendarRange,
@@ -84,6 +85,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: '/admin/school-subjects', label: 'Школьные предметы', icon: BookText },
       { to: '/admin/access-codes', label: 'Доступы / коды', icon: KeyRound },
       { to: '/admin/import', label: 'Импорт', icon: Upload },
+      { to: ROUTES.actionJournal, label: 'Журнал действий', icon: History },
     ],
   },
   {
@@ -165,6 +167,7 @@ export const TEACHER_NAV_SECTIONS: NavSection[] = [
           { to: ROUTES.teacherRequests, label: 'Освобождения', icon: CalendarX2 },
         ],
       },
+      { to: ROUTES.actionJournal, label: 'Журнал действий', icon: History },
     ],
   },
 ];
