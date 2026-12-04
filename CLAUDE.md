@@ -349,7 +349,7 @@ ABSENCE-REASON-001 (Figma `phyztex` П1–П3, К1–К16). Причину ст�
 у урока, до которого не дошли руки, и у урока, на который решили не задавать.
 
 Слова состояний — `lib/lessonHomeworkState.ts`, и они дословно совпадают с
-`Tamos/mobile/src/shared/api/lessonHomeworkState.js`: учитель ставит отметку в одном
+`fiztex-mobile/mobile/src/shared/api/lessonHomeworkState.js`: учитель ставит отметку в одном
 приложении и читает её в другом.
 
 **Ролевой развилки на экране нет.** Ученику и родителю бэкенд отдаёт на месте черновика
@@ -459,7 +459,7 @@ ABSENCE-REASON-001 (Figma `phyztex` П1–П3, К1–К16). Причину ст�
   (в 1 классе правило выключено — оценку там не ставят). Отказы решения разбираются по `code`, а не по
   статусу 409: новая версия работы — только `HOMEWORK_WORK_UPDATED`.
 * **Учитель в мобилке** подтверждает результат на экране работы тем же сценарием
-  (`Tamos/mobile` → `SubmissionResultCard`, слова — `homeworkResultsMap.js`, дословно как здесь), а
+  (`fiztex-mobile/mobile` → `SubmissionResultCard`, слова — `homeworkResultsMap.js`, дословно как здесь), а
   «Вернуть» при внесённой оценке шлёт `gradeAction: KEEP`, как и веб.
 
 ### СОР и СОЧ — работы урока
