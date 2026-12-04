@@ -96,7 +96,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
     return { values, baseline: values, initialized: mode === 'create', group: null, notice: null,
       error: null, createdId: null, saving: false };
   }, hasHomeworkChanges);
-  const { title, description, dueType, answerFormat, antiCheatEnabled, dueAt, recipientType,
+  const { title, description, dueType, answerFormat, antiCheatEnabled, showDifficultyToStudents, dueAt, recipientType,
     pickedLessonId, tempGroupId, files, workspaceItems, subjectId, classId } = draft.values;
   const { error, createdId } = draft;
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -122,6 +122,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
   const setDueType = setField('dueType');
   const setAnswerFormat = setField('answerFormat');
   const setAntiCheatEnabled = setField('antiCheatEnabled');
+  const setShowDifficulty = setField('showDifficultyToStudents');
   const setDueAt = setField('dueAt');
   const setRecipientType = setField('recipientType');
   const setTempGroupId = setField('tempGroupId');
@@ -384,6 +385,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
           dueAt: dueType === 'EXACT' ? new Date(dueAt).toISOString() : undefined,
           answerFormat,
           antiCheatEnabled,
+          ...(answerFormat === 'TEST' ? { showDifficultyToStudents } : {}),
         });
         const recipientsChanged =
           existing?.recipients?.type !== recipientType
@@ -413,6 +415,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
         dueAt: dueType === 'EXACT' ? new Date(dueAt).toISOString() : undefined,
         answerFormat,
         antiCheatEnabled,
+        ...(answerFormat === 'TEST' ? { showDifficultyToStudents } : {}),
       };
       const created = await homeworkApi.create(input);
       setDraft((current) => ({ ...current, createdId: created.id ?? null }));
@@ -676,6 +679,17 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
             решение остаётся за вами.
           </p>
         </Field>
+
+        {answerFormat === 'TEST' && (
+          <Field label="Сложность вопросов">
+            <Toggle
+              checked={showDifficultyToStudents}
+              onChange={setShowDifficulty}
+              label="Показывать сложность ученикам"
+              description="Ученик увидит у вопроса «Лёгкий», «Средний» или «Сложный». Баллы и проверка от этого не меняются."
+            />
+          </Field>
+        )}
 
         {/*
           Поле одно, но означает разное, и подпись обязана это показывать. У работы текстом

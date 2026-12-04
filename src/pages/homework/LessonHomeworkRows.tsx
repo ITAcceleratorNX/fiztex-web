@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { HomeworkStatusChip } from '@/components/ui/HomeworkStatusChip';
 import { cx } from '@/lib/format';
 import type { Homework } from '@/lib/homeworkApi';
+import { pluralRu } from '@/lib/format';
 import { dueLabel } from './homeworkModel';
 
 /**
@@ -62,6 +63,8 @@ export function LessonHomeworkRows({
             <span className="text-13 text-subtle">
               {dueLabel(row)}
               {lessonId != null && row.lesson?.id !== lessonId && ' · срок на этом уроке'}
+              {/* Тест урока — самостоятельное задание; варианты — наборы вопросов внутри него. */}
+              {row.answerFormat === 'TEST' && ` · тест · ${testShape(row)}`}
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-3">
@@ -89,4 +92,12 @@ export function LessonHomeworkRows({
       ))}
     </div>
   );
+}
+
+function testShape(row: Homework): string {
+  const variants = row.variantCount ?? 1;
+  const questions = row.questionCount ?? 0;
+  const parts = [`${questions} ${pluralRu(questions, ['вопрос', 'вопроса', 'вопросов'])}`];
+  if (variants > 1) parts.unshift(`${variants} ${pluralRu(variants, ['вариант', 'варианта', 'вариантов'])}`);
+  return parts.join(', ');
 }

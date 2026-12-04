@@ -9,9 +9,18 @@ import { EmptyBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import {
   useHomeworkAiJob,
   useHomeworkAiQuota,
+  useLesson,
   useLessonMaterials,
   useStartHomeworkAiGeneration,
 } from '@/hooks/queries';
+import {
+  MAX_GENERATED_QUESTIONS,
+  MAX_VARIANTS,
+  compositionTotal,
+  hasErrors,
+  validateComposition,
+  variantLabel,
+} from '@/lib/testVariantsModel';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
 import { pluralRu } from '@/lib/format';
@@ -39,6 +48,7 @@ export function HomeworkAiGenerateModal({
   kind,
   onWriteManually,
   onAwaitingDecision,
+  variant,
 }: {
   open: boolean;
   onClose: () => void;
@@ -52,6 +62,11 @@ export function HomeworkAiGenerateModal({
    * экрану сравнения — решение принимают, увидев оба варианта, а не вслепую.
    */
   onAwaitingDecision: () => void;
+  /**
+   * Генерация в один вариант многовариантного теста (TEST-GEN-002): «повторить проблемный
+   * вариант». Без него — тест целиком, в 1–4 варианта с одинаковым составом.
+   */
+  variant?: { id: number; position: number };
 }) {
   const toast = useToast();
   const quotaQuery = useHomeworkAiQuota(open);
@@ -60,8 +75,15 @@ export function HomeworkAiGenerateModal({
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [teacherPrompt, setTeacherPrompt] = useState('');
-  const [questionCount, setQuestionCount] = useState(10);
+  const lessonQuery = useLesson(open && kind === 'TEST' ? lessonId : null);
+  const [topic, setTopic] = useState('');
+  // Состав по сложности — на каждый вариант (ТЗ: 5/3/4 = 12 вопросов в каждом).
+  const [easy, setEasy] = useState(4);
+  const [medium, setMedium] = useState(4);
+  const [hard, setHard] = useState(2);
   const [openQuestionCount, setOpenQuestionCount] = useState(2);
+  const [variantCount, setVariantCount] = useState(1);
+  const [touched, setTouched] = useState(false);
   const [jobId, setJobId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const idempotencyKey = useRef<string>('');
@@ -88,13 +110,28 @@ export function HomeworkAiGenerateModal({
   useEffect(() => {
     if (!open) return;
     setTeacherPrompt('');
-    setQuestionCount(10);
+    setEasy(4);
+    setMedium(4);
+    setHard(2);
     setOpenQuestionCount(2);
+    setVariantCount(1);
+    setTouched(false);
     setJobId(null);
     setError(null);
     handledJob.current = null;
     idempotencyKey.current = crypto.randomUUID();
   }, [open, kind]);
+
+  // Тема предзаполняется темой урока; учитель её уточняет, а не набирает с нуля.
+  const lessonTopic = lessonQuery.data?.topic ?? '';
+  useEffect(() => {
+    if (open && kind === 'TEST') setTopic(lessonTopic);
+  }, [open, kind, lessonTopic]);
+
+  const composition = { easy, medium, hard, open: openQuestionCount, variants: variant ? 1 : variantCount };
+  const compositionErrors = kind === 'TEST' ? validateComposition(composition) : {};
+  const total = compositionTotal(composition);
+  const blocked = kind === 'TEST' && hasErrors(compositionErrors);
 
   // Готовую задачу разбираем один раз: опрос продолжает возвращать её же.
   useEffect(() => {
@@ -114,6 +151,8 @@ export function HomeworkAiGenerateModal({
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    setTouched(true);
+    if (blocked) return;
     try {
       const created = await start.mutateAsync({
         key: idempotencyKey.current,
@@ -121,7 +160,15 @@ export function HomeworkAiGenerateModal({
           kind,
           materialIds: [...selected],
           teacherPrompt: teacherPrompt.trim() || undefined,
-          ...(kind === 'TEST' ? { questionCount, openQuestionCount } : {}),
+          ...(kind === 'TEST'
+            ? {
+                difficultyMix: { easy, medium, hard },
+                questionCount: total,
+                openQuestionCount,
+                topic: topic.trim() || undefined,
+                ...(variant ? { variantId: variant.id } : { variantCount }),
+              }
+            : {}),
         },
       });
       setJobId(created.id ?? null);
@@ -130,7 +177,9 @@ export function HomeworkAiGenerateModal({
     }
   }
 
-  const title = kind === 'TEST' ? 'Сгенерировать вопросы' : 'Сгенерировать текст задания';
+  const title = kind === 'TEST'
+    ? variant ? `Сгенерировать вопросы: ${variantLabel(variant.position).toLowerCase()}` : 'Сгенерировать тест'
+    : 'Сгенерировать текст задания';
 
   return (
     <Modal
@@ -202,26 +251,43 @@ export function HomeworkAiGenerateModal({
           </Field>
 
           {kind === 'TEST' && (
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Всего вопросов">
-                <TextInput
-                  type="number"
-                  min={1}
-                  max={30}
-                  value={questionCount}
-                  onChange={(event) => setQuestionCount(Number(event.target.value))}
-                />
+            <>
+              <Field label="Тема" hint="Из урока — можно уточнить">
+                <TextInput value={topic} maxLength={500} onChange={(event) => setTopic(event.target.value)}
+                  placeholder="например: Плотность вещества" />
               </Field>
-              <Field label="Из них открытых" hint="Их проверяет учитель">
-                <TextInput
-                  type="number"
-                  min={0}
-                  max={questionCount}
-                  value={openQuestionCount}
-                  onChange={(event) => setOpenQuestionCount(Number(event.target.value))}
-                />
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-2 text-13 font-medium text-ink">
+                  Вопросов в {variant ? 'варианте' : 'каждом варианте'} по сложности
+                </legend>
+                <div className="grid grid-cols-3 gap-4">
+                  <CountField label="Лёгких" value={easy} onChange={setEasy} error={touched ? compositionErrors.easy : undefined} />
+                  <CountField label="Средних" value={medium} onChange={setMedium} error={touched ? compositionErrors.medium : undefined} />
+                  <CountField label="Сложных" value={hard} onChange={setHard} error={touched ? compositionErrors.hard : undefined} />
+                </div>
+                <p className={compositionErrors.total ? 'text-13 text-red-600' : 'text-13 text-muted'} role={compositionErrors.total ? 'alert' : undefined}>
+                  {compositionErrors.total ?? `Всего ${total} в варианте · не больше ${MAX_GENERATED_QUESTIONS}. Ноль по уровню допустим.`}
+                </p>
+              </fieldset>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Из них открытых" hint="Их проверяет учитель" error={compositionErrors.open}>
+                  <TextInput type="number" min={0} max={total} value={openQuestionCount}
+                    onChange={(event) => setOpenQuestionCount(Number(event.target.value))} />
+                </Field>
+                {!variant && (
+                  <Field label="Вариантов" hint={`От 1 до ${MAX_VARIANTS}, с одинаковым составом`} error={compositionErrors.variants}>
+                    <TextInput type="number" min={1} max={MAX_VARIANTS} value={variantCount}
+                      onChange={(event) => setVariantCount(Number(event.target.value))} />
+                  </Field>
+                )}
+              </div>
+              <Field label="Баллы">
+                <p className="text-13 text-muted">
+                  Расставит ИИ: результат — черновик, баллы и ключи вы проверите и поправите в редакторе вопросов
+                  до публикации.
+                </p>
               </Field>
-            </div>
+            </>
           )}
 
           {error && <p className="text-sm text-red-500">{error}</p>}
@@ -245,7 +311,7 @@ export function HomeworkAiGenerateModal({
               <Button type="button" variant="secondary" onClick={onClose}>
                 Отмена
               </Button>
-              <Button type="submit" loading={start.isPending} disabled={exhausted || lessonId == null}>
+              <Button type="submit" loading={start.isPending} disabled={exhausted || lessonId == null || blocked}>
                 <Sparkles className="size-4" aria-hidden />
                 Сгенерировать
               </Button>
@@ -261,6 +327,20 @@ export function HomeworkAiGenerateModal({
         </form>
       )}
     </Modal>
+  );
+}
+
+function CountField({ label, value, onChange, error }: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  error?: string;
+}) {
+  return (
+    <Field label={label} error={error}>
+      <TextInput type="number" min={0} max={MAX_GENERATED_QUESTIONS} step={1} value={value}
+        onChange={(event) => onChange(event.target.value === '' ? Number.NaN : Number(event.target.value))} />
+    </Field>
   );
 }
 

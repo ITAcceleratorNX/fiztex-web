@@ -2,7 +2,20 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Copy, Paperclip, Sparkles } from 'lucide-react';
+import { Copy, Paperclip, Sparkles, Users } from 'lucide-react';
+import { SearchInput } from '@/components/ui/SearchInput';
+import { Select } from '@/components/ui/Field';
+import { useTestVariants, useVariantAssignments } from '@/hooks/testVariantQueries';
+import {
+  ATTEMPT_STATE_LABELS,
+  attemptState,
+  variantErrorMessage,
+  variantLabel,
+} from '@/lib/testVariantsModel';
+import type { VariantAssignment } from '@/lib/testVariantsApi';
+import { VariantDistributionModal } from './variants/VariantDistributionModal';
+import { ChangeVariantModal } from './variants/ChangeVariantModal';
+import { PublishTestDialog } from './variants/PublishTestDialog';
 import { CopyHomeworkToLessonModal } from '@/pages/workspace/CopyHomeworkToLessonModal';
 import { Button, buttonClassName } from '@/components/ui/Button';
 import { ActionMenu } from '@/components/ui/ActionMenu';
@@ -74,6 +87,12 @@ export function HomeworkCardPage() {
   const [confirmRegenerate, setConfirmRegenerate] = useState<GenerateKind | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [distributionOpen, setDistributionOpen] = useState(false);
+  const [changeTarget, setChangeTarget] = useState<VariantAssignment | null>(null);
+  const [search, setSearch] = useState('');
+  const [variantFilter, setVariantFilter] = useState('ALL');
 
   const cardQuery = useQuery({
     queryKey: ['homework', 'card', id],
@@ -82,6 +101,15 @@ export function HomeworkCardPage() {
   });
   const homework = cardQuery.data;
   const actions = homeworkActions(homework);
+  const isTest = homework?.answerFormat === 'TEST';
+  // Варианты и назначения (TEST-GEN-002): у одновариантного теста назначение однозначно.
+  const variantsQuery = useTestVariants(homework && isTest ? id : null);
+  const variants = [...(variantsQuery.data?.variants ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const multiVariant = variants.length > 1 || (homework?.variantCount ?? 1) > 1;
+  const assignmentsQuery = useVariantAssignments(homework && isTest && multiVariant ? id : null);
+  const assignmentByStudent = new Map(
+    (assignmentsQuery.data?.students ?? []).map((student) => [student.studentProfileId, student]),
+  );
 
   useDocumentTitle(homework?.title ?? 'Домашнее задание');
 
@@ -172,9 +200,12 @@ export function HomeworkCardPage() {
         }[action],
       );
     },
-    onError: (error) => {
+    onError: (error, action) => {
       setConfirm(null);
-      toast.error(error instanceof ApiError ? error.message : 'Не удалось выполнить действие');
+      const message = variantErrorMessage(error, 'Не удалось выполнить действие');
+      // Ошибку публикации теста окно сводки показывает у себя, рядом с тем, что исправить.
+      if (action === 'publish' && publishOpen) setPublishError(message);
+      else toast.error(message);
     },
   });
 
@@ -222,7 +253,13 @@ export function HomeworkCardPage() {
   }
 
   const students = rosterQuery.data?.students ?? [];
-  const visible = filterRoster(students, filter);
+  const needle = search.trim().toLowerCase();
+  const visible = filterRoster(students, filter).filter((student) => {
+    if (needle && !(student.fullName ?? '').toLowerCase().includes(needle)) return false;
+    if (variantFilter === 'ALL') return true;
+    const position = student.variantNumber ?? assignmentByStudent.get(student.studentProfileId)?.variantPosition;
+    return variantFilter === 'NONE' ? position == null : String(position) === variantFilter;
+  });
   const busy = mutate.isPending;
 
   return (
@@ -241,7 +278,18 @@ export function HomeworkCardPage() {
         homework={homework}
         materials={materialsQuery.data ?? []}
         busy={busy}
-        onPublish={() => mutate.mutate('publish')}
+        onPublish={() => {
+          // Тест публикуется через сводку: варианты, максимум каждого, получатели.
+          if (isTest) {
+            setPublishError(null);
+            setPublishOpen(true);
+            return;
+          }
+          mutate.mutate('publish');
+        }}
+        variantCount={isTest ? variants.length : 0}
+        onOpenDistribution={isTest && multiVariant && (homework.status === 'DRAFT' || homework.status === 'PUBLISHED')
+          ? () => setDistributionOpen(true) : undefined}
         onEdit={() => navigate(withHomeworkReturnTo(`/homework/${id}/edit`, location.search))}
         onCopy={() => setCopyOpen(true)}
         onAsk={setConfirm}
@@ -260,11 +308,34 @@ export function HomeworkCardPage() {
         <div className="card px-4 sm:px-6">
           <EmptyBlock
             title="Задание ещё не опубликовано"
-            description="Получатели фиксируются при публикации — до неё списка учеников нет."
+            description={multiVariant
+              ? `Получатели фиксируются при публикации. Варианты назначены: ${(assignmentsQuery.data?.students?.length ?? 0) - (assignmentsQuery.data?.unassignedCount ?? 0)} из ${assignmentsQuery.data?.students?.length ?? 0}.`
+              : 'Получатели фиксируются при публикации — до неё списка учеников нет.'}
+            action={multiVariant ? (
+              <Button size="sm" variant="secondary" icon={<Users className="size-4" />} onClick={() => setDistributionOpen(true)}>
+                Получатели и варианты
+              </Button>
+            ) : undefined}
           />
         </div>
       ) : (
         <>
+          {isTest && (
+            <div className="flex flex-wrap items-center gap-2">
+              <SearchInput value={search} onChange={setSearch} placeholder="Поиск по ученику" className="min-w-56 flex-1" />
+              {multiVariant && (
+                <div className="w-52">
+                  <Select value={variantFilter} onChange={(event) => setVariantFilter(event.target.value)} aria-label="Фильтр по варианту">
+                    <option value="ALL">Все варианты</option>
+                    {variants.map((variant) => (
+                      <option key={variant.id} value={String(variant.position)}>{variantLabel(variant.position)}</option>
+                    ))}
+                    <option value="NONE">Не назначен</option>
+                  </Select>
+                </div>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap gap-1.5">
             {ROSTER_FILTERS.map((option) => {
               const selected = option.value === filter;
@@ -297,8 +368,35 @@ export function HomeworkCardPage() {
             onRetry={() => void rosterQuery.refetch()}
             canOpen={actions.canReview}
             onOpen={(student) => navigate(withHomeworkReturnTo(`/homework/${id}/students/${student.studentProfileId}`, location.search))}
+            variantColumns={isTest}
+            assignments={assignmentByStudent}
+            onChangeVariant={multiVariant && homework.status === 'PUBLISHED' && actions.canReview
+              ? (student) => {
+                  const assignment = assignmentByStudent.get(student.studentProfileId);
+                  setChangeTarget(assignment ?? {
+                    studentProfileId: student.studentProfileId,
+                    fullName: student.fullName,
+                    variantPosition: student.variantNumber,
+                    startedAt: student.variantStartedAt,
+                    submissionStatus: student.status,
+                  });
+                }
+              : undefined}
           />
         </>
+      )}
+
+      {publishOpen && (
+        <PublishTestDialog homework={homework} busy={mutate.isPending} error={publishError}
+          onClose={() => setPublishOpen(false)}
+          onPublish={() => mutate.mutate('publish', { onSuccess: () => setPublishOpen(false) })}
+          onOpenDistribution={() => { setPublishOpen(false); setDistributionOpen(true); }}
+          onOpenQuestions={() => navigate(withHomeworkReturnTo(`/homework/${id}/questions`, location.search))} />
+      )}
+      {distributionOpen && <VariantDistributionModal homeworkId={id} onClose={() => setDistributionOpen(false)} />}
+      {changeTarget && (
+        <ChangeVariantModal homeworkId={id} student={changeTarget} variants={variants}
+          onClose={() => setChangeTarget(null)} />
       )}
 
       {copyOpen && <CopyHomeworkToLessonModal sourceId={id} onClose={() => setCopyOpen(false)}
@@ -473,6 +571,8 @@ function HomeworkHeader({
   onAsk,
   onGenerate,
   onOpenQuestions,
+  variantCount,
+  onOpenDistribution,
 }: {
   backTo: string;
   backLabel: string;
@@ -487,6 +587,9 @@ function HomeworkHeader({
   onAsk: (action: 'complete' | 'reopen' | 'cancel' | 'delete') => void;
   onGenerate: (kind: GenerateKind) => void;
   onOpenQuestions: () => void;
+  /** Вариантов теста; у нетестового задания — 0. */
+  variantCount: number;
+  onOpenDistribution?: () => void;
 }) {
   const actions = homeworkActions(homework);
   const isTest = homework.answerFormat === 'TEST';
@@ -502,6 +605,7 @@ function HomeworkHeader({
             <Button variant="secondary" size="sm" onClick={onOpenQuestions} disabled={busy}>
               {(homework.questionCount ?? 0) > 0 ? `Вопросы · ${homework.questionCount}` : 'Вопросы'}
             </Button>}
+          {onOpenDistribution && <Button variant="secondary" size="sm" icon={<Users className="size-4" />} onClick={onOpenDistribution} disabled={busy}>Получатели и варианты</Button>}
           <Button variant="secondary" size="sm" icon={<Copy className="size-4" />} onClick={onCopy} disabled={busy}>Скопировать в другой урок</Button>
           {actions.canPublish && <Button size="sm" onClick={onPublish} loading={busy}>Опубликовать</Button>}
           {actions.canComplete && <Button size="sm" onClick={() => onAsk('complete')} disabled={busy}>Завершить</Button>}
@@ -524,6 +628,7 @@ function HomeworkHeader({
           value={homework.subgroupName ? `${homework.className} · ${homework.subgroupName}` : homework.className}
         />
         <Meta label="Срок" value={dueLabel(homework)} />
+        {variantCount > 1 && <Meta label="Вариантов" value={String(variantCount)} />}
         {homework.lesson?.id ? (
           <div className="flex items-center gap-1.5">
             <dt className="text-subtle">Урок:</dt>
@@ -594,6 +699,9 @@ function RosterTable({
   onRetry,
   canOpen,
   onOpen,
+  variantColumns = false,
+  assignments,
+  onChangeVariant,
 }: {
   students: RosterEntry[];
   loading: boolean;
@@ -601,6 +709,10 @@ function RosterTable({
   onRetry: () => void;
   canOpen: boolean;
   onOpen: (student: RosterEntry) => void;
+  /** Тест: колонки «Вариант» и «Попытка» — статус попытки отдельно от статуса сдачи. */
+  variantColumns?: boolean;
+  assignments?: Map<number | undefined, VariantAssignment>;
+  onChangeVariant?: (student: RosterEntry) => void;
 }) {
   if (loading) return <div className="card px-4 sm:px-6"><LoadingBlock label="Загрузка учеников…" /></div>;
   if (error) {
@@ -624,8 +736,11 @@ function RosterTable({
         <thead className="border-b border-line bg-canvas">
           <tr>
             <th scope="col" className="px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Ученик</th>
-            <th scope="col" className="w-40 px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Статус</th>
+            {variantColumns && <th scope="col" className="w-32 px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Вариант</th>}
+            {variantColumns && <th scope="col" className="w-32 px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Попытка</th>}
+            <th scope="col" className="w-40 px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Сдача</th>
             <th scope="col" className="w-48 px-5 py-3 text-left text-10 font-medium uppercase tracking-wide text-subtle">Время</th>
+            {onChangeVariant && <th scope="col" className="w-36 px-5 py-3"><span className="sr-only">Действия</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -667,6 +782,24 @@ function RosterTable({
                     </span>
                   )}
                 </td>
+                {variantColumns && (() => {
+                  const assignment = assignments?.get(student.studentProfileId);
+                  const position = student.variantNumber ?? assignment?.variantPosition;
+                  const state = attemptState({
+                    startedAt: student.variantStartedAt ?? assignment?.startedAt,
+                    submissionStatus: status,
+                  });
+                  return <>
+                    <td className="px-5 py-3 text-13 text-ink">
+                      {position != null ? variantLabel(position) : <span className="text-subtle">Не назначен</span>}
+                      {assignment?.source === 'MANUAL' && <span className="ml-1.5 text-10 text-subtle">вручную</span>}
+                    </td>
+                    <td className="px-5 py-3 text-13 text-muted">
+                      {ATTEMPT_STATE_LABELS[state]}
+                      {(assignment?.resetCount ?? 0) > 0 && <span className="ml-1.5 text-10 text-subtle">сброс ×{assignment?.resetCount}</span>}
+                    </td>
+                  </>;
+                })()}
                 <td className="px-5 py-3">
                   <span className={cx('inline-flex items-center rounded px-2 py-0.5 text-11 font-medium', SUBMISSION_STATUS_TONES[status])}>
                     {SUBMISSION_STATUS_LABELS[status]}
@@ -675,6 +808,17 @@ function RosterTable({
                 <td className="px-5 py-3 text-13 text-muted">
                   {student.lastSubmittedAt ? formatDateTime(student.lastSubmittedAt) : '—'}
                 </td>
+                {onChangeVariant && (
+                  <td className="px-5 py-3 text-right">
+                    {student.active !== false && (
+                      <Button size="sm" variant="secondary"
+                        onClick={(event) => { event.stopPropagation(); onChangeVariant(student); }}
+                        onKeyDown={(event) => event.stopPropagation()}>
+                        Сменить вариант
+                      </Button>
+                    )}
+                  </td>
+                )}
               </tr>
             );
           })}

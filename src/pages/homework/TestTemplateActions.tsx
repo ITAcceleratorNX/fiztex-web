@@ -9,8 +9,10 @@ import { useApplyTestTemplate, useCreateTestTemplate, useTestTemplate, useTestTe
 import { ApiError } from '@/lib/api';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
 
-export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, questionCount, canApply, onApplied }: {
+export function TestTemplateActions({ homeworkId, variantId, homeworkTitle, subjectId, questionCount, canApply, onApplied }: {
   homeworkId: number;
+  /** Вариант, из которого сохраняют и в который применяют заготовку (TEST-GEN-002). */
+  variantId?: number | null;
   homeworkTitle: string;
   subjectId?: number;
   questionCount: number;
@@ -28,7 +30,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
   const apply = useApplyTestTemplate(homeworkId);
   const templateId = selected?.sourceKind === 'homework-test-template' ? Number(selected.sourceId) : null;
   const template = useTestTemplate(templateId && Number.isSafeInteger(templateId) && templateId > 0 ? templateId : null);
-  const target = useTestTemplateTarget(selected ? homeworkId : null);
+  const target = useTestTemplateTarget(selected ? homeworkId : null, variantId);
   const toast = useToast();
 
   function openSave() {
@@ -43,7 +45,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
     if (!title.trim()) return;
     setError('');
     try {
-      await create.mutateAsync({ body: { sourceHomeworkId: homeworkId, title: title.trim() }, key: saveKey });
+      await create.mutateAsync({ body: { sourceHomeworkId: homeworkId, sourceVariantId: variantId ?? undefined, title: title.trim() }, key: saveKey });
       setSaveOpen(false);
       toast.success('Тест сохранён в рабочем пространстве');
     } catch (caught) {
@@ -60,6 +62,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
         version: template.data.version,
         expectedQuestionRevision: target.data.questionRevision,
         confirmReplace: (target.data.questionCount ?? 0) > 0,
+        variantId: variantId ?? undefined,
       }, key: applyKey });
       setSelected(null);
       onApplied();
