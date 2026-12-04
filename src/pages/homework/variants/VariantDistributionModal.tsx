@@ -53,10 +53,11 @@ export function VariantDistributionModal({
 
   function load(keepAssigned: boolean) {
     setError(null);
-    preview.mutate({ keepAssigned }, {
-      onSuccess: (data) => setPlan(planFromPreview(data, 'EVERY_TEST')),
-      onError: (caught) => setError(caught instanceof ApiError ? caught.message : 'Не удалось подготовить распределение'),
-    });
+    // Промис, а не колбэки mutate(): первый запрос уходит из эффекта, а в StrictMode окно
+    // перемонтируется, и колбэки первого монтирования не вызываются.
+    preview.mutateAsync({ keepAssigned })
+      .then((data) => setPlan(planFromPreview(data, 'EVERY_TEST')))
+      .catch((caught: unknown) => setError(caught instanceof ApiError ? caught.message : 'Не удалось подготовить распределение'));
   }
 
   // Назначенных оставляем на месте: открыть окно не значит перераздать класс заново.
@@ -100,7 +101,7 @@ export function VariantDistributionModal({
         {assignments.isError ? (
           <ErrorBlock message="Не удалось загрузить получателей" onRetry={() => void assignments.refetch()} />
         ) : !plan || assignments.isPending ? (
-          preview.isError && !plan
+          error && !plan
             ? <ErrorBlock message="Не удалось подготовить распределение" onRetry={() => load(true)} />
             : <LoadingBlock label="Готовим распределение…" />
         ) : (

@@ -224,6 +224,21 @@ describe('HomeworkQuestionsPage', () => {
       expect(screen.getByRole('radio', { name: 'Вариант 2 правильный' })).toBeChecked();
     });
 
+    /** У нового теста вариантов ещё нет: №1 сервер заводит при первой записи вопросов. */
+    it('новый тест без вариантов: вопрос добавляется и сохраняется по адресу задания', async () => {
+      const user = userEvent.setup();
+      asTest();
+      useTestVariants.mockReturnValue({ data: { variants: [] }, isPending: false, isSuccess: true, isError: false, refetch: refetchVariants });
+      useHomeworkQuestions.mockReturnValue({ data: [], isPending: false, isError: false, refetch: vi.fn() });
+      renderPage();
+
+      await user.click(screen.getByRole('button', { name: 'Добавить вопрос' }));
+      expect(screen.getByText('Вопрос 1')).toBeInTheDocument();
+      // Вариантов нет — и адрес варианта не спрашивается.
+      expect(useVariantQuestions).toHaveBeenLastCalledWith(5, null);
+      expect(useHomeworkQuestions).toHaveBeenLastCalledWith(5);
+    });
+
     /** Открытый учениками вариант заморожен, но уровень меняется отдельной командой. */
     it('у открытого варианта вопросы закрыты, а уровень меняется сразу', async () => {
       const user = userEvent.setup();

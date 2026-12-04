@@ -57,10 +57,11 @@ export function DifficultyAnalysisModal({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    start.mutate({ key: key.current, body: scope }, {
-      onSuccess: (created) => setJobId(created.id ?? null),
-      onError: (error) => setStartError(error instanceof ApiError ? error.message : 'Не удалось запустить анализ'),
-    });
+    // Промис, а не колбэки mutate(): в StrictMode окно перемонтируется, и колбэки первого
+    // монтирования не вызываются — запуск ушёл бы, а окно ждало бы его вечно.
+    start.mutateAsync({ key: key.current, body: scope })
+      .then((created) => setJobId(created.id ?? null))
+      .catch((error: unknown) => setStartError(error instanceof ApiError ? error.message : 'Не удалось запустить анализ'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

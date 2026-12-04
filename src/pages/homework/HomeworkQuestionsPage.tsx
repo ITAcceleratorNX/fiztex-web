@@ -108,10 +108,14 @@ export function HomeworkQuestionsPage() {
   }, [variants, activeId]);
   const activeVariant = variants.find((variant) => variant.id === activeId);
 
-  const variantQuestions = useVariantQuestions(id, isTest ? activeId : null);
-  const legacyQuestions = useHomeworkQuestions(homework && !isTest ? id : null);
-  const questionsQuery = isTest ? variantQuestions : legacyQuestions;
-  const currentKey = isTest ? activeId : homework ? LEGACY : null;
+  // У нового теста вариантов ещё нет: №1 сервер заводит при первой записи вопросов. До неё
+  // экран работает по адресу задания (без варианта), после сохранения переходит на варианты.
+  const firstVariantPending = isTest && variantsQuery.isSuccess && variants.length === 0;
+  const byVariant = isTest && !firstVariantPending;
+  const variantQuestions = useVariantQuestions(id, byVariant ? activeId : null);
+  const legacyQuestions = useHomeworkQuestions(homework && !byVariant && (!isTest || firstVariantPending) ? id : null);
+  const questionsQuery = byVariant ? variantQuestions : legacyQuestions;
+  const currentKey = byVariant ? activeId : homework && (!isTest || firstVariantPending) ? LEGACY : null;
 
   const saveVariant = useSaveVariantQuestions(id);
   const saveLegacy = useSaveHomeworkQuestions(id);
@@ -195,12 +199,12 @@ export function HomeworkQuestionsPage() {
       const value = drafts[key];
       try {
         const body = toRequest(value.questions);
-        const response = isTest
+        const response = byVariant
           ? await saveVariant.mutateAsync({ variantId: key, body: { ...body, expectedRevision: value.revision ?? undefined } })
           : await saveLegacy.mutateAsync(body);
         saved.set(key, response);
       } catch (error) {
-        const label = isTest ? variantLabel(variants.find((v) => v.id === key)?.position) : 'Вопросы';
+        const label = byVariant ? variantLabel(variants.find((v) => v.id === key)?.position) : 'Вопросы';
         if (error instanceof ApiError && error.code === 'HOMEWORK_VARIANT_REVISION_CHANGED') {
           setDrafts((prev) => ({ ...prev, [key]: { ...prev[key], conflict: true } }));
         }
@@ -321,7 +325,7 @@ export function HomeworkQuestionsPage() {
 
   const multi = variants.length > 1;
   const warning = variantWarningText(variantsQuery.data?.warnings);
-  const loading = homeworkQuery.isPending || (isTest && (variantsQuery.isPending || (activeId != null && !draft && questionsQuery.isPending)));
+  const loading = homeworkQuery.isPending || (isTest && (variantsQuery.isPending || ((activeId != null || firstVariantPending) && !draft && questionsQuery.isPending)));
   const failed = homeworkQuery.isError || (isTest && variantsQuery.isError) || (!draft && questionsQuery.isError);
   const regenerateTarget = regenerating != null ? questions[regenerating] : undefined;
 
@@ -403,7 +407,7 @@ export function HomeworkQuestionsPage() {
         </NoticeBar>
       )}
 
-      {isTest && draft && questions.length > 0 && (
+      {byVariant && draft && questions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-13 text-muted">
             {activeVariant ? variantSummary(activeVariant) : null}
@@ -443,7 +447,7 @@ export function HomeworkQuestionsPage() {
                   <Button size="sm" onClick={() => update([...questions, emptyQuestion()])}>
                     Добавить вопрос
                   </Button>
-                  {isTest && homework?.lesson?.id != null && activeVariant?.id != null && (
+                  {isTest && homework?.lesson?.id != null && (activeVariant?.id != null || firstVariantPending) && (
                     <Button size="sm" variant="secondary" icon={<Sparkles className="size-4" />} onClick={() => setGenerateOpen(true)}>
                       {multi ? 'Сгенерировать вариант ИИ' : 'Сгенерировать ИИ'}
                     </Button>
@@ -494,14 +498,14 @@ export function HomeworkQuestionsPage() {
         </div>
       )}
 
-      {homework && activeVariant?.id != null && (
+      {homework && (activeVariant?.id != null || firstVariantPending) && (
         <HomeworkAiGenerateModal
           open={generateOpen}
           onClose={() => { setGenerateOpen(false); void questionsQuery.refetch(); void variantsQuery.refetch(); }}
           homeworkId={id}
           lessonId={homework.lesson?.id ?? null}
           kind="TEST"
-          variant={multi ? { id: activeVariant.id, position: activeVariant.position ?? 1 } : undefined}
+          variant={multi && activeVariant?.id != null ? { id: activeVariant.id, position: activeVariant.position ?? 1 } : undefined}
           onWriteManually={() => setGenerateOpen(false)}
           // Решение «заменить / оставить» принимается на карточке, где виден результат целиком.
           onAwaitingDecision={() => navigate(cardUrl)}
