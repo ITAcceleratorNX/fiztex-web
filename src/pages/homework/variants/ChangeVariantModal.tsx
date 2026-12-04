@@ -3,7 +3,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea } from '@/components/ui/Field';
 import { KeyValueList } from '@/components/ui/KeyValueList';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import { useChangeStudentVariant } from '@/hooks/testVariantQueries';
 import { formatDateTime } from '@/lib/format';
@@ -110,10 +110,10 @@ export function ChangeVariantModal({
 
         {reset && (
           <>
-            <NoticeBar tone="soft">
+            <StatusNotice tone="warning">
               Ученик уже начал тест. Текущая попытка будет закрыта и останется в истории вместе с ответами,
               баллами и временем; новая откроется по {variantLabel(target?.position).toLowerCase()}.
-            </NoticeBar>
+            </StatusNotice>
             <KeyValueList rows={[
               { key: 'now', label: 'Сейчас', value: variantLabel(student.variantPosition) },
               { key: 'next', label: 'Станет', value: variantLabel(target?.position) },

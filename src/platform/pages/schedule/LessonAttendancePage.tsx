@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { CollapsibleCard } from '@/components/ui/CollapsibleCard';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { AttendanceQrOverlay } from './AttendanceQrOverlay';
 import {
   useAttendanceQr,
@@ -392,26 +392,26 @@ function AttendanceSheetScreen({ lessonId: id }: { lessonId: number }) {
           </Button>
         </div>
       ) : cancelled ? (
-        <NoticeBar tone="solid" icon={<EyeOff className="size-5" />}>
+        <StatusNotice tone="attention" variant="solid" icon={EyeOff}>
           Урок отменён — посещаемость недоступна
           {lesson.cancellationComment ? ` · Причина: ${lesson.cancellationComment}` : ''}
-        </NoticeBar>
+        </StatusNotice>
       ) : closedPeriod ? (
-        <NoticeBar icon={<Info className="size-5 shrink-0 text-navy-700" />}>
+        <StatusNotice tone="navy" icon={LockKeyhole}>
           Четверть закрыта — посещаемость доступна только для просмотра
-        </NoticeBar>
+        </StatusNotice>
       ) : sheet.restoredAt ? (
-        <NoticeBar icon={<AlertTriangle className="size-4 text-brand-600" />}>
+        <StatusNotice tone="attention">
           Урок восстановлен — посещаемость требует повторной публикации
-        </NoticeBar>
+        </StatusNotice>
       ) : dirty ? (
-        <NoticeBar icon={<AlertTriangle className="size-4 text-brand-600" />}>
+        <StatusNotice tone="attention">
           Сохраните черновик или опубликуйте посещаемость
-        </NoticeBar>
+        </StatusNotice>
       ) : sheet.reminder ? (
-        <NoticeBar icon={<AlertTriangle className="size-4 text-brand-600" />}>
+        <StatusNotice tone="attention">
           Заполните посещаемость по текущему уроку
-        </NoticeBar>
+        </StatusNotice>
       ) : null}
 
       {actionError && (

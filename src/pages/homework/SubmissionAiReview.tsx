@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { Button } from '@/components/ui/Button';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { RecommendationCard } from './RecommendationCard';
 import { useAiGradeSuggestion } from './useAiGradeSuggestion';
 
@@ -53,7 +53,7 @@ export function SubmissionAiReview({
         </Button>
       </div>
 
-      {ai.unavailableText && <NoticeBar tone="soft">{ai.unavailableText}</NoticeBar>}
+      {ai.unavailableText && <StatusNotice>{ai.unavailableText}</StatusNotice>}
 
       {ai.job && (
         <AiJobProgress

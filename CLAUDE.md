@@ -963,7 +963,7 @@ SHA-256 сразу после выбора файла (`duplicate-check`) и о�
 
 Правила экранов — `lib/textbookModel.ts` (тесты рядом), клиент — `lib/textbooksApi.ts`.
 Компоненты, заведённые под модуль: `FileDropzone`, `FileTypeBadge`, `MultiSelect`,
-`FilterSelect`, `TableSkeleton`; тоны `Badge navy` и `NoticeBar warning`.
+`FilterSelect`, `TableSkeleton`; тон `Badge navy`.
 
 **Escape в выпадающих списках** (`Select`, `MultiSelect`) ловится на самом списке и дальше
 не всплывает: `Modal` слушает Escape на `document`, и нажатие внутри формы закрывало
@@ -1552,6 +1552,13 @@ Figma не встретились — либо из неотсемплирова
 | `DayChip` | `WeekdayPicker` | 64×48, активный — навy |
 | `form-field` + `input-box` | `Field` + `TextInput` | радиус 8, метка 13px |
 | `dropdown-popover`, `dropdown-item` | `Select` | единственная тень в макете |
+
+**Плашка-сообщение в DS одна — `StatusNotice`** (`NoticeBar` удалён 05.12.2026, самодельные
+`bg-red-50`/`bg-amber-50`-полосы тоже). Тон выбирается по смыслу, а не по цвету: `info` — факт,
+`navy` — «только просмотр» (обычно с `icon={Lock}`), `attention` — «обратите внимание» в гамме бренда,
+`warning` — риск, `error` — сбой и отказ сервера, `success`, `invalid` — отказ формы целиком.
+`variant="solid"` — только запрет, который читается раньше карточки («урок отменён», «период закрыт»).
+Заголовок — `title`, кнопки — `action` (справа, на узком — под текстом), а не вёрстка внутри children.
 
 Без сопоставления в Figma (искать при следующем проходе): `Avatar`,
 `ConfirmDialog`, `CopyCode`, `DateRangeInput`, `DraftQuestionBadge`,

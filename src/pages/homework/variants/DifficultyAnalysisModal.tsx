@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { DifficultyFlag } from '@/components/ui/DifficultyFlag';
 import { MathText } from '@/components/ui/MathText';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import { useApplyDifficulty, useDifficultyAnalysis, useStartDifficultyAnalysis } from '@/hooks/testVariantQueries';
@@ -117,12 +117,12 @@ export function DifficultyAnalysisModal({
       subtitle="ИИ предлагает уровни — применяются только отмеченные. Баллы и содержание вопросов не меняются.">
       <div className="flex flex-col gap-4">
         {startError ? (
-          <NoticeBar tone="soft">{startError}</NoticeBar>
+          <StatusNotice tone="error">{startError}</StatusNotice>
         ) : !done ? (
           <AiJobProgress job={job} />
         ) : result ? (
           <>
-            <NoticeBar tone="soft">Часть предложений не применена:</NoticeBar>
+            <StatusNotice tone="warning">Часть предложений не применена:</StatusNotice>
             <ul className="list-inside list-disc text-13 text-muted">
               {result.map((line) => <li key={line}>{line}</li>)}
             </ul>

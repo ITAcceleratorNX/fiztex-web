@@ -6,7 +6,7 @@ import { Field, TextArea } from '@/components/ui/Field';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { DifficultyFlag, DifficultyPicker } from '@/components/ui/DifficultyFlag';
 import { MathText } from '@/components/ui/MathText';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -127,7 +127,7 @@ export function RegenerateQuestionModal({
               <TextArea value={prompt} maxLength={2000} onChange={(event) => setPrompt(event.target.value)}
                 placeholder="например: задача на расчёт вместо определения" />
             </Field>
-            {error && <NoticeBar tone="soft">{error}</NoticeBar>}
+            {error && <StatusNotice tone="error">{error}</StatusNotice>}
           </>
         ) : !ready ? (
           <AiJobProgress job={shown} />

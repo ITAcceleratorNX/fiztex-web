@@ -3,7 +3,7 @@ import { Check, User } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
@@ -105,7 +105,7 @@ export function EquipmentIssueModal({
       }
     >
       <div className="space-y-4">
-        {error && <NoticeBar tone="warning">{error}</NoticeBar>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
 
         <SearchInput value={query} onChange={setQuery} placeholder="Поиск сотрудника" />
 

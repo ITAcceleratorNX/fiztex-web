@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ChoiceRow } from '@/components/ui/ChoiceRow';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useCopyHomeworkToLesson, useHomeworkCard, useNextTaughtLesson } from '@/hooks/queries';
 import { useLessonHomework } from '@/hooks/queries';
@@ -104,7 +104,7 @@ export function CopyHomeworkToLessonModal({ sourceId, onClose, onCopied }: {
             <p className="mt-0.5 text-sm text-muted">{lessonWhen(lesson)}</p>
           </div>
           {isTest && <TestCopyNotice lessonId={lesson.id ?? null} variantCount={source.data?.variantCount ?? 1} />}
-          <NoticeBar tone="soft">Получатели нового ДЗ: {lesson.className}{lesson.subgroupName ? `, подгруппа «${lesson.subgroupName}»` : ', весь класс'}.</NoticeBar>
+          <StatusNotice>Получатели нового ДЗ: {lesson.className}{lesson.subgroupName ? `, подгруппа «${lesson.subgroupName}»` : ', весь класс'}.</StatusNotice>
           <Field label="Срок сдачи копии" required>
             <Select value={dueType} disabled={copy.isPending} onChange={(event) => { setDueType(event.target.value as typeof dueType); setError(''); }}>
               <option value="" disabled>Выберите срок</option>
@@ -139,11 +139,11 @@ function TestCopyNotice({ lessonId, variantCount }: { lessonId: number | null; v
   const target = useLessonHomework(lessonId, lessonId != null);
   const existing = target.data?.length ?? 0;
   return (
-    <NoticeBar tone="soft">
+    <StatusNotice>
       {variantCount > 1 ? `Скопируются все ${variantCount} варианта` : 'Скопируется вариант'} с вопросами, ключами,
       уровнями сложности, порядком, баллами и настройками. Распределение по вариантам, ответы, попытки, оценки и
       история не переносятся — получателей и варианты назначите заново.
       {existing > 0 && ` В выбранном уроке уже есть задания (${existing}) — копия добавится отдельным тестом и ничего не заменит.`}
-    </NoticeBar>
+    </StatusNotice>
   );
 }

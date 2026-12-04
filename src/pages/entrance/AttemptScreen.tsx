@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Clock, AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, Clock, X } from 'lucide-react';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { entranceApi } from '@/lib/entranceApi';
 import { ApiError } from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
@@ -402,10 +403,9 @@ export function AttemptScreen({
       )}
 
       {question.type === 'PHOTO' && !question.allowPhoto && (
-        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          <p>Этот вопрос настроен некорректно. Обратитесь к сотруднику школы.</p>
-        </div>
+        <StatusNotice tone="warning">
+          Этот вопрос настроен некорректно. Обратитесь к сотруднику школы.
+        </StatusNotice>
       )}
 
       {question.allowPhoto && (
@@ -433,23 +433,23 @@ export function AttemptScreen({
 
   const renderTimeWarning = () =>
     showTimeWarning ? (
-    <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-      <Clock className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">До конца теста осталось {warnLabel}</p>
-        <p className="mt-0.5 text-red-700">
-          Проверьте ответы. После истечения времени тест отправится автоматически.
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => setShowTimeWarning(false)}
-        className="shrink-0 rounded-lg p-1 text-red-600"
-        aria-label="Закрыть"
-      >
-        <X className="size-4" />
-      </button>
-    </div>
+    <StatusNotice
+      tone="error"
+      icon={Clock}
+      title={`До конца теста осталось ${warnLabel}`}
+      action={
+        <button
+          type="button"
+          onClick={() => setShowTimeWarning(false)}
+          className="rounded-lg p-1 text-red-600"
+          aria-label="Закрыть"
+        >
+          <X className="size-4" />
+        </button>
+      }
+    >
+      Проверьте ответы. После истечения времени тест отправится автоматически.
+    </StatusNotice>
     ) : null;
 
   const renderNavButtons = () => (

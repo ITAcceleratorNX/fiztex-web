@@ -1,11 +1,11 @@
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Lock, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
 import { ActionMenu } from '@/components/ui/ActionMenu';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useHomeworkQuestions, useSaveHomeworkQuestions } from '@/hooks/queries';
@@ -361,50 +361,48 @@ export function HomeworkQuestionsPage() {
         />
       )}
 
-      {isTest && multi && warning && <NoticeBar tone="soft">{warning}</NoticeBar>}
+      {isTest && multi && warning && <StatusNotice tone="warning">{warning}</StatusNotice>}
 
       {/* Выключенные кнопки без объяснения читаются как поломка. */}
       {legacyFrozen && (
-        <NoticeBar tone="soft">
+        <StatusNotice tone="navy" icon={Lock}>
           По заданию уже есть ответы учеников — вопросы менять нельзя. Иначе ученик отвечал
           бы на один вопрос, а проверялся по другому.
-        </NoticeBar>
+        </StatusNotice>
       )}
       {variantLocked && !statusLocked && (
-        <NoticeBar tone="soft">
+        <StatusNotice tone="navy" icon={Lock}>
           {multi ? `${variantLabel(activeVariant?.position)} уже открыли ученики` : 'Тест уже открыли ученики'} — вопросы,
           ответы и баллы не меняются: иначе ученик отвечал бы на один текст, а проверялся по другому.
           Уровень сложности менять можно.
           {multi && ' Остальные варианты правятся, пока их не открыли.'}
-        </NoticeBar>
+        </StatusNotice>
       )}
       {statusLocked && (
-        <NoticeBar tone="soft">
+        <StatusNotice tone="navy" icon={Lock}>
           Завершённое и отменённое задание не редактируется.
-        </NoticeBar>
+        </StatusNotice>
       )}
       {homework?.status === 'PUBLISHED' && isTest && !variantLocked && (
-        <NoticeBar tone="soft">
+        <StatusNotice>
           Тест опубликован. Начатые и завершённые попытки сохраняют свои вопросы, ключи и баллы;
           правка дойдёт только до тех, кто ещё не открыл вариант.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       {draft?.conflict && currentKey != null && (
-        <NoticeBar tone="soft">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-13 text-ink">
-              {variantLabel(activeVariant?.position)} изменили в другом окне. Ваши правки в форме — сверьте их
-              с актуальной версией.
-            </p>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" onClick={() => reloadServerVersion(currentKey)}>
-                Показать актуальную версию
-              </Button>
-              <Button size="sm" onClick={() => void keepMine(currentKey)}>Сохранить мои поверх</Button>
-            </div>
-          </div>
-        </NoticeBar>
+        <StatusNotice
+          tone="warning"
+          title={`${variantLabel(activeVariant?.position)} изменили в другом окне`}
+          action={<>
+            <Button size="sm" variant="secondary" onClick={() => reloadServerVersion(currentKey)}>
+              Показать актуальную версию
+            </Button>
+            <Button size="sm" onClick={() => void keepMine(currentKey)}>Сохранить мои поверх</Button>
+          </>}
+        >
+          Ваши правки в форме — сверьте их с актуальной версией.
+        </StatusNotice>
       )}
 
       {byVariant && draft && questions.length > 0 && (

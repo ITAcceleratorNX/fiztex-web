@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { RichTextField } from '@/components/ui/RichTextField';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { SummaryDocument } from '@/components/ui/SummaryDocument';
@@ -123,9 +123,9 @@ function SummaryPage({ id }: { id: number }) {
       </div>}
       {!valid ? <ErrorBlock message="Урок не найден" /> : query.isPending ? <LoadingBlock label="Загружаем конспект…" /> :
         query.isError ? <ErrorBlock message={query.error.message} onRetry={() => void query.refetch()} /> : data && <>
-          {!data.canEdit && data.hasUnpublishedChanges && <NoticeBar tone="soft">
+          {!data.canEdit && data.hasUnpublishedChanges && <StatusNotice>
             Показан черновик. {data.publishedAt ? 'Ученики видят предыдущую опубликованную версию.' : 'Ученикам он пока недоступен.'}
-          </NoticeBar>}
+          </StatusNotice>}
           {data.canEdit && <>
             <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
               <div>
@@ -144,13 +144,15 @@ function SummaryPage({ id }: { id: number }) {
               {data.remainingCalls === 0 && <p className="w-full text-sm text-muted">Дневной лимит ИИ исчерпан. Редактирование и публикация доступны.</p>}
             </div>
             {job && <div aria-live="polite"><AiJobProgress job={job} /></div>}
-            {running && <NoticeBar tone="soft">Готовим новый черновик. Вы можете продолжать редактирование — ваши правки сохранятся.</NoticeBar>}
-            {job?.status === 'DONE' && !job.applied && job.result && <NoticeBar tone="warning">
-              Пока работал ИИ, конспект изменился. Сгенерированный вариант сохранён отдельно.
-              <Button size="sm" variant="ghost" onClick={() => setCandidateOpen((value) => !value)}>
+            {running && <StatusNotice>Готовим новый черновик. Вы можете продолжать редактирование — ваши правки сохранятся.</StatusNotice>}
+            {job?.status === 'DONE' && !job.applied && job.result && <StatusNotice
+              tone="attention"
+              action={<Button size="sm" variant="secondary" onClick={() => setCandidateOpen((value) => !value)}>
                 {candidateOpen ? 'Скрыть результат' : 'Посмотреть результат'}
-              </Button>
-            </NoticeBar>}
+              </Button>}
+            >
+              Пока работал ИИ, конспект изменился. Сгенерированный вариант сохранён отдельно.
+            </StatusNotice>}
             {candidateOpen && job?.result && <div className="card space-y-5 p-6">
               <SummaryDocument content={job.result} embeds={data.embeds} onExpired={() => void query.refetch()} />
               <Button variant="secondary" disabled={dirty || busy} onClick={() => {
@@ -165,10 +167,13 @@ function SummaryPage({ id }: { id: number }) {
                 ...(data.publishedContent ? [{ value: 'published' as const, label: 'Видно ученикам' }] : []),
               ]} className="self-start flex-wrap" />
           </>}
-          {conflict && <NoticeBar tone="warning">На сервере появилась новая версия. Ваши правки сохранены на странице.
-            Скопируйте нужный текст перед загрузкой актуальной версии.
-            <Button variant="ghost" size="sm" onClick={() => setConfirm('discard')}>Загрузить актуальную версию</Button>
-          </NoticeBar>}
+          {conflict && <StatusNotice
+            tone="warning"
+            title="На сервере появилась новая версия"
+            action={<Button variant="secondary" size="sm" onClick={() => setConfirm('discard')}>Загрузить актуальную версию</Button>}
+          >
+            Ваши правки сохранены на странице. Скопируйте нужный текст перед загрузкой актуальной версии.
+          </StatusNotice>}
           <div className="card p-5 sm:p-8">
             {data.canEdit && mode === 'edit' ? <fieldset disabled={saving} className="space-y-6">
               <Field label="Название" required>

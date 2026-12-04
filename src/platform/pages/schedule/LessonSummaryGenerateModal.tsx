@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field';
 import { FileDropzone } from '@/components/ui/FileDropzone';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import {
@@ -216,7 +216,7 @@ export function LessonSummaryGenerateModal({ lesson, companionKind, onClose, onS
             </Select>
           </Field>
         </div>
-        <NoticeBar tone="soft">ИИ сохранит результат как черновик. Проверьте его перед публикацией: ученики увидят оба блока.</NoticeBar>
+        <StatusNotice>ИИ сохранит результат как черновик. Проверьте его перед публикацией: ученики увидят оба блока.</StatusNotice>
         {error && <div role="alert" className="text-sm text-danger-fg">{error}</div>}
       </fieldset>
     </Modal>

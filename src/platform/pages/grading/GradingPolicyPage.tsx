@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, TextArea, TextInput } from '@/components/ui/Field';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { Select } from '@/components/ui/Select';
 import { EmptyBlock, ErrorBlock } from '@/components/ui/StateBlock';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -182,7 +182,7 @@ export function GradingPolicyPage() {
             </section>
           )}
 
-          {createError && <NoticeBar tone="warning">{createError}</NoticeBar>}
+          {createError && <StatusNotice tone="error">{createError}</StatusNotice>}
 
           {drafts.length > 1 && (
             <div className="flex flex-wrap gap-2">
@@ -430,7 +430,7 @@ function DraftEditor({
       </div>
 
       {(message || issues.length > 0 || conflicts.length > 0) && (
-        <NoticeBar tone="warning">
+        <StatusNotice tone="warning">
           <span className="flex flex-col gap-1">
             {message && <span className="font-semibold">{message}</span>}
             {issues.map((issue, index) => (
@@ -458,7 +458,7 @@ function DraftEditor({
               </span>
             )}
           </span>
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">

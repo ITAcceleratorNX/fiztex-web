@@ -4,7 +4,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field } from '@/components/ui/Field';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { RadioCardGroup } from '@/components/ui/RadioCardGroup';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
@@ -193,7 +193,7 @@ export function LessonDistributionModal({ lessonId, onClose }: { lessonId: numbe
 
         {error && <p className="text-13 text-red-600" role="alert">{error}</p>}
         {plan && problems.length === 0 && mode === 'ONE_TEST_PER_STUDENT' && (
-          <NoticeBar tone="soft">Получатели тестов станут «отдельными учениками» по этой раскладке.</NoticeBar>
+          <StatusNotice>Получатели тестов станут «отдельными учениками» по этой раскладке.</StatusNotice>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">

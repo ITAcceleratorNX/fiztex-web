@@ -1,7 +1,7 @@
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { MathText } from '@/components/ui/MathText';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useHomeworkAiResult } from '@/hooks/queries';
 import { pluralRu } from '@/lib/format';
@@ -101,17 +101,17 @@ export function HomeworkAiCompareModal({
         )}
 
         {multiVariant && !query.isPending && !query.isError ? (
-          <NoticeBar tone="soft">
+          <StatusNotice>
             {`Модель составила ${proposedVariants.length} ${pluralRu(proposedVariants.length, ['вариант', 'варианта', 'вариантов'])}. При замене каждый ляжет в вариант с тем же номером, недостающие варианты будут созданы. Исходный тест можно вернуть.`}
-          </NoticeBar>
+          </StatusNotice>
         ) : null}
 
         {canAppend && hasContent && !query.isPending && !query.isError ? (
-          <NoticeBar tone="soft">
+          <StatusNotice>
             {exceedsLimit
               ? `При добавлении получится ${currentQuestionCount + newQuestionCount} вопросов. В тесте может быть не более 50 вопросов. Уменьшите новый набор или замените текущий.`
               : `Новые вопросы будут добавлены в конец теста. Всего получится ${currentQuestionCount + newQuestionCount} ${pluralRu(currentQuestionCount + newQuestionCount, ['вопрос', 'вопроса', 'вопросов'])}.`}
-          </NoticeBar>
+          </StatusNotice>
         ) : null}
 
         <div className="flex flex-wrap justify-end gap-2">

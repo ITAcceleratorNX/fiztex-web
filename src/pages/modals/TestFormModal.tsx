@@ -1,7 +1,7 @@
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput, TextArea, Select } from '@/components/ui/Field';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { Toggle } from '@/components/ui/Toggle';
 import type { Test, TestStatus } from '@/lib/types';
 import { applicantGradeOptions } from './applicantFormHelpers';
@@ -102,9 +102,9 @@ export function TestFormModal({
             </Field>
           </div>
 
-          {test && f.form.subjectId !== String(test.subjectId) && <NoticeBar tone="warning">
+          {test && f.form.subjectId !== String(test.subjectId) && <StatusNotice tone="warning">
             Предмет изменён. Существующие вопросы сохранятся — проверьте их перед публикацией. Новые действия ИИ используют выбранный предмет после сохранения.
-          </NoticeBar>}
+          </StatusNotice>}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Длительность (мин)" required>

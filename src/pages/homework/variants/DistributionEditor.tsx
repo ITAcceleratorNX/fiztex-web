@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Select } from '@/components/ui/Field';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { Badge } from '@/components/ui/Badge';
 import { cx } from '@/lib/format';
 import {
@@ -80,7 +80,7 @@ export function DistributionEditor({
         </div>
       </div>
 
-      {fewer && <NoticeBar tone="soft">{fewer}</NoticeBar>}
+      {fewer && <StatusNotice tone="warning">{fewer}</StatusNotice>}
 
       <div className="max-h-[26rem] overflow-y-auto rounded-xl border border-line">
         <table className="w-full border-collapse text-13">

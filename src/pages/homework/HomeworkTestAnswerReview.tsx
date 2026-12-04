@@ -7,7 +7,7 @@ import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { MathText } from '@/components/ui/MathText';
 import { RichText } from '@/components/ui/RichText';
 import { QuestionFigure } from '@/components/ui/QuestionFigure';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import { useSetAnswerScores } from '@/hooks/queries';
@@ -172,12 +172,12 @@ export function HomeworkTestAnswerReview({
           </Button>
         </div>
       ) : (
-        <NoticeBar tone="soft">
+        <StatusNotice>
           В тесте нет открытых ответов — все вопросы уже проверены автоматически.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
-      {ai.unavailableText && <NoticeBar tone="soft">{ai.unavailableText}</NoticeBar>}
+      {ai.unavailableText && <StatusNotice>{ai.unavailableText}</StatusNotice>}
 
       {ai.recommendation && <RecommendationCard recommendation={ai.recommendation} />}
 

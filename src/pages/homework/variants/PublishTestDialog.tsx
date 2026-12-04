@@ -1,6 +1,6 @@
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useTestVariants, useVariantAssignments } from '@/hooks/testVariantQueries';
 import { formatScore, variantLabel, variantWarningText } from '@/lib/testVariantsModel';
@@ -83,7 +83,7 @@ export function PublishTestDialog({
               </table>
             )}
 
-            {warning && <NoticeBar tone="soft">{warning}</NoticeBar>}
+            {warning && <StatusNotice tone="warning">{warning}</StatusNotice>}
 
             {empty.length > 0 && (
               <Problem text={`Нет вопросов: ${empty.map((variant) => variantLabel(variant.position).toLowerCase()).join(', ')}`}
@@ -117,9 +117,11 @@ function Item({ label, value }: { label: string; value: string }) {
 
 function Problem({ text, action, onAction }: { text: string; action?: string; onAction?: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-13 text-red-700" role="alert">
-      <span>{text}</span>
-      {action && onAction && <Button size="sm" variant="secondary" onClick={onAction}>{action}</Button>}
-    </div>
+    <StatusNotice
+      tone="error"
+      action={action && onAction && <Button size="sm" variant="secondary" onClick={onAction}>{action}</Button>}
+    >
+      {text}
+    </StatusNotice>
   );
 }

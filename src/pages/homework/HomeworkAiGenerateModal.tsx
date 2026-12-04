@@ -4,7 +4,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea, TextInput } from '@/components/ui/Field';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import {
   useHomeworkAiJob,
@@ -217,10 +217,10 @@ export function HomeworkAiGenerateModal({
       ) : (
         <form className="flex flex-col gap-5" onSubmit={onSubmit}>
           {lessonId == null && (
-            <NoticeBar tone="soft">
+            <StatusNotice>
               Задание создано вне урока — генерация работает только для заданий из урока:
               тема и материалы берутся из него.
-            </NoticeBar>
+            </StatusNotice>
           )}
 
           <MaterialPicker
@@ -319,10 +319,10 @@ export function HomeworkAiGenerateModal({
           </div>
 
           {exhausted && (
-            <NoticeBar tone="soft">
+            <StatusNotice tone="warning">
               Лимит обращений к ИИ на сегодня исчерпан. Задание можно написать самому — это
               всегда доступно.
-            </NoticeBar>
+            </StatusNotice>
           )}
         </form>
       )}

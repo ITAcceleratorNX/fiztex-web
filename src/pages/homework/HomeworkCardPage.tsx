@@ -24,7 +24,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { HomeworkStatusChip } from '@/components/ui/HomeworkStatusChip';
 import { AiGeneratedBadge } from '@/components/ui/AiGeneratedBadge';
 import { RichText } from '@/components/ui/RichText';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import {
   HomeworkAiGenerateModal,
   type GenerateKind,
@@ -542,19 +542,14 @@ function HomeworkAiStatus({
   // ведёт туда, где их видно. Два равнозначных решения в узкой строке ещё и лишают
   // главное действие всякого выделения — на цветной подложке кнопки сравниваются.
   return (
-    <NoticeBar tone="soft">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-ink">Модель подготовила новый вариант</p>
-          <p className="text-13 text-muted">
-            Он не заменил ваш текст сам — вы правили задание после прошлой генерации.
-          </p>
-        </div>
-        <Button size="sm" onClick={onReview}>
-          Сравнить варианты
-        </Button>
-      </div>
-    </NoticeBar>
+    <StatusNotice
+      tone="attention"
+      icon={Sparkles}
+      title="Модель подготовила новый вариант"
+      action={<Button size="sm" onClick={onReview}>Сравнить варианты</Button>}
+    >
+      Он не заменил ваш текст сам — вы правили задание после прошлой генерации.
+    </StatusNotice>
   );
 }
 

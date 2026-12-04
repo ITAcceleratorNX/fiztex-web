@@ -3,7 +3,7 @@ import { Shuffle } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -89,14 +89,14 @@ export function VariantDistributionModal({
       subtitle="Сервер раскладывает учеников по вариантам случайно и максимально равномерно. Раскладку можно поправить вручную до подтверждения.">
       <div className="flex flex-col gap-4">
         {assignments.data?.recipientsFixed && (
-          <NoticeBar tone="soft">
+          <StatusNotice>
             Получатели зафиксированы — по тесту уже есть сдачи. Меняются только варианты тех, кто ещё не начал.
-          </NoticeBar>
+          </StatusNotice>
         )}
         {variantCount === 1 && (
-          <NoticeBar tone="soft">В тесте один вариант — он назначается всем получателям сам.</NoticeBar>
+          <StatusNotice>В тесте один вариант — он назначается всем получателям сам.</StatusNotice>
         )}
-        {error && <NoticeBar tone="soft">{error}</NoticeBar>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
 
         {assignments.isError ? (
           <ErrorBlock message="Не удалось загрузить получателей" onRetry={() => void assignments.refetch()} />
