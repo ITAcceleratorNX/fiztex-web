@@ -28,6 +28,7 @@ import { ActionJournalPage } from '@/pages/action-journal/ActionJournalPage';
 import { JournalPage } from '@/pages/journal/JournalPage';
 import { GradingPolicyPage } from '@/platform/pages/grading/GradingPolicyPage';
 import { TextbooksPage } from '@/pages/textbooks/TextbooksPage';
+import { SchoolTextbooksPage } from '@/pages/textbooks/SchoolTextbooksPage';
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage';
 import { ServiceRequestsPage } from '@/pages/service/ServiceRequestsPage';
 import { ServiceRequestCardPage } from '@/pages/service/ServiceRequestCardPage';
@@ -265,6 +266,7 @@ export function App() {
         {/* Политика оценивания (GRADES-003): веса ФО/СОР/СОЧ, пороги, вес экзамена. */}
         <Route path={ROUTES.gradingPolicy} element={<GradingPolicyPage />} />
         <Route path={ROUTES.textbooks} element={<TextbooksPage />} />
+        <Route path={ROUTES.schoolTextbooks} element={<SchoolTextbooksPage />} />
         <Route path={ROUTES.workspace} element={<WorkspaceHomePage />} />
         <Route path="/workspace/ktp" element={<KtpListPage />} />
         <Route path="/workspace/ktp/imports/:importId" element={<KtpImportPage />} />

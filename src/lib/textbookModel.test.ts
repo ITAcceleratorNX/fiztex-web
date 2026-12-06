@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { BindingOptionsYear, TextbookBinding } from '@/lib/textbooksApi';
+import type { BindingOptionsYear, SchoolYearOption, TextbookBinding } from '@/lib/textbooksApi';
 import {
   WHOLE_YEAR,
   bindingRowState,
   buildBindingsRequest,
+  catalogActions,
   classOptions,
+  defaultYear,
   describeBatch,
+  gradeGroups,
+  schoolClassOptions,
+  teacherSubjectOptions,
   pagesLabel,
   parsePageRange,
   subjectOptions,
@@ -120,5 +125,56 @@ describe('файл', () => {
 
   it('хэш в hex с ведущими нулями', () => {
     expect(toHex(new Uint8Array([0, 15, 255]).buffer)).toBe('000fff');
+  });
+});
+
+describe('школьный каталог (V179)', () => {
+  const SCHOOL_YEAR: SchoolYearOption = {
+    id: 1,
+    name: '2026–2027',
+    current: true,
+    periods: [],
+    classes: [
+      { id: 51, name: '5А', grade: '5', subgroups: [] },
+      { id: 52, name: '5Б', grade: '5', subgroups: [] },
+      { id: 61, name: '6А', grade: '6', subgroups: [] },
+    ],
+  };
+
+  it('классы школы — все классы года, без правила «свой класс»', () => {
+    expect(schoolClassOptions(SCHOOL_YEAR)).toEqual([
+      { value: '51', label: '5А' },
+      { value: '52', label: '5Б' },
+      { value: '61', label: '6А' },
+    ]);
+  });
+
+  it('параллели собирают классы для назначения одним нажатием', () => {
+    expect(gradeGroups(SCHOOL_YEAR)).toEqual([
+      { grade: '5', classIds: [51, 52] },
+      { grade: '6', classIds: [61] },
+    ]);
+  });
+
+  it('год по умолчанию — текущий, одинаково для учительских и школьных опций', () => {
+    const past = { ...SCHOOL_YEAR, id: 0, current: false };
+    expect(defaultYear({ years: [past, SCHOOL_YEAR] })?.id).toBe(1);
+  });
+
+  it('удалить можно только ни разу не назначенный учебник', () => {
+    expect(catalogActions({ status: 'ACTIVE', totalBindingCount: 0 })).toEqual({ archive: true, restore: false, remove: true });
+    expect(catalogActions({ status: 'ACTIVE', totalBindingCount: 3 })).toEqual({ archive: true, restore: false, remove: false });
+    expect(catalogActions({ status: 'ARCHIVED', totalBindingCount: 3 })).toEqual({ archive: false, restore: true, remove: false });
+    expect(catalogActions({ status: 'BLOCKED', totalBindingCount: 0 })).toEqual({ archive: false, restore: false, remove: false });
+  });
+
+  it('предметы для личного учебника — все, что учитель ведёт, без повторов', () => {
+    const options = {
+      years: [
+        YEAR,
+        { ...YEAR, id: 2, assignments: [{ subjectId: 30, subjectName: 'Алгебра', classId: 7, className: '7А', subgroups: [] }] },
+      ],
+    };
+    expect(teacherSubjectOptions(options).map((option) => option.label)).toEqual(['Алгебра', 'Английский язык', 'Физика']);
   });
 });

@@ -11,7 +11,7 @@ import {
   bindingRowState,
   shortDate,
 } from '@/lib/textbookModel';
-import { teacherTextbooksApi, type TextbookBinding } from '@/lib/textbooksApi';
+import type { TextbookBinding } from '@/lib/textbooksApi';
 
 /** Ширины колонок — общие для шапки, строк и скелета загрузки (Figma 2149:3157). */
 export const TEXTBOOK_TABLE_COLUMNS = [
@@ -23,12 +23,13 @@ export const TEXTBOOK_TABLE_COLUMNS = [
   'w-col-textbook-actions',
 ];
 
-const HEADERS = ['Тип', 'Название', 'Класс', 'Предмет', 'Период', 'Действия'];
+const HEADERS = ['Тип', 'Название', 'Класс', 'Предмет', 'Период'];
 
-export function TextbookBindingsHeader() {
+/** `readOnly` — у учителя: последняя колонка говорит, действует ли учебник, а не что с ним сделать. */
+export function TextbookBindingsHeader({ readOnly = false }: { readOnly?: boolean }) {
   return (
     <div role="row" className="flex items-center border-b border-slate-200 bg-slate-50 px-4 py-3">
-      {HEADERS.map((label, index) => (
+      {[...HEADERS, readOnly ? 'Состояние' : 'Действия'].map((label, index) => (
         <div
           key={label}
           role="columnheader"
@@ -49,17 +50,23 @@ export function TextbookBindingsHeader() {
  * (Figma показывает только «Завершить использование»): не начавшееся назначение завершить
  * нельзя — сервер ответит `TEXTBOOK_BINDING_NOT_STARTED`, его можно только отменить; у
  * завершённого действий нет, остаётся дата.
+ *
+ * Без `onTerminate`/`onRemove` таблица только читает (учитель, V179): назначения ведёт
+ * администрация, а в строке остаётся состояние.
  */
 export function TextbookBindingsRows({
   rows,
   today,
+  loadFile,
   onTerminate,
   onRemove,
 }: {
   rows: TextbookBinding[];
   today: string;
-  onTerminate: (binding: TextbookBinding) => void;
-  onRemove: (binding: TextbookBinding) => void;
+  /** Файл учебника строки. У учителя — через назначение, у администрации — из каталога. */
+  loadFile: (binding: TextbookBinding) => Promise<Blob>;
+  onTerminate?: (binding: TextbookBinding) => void;
+  onRemove?: (binding: TextbookBinding) => void;
 }) {
   return (
     <div role="rowgroup">
@@ -68,8 +75,9 @@ export function TextbookBindingsRows({
           key={binding.id}
           binding={binding}
           today={today}
-          onTerminate={() => onTerminate(binding)}
-          onRemove={() => onRemove(binding)}
+          loadFile={() => loadFile(binding)}
+          onTerminate={onTerminate && (() => onTerminate(binding))}
+          onRemove={onRemove && (() => onRemove(binding))}
         />
       ))}
     </div>
@@ -79,13 +87,15 @@ export function TextbookBindingsRows({
 function BindingRow({
   binding,
   today,
+  loadFile,
   onTerminate,
   onRemove,
 }: {
   binding: TextbookBinding;
   today: string;
-  onTerminate: () => void;
-  onRemove: () => void;
+  loadFile: () => Promise<Blob>;
+  onTerminate?: () => void;
+  onRemove?: () => void;
 }) {
   const state = bindingRowState(binding, today);
   const muted = state.kind === 'ended';
@@ -99,7 +109,7 @@ function BindingRow({
         <FileTypeBadge format={binding.textbookFormat} />
       </div>
       <div role="cell" className={cx('shrink-0 pr-4', TEXTBOOK_TABLE_COLUMNS[1])}>
-        <TextbookTitle binding={binding} muted={muted} />
+        <TextbookTitle binding={binding} muted={muted} load={loadFile} />
       </div>
       <div role="cell" className={cx('shrink-0 pr-4', TEXTBOOK_TABLE_COLUMNS[2])}>
         <Badge tone={muted ? 'gray' : 'navy'}>{bindingClassLabel(binding)}</Badge>
@@ -117,17 +127,22 @@ function BindingRow({
         {bindingPeriodLabel(binding)}
       </div>
       <div role="cell" className={cx('shrink-0 text-xs font-medium', TEXTBOOK_TABLE_COLUMNS[5])}>
-        {state.kind === 'active' && (
-          <button type="button" onClick={onTerminate} className="text-red-600 transition hover:text-red-700">
-            Завершить использование
-          </button>
-        )}
+        {state.kind === 'active' &&
+          (onTerminate ? (
+            <button type="button" onClick={onTerminate} className="text-red-600 transition hover:text-red-700">
+              Завершить использование
+            </button>
+          ) : (
+            <span className="text-emerald-700">Действует</span>
+          ))}
         {state.kind === 'upcoming' && (
           <span className="flex items-center gap-1.5">
-            <span className="text-slate-400">с {shortDate(state.from)} ·</span>
-            <button type="button" onClick={onRemove} className="text-slate-600 transition hover:text-red-600">
-              Отменить назначение
-            </button>
+            <span className="text-slate-400">с {shortDate(state.from)}{onRemove ? ' ·' : ''}</span>
+            {onRemove && (
+              <button type="button" onClick={onRemove} className="text-slate-600 transition hover:text-red-600">
+                Отменить назначение
+              </button>
+            )}
           </span>
         )}
         {state.kind === 'ending' && <span className="text-slate-400">Действует по {shortDate(state.until)}</span>}
@@ -137,16 +152,21 @@ function BindingRow({
   );
 }
 
-/**
- * Название открывает файл, но только у своего учебника: назначение, оставшееся от прежнего
- * учителя класса, видно и завершается, а файл лежит в чужой библиотеке и отдан не будет.
- */
-function TextbookTitle({ binding, muted }: { binding: TextbookBinding; muted: boolean }) {
+/** Название открывает файл учебника: и учителю (через назначение), и администрации. */
+function TextbookTitle({
+  binding,
+  muted,
+  load,
+}: {
+  binding: TextbookBinding;
+  muted: boolean;
+  load: () => Promise<Blob>;
+}) {
   const toast = useToast();
   const [opening, setOpening] = useState(false);
   const textClass = cx('truncate text-13 font-medium', muted ? 'text-slate-400' : 'text-slate-900');
 
-  if (!binding.ownTextbook || binding.textbookId == null) {
+  if (binding.textbookId == null) {
     return (
       <p className={textClass} title={binding.textbookTitle}>
         {binding.textbookTitle}
@@ -158,7 +178,7 @@ function TextbookTitle({ binding, muted }: { binding: TextbookBinding; muted: bo
     setOpening(true);
     try {
       await openTextbookFile({
-        load: () => teacherTextbooksApi.content(binding.textbookId as number),
+        load,
         format: binding.textbookFormat,
         fileName: textbookFileName(binding.textbookTitle, binding.textbookFormat),
       });

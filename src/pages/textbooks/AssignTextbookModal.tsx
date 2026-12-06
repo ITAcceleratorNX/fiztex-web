@@ -3,72 +3,88 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { FileDropzone } from '@/components/ui/FileDropzone';
+import { FilterChip } from '@/components/ui/FilterChip';
 import { Modal } from '@/components/ui/Modal';
 import { MultiSelect } from '@/components/ui/MultiSelect';
 import { NoticeBar } from '@/components/ui/NoticeBar';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { useToast } from '@/context/ToastContext';
 import {
-  useCheckTextbookDuplicate,
+  useCheckSchoolTextbookDuplicate,
   useCreateTextbookBindings,
-  useUploadTextbook,
+  useSchoolTextbookCatalog,
+  useUploadSchoolTextbook,
 } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import {
   TEXTBOOK_ACCEPT,
   WHOLE_YEAR,
   buildBindingsRequest,
-  classOptions,
   defaultPeriodId,
   defaultYear,
   describeBatch,
   findYear,
+  gradeGroups,
+  schoolClassOptions,
   sha256Hex,
-  subjectOptions,
   textbookFileProblem,
   titleFromFileName,
+  type Option,
 } from '@/lib/textbookModel';
-import { TEXTBOOK_ERRORS, type BindingOptions, type Textbook } from '@/lib/textbooksApi';
+import { TEXTBOOK_ERRORS, type SchoolBindingOptions, type Textbook } from '@/lib/textbooksApi';
 
 const TITLE_MAX = 300;
+
+/** Учебники каталога для выбора «из каталога»: активные, одной страницей. */
+const CATALOG_PICKER = { status: 'ACTIVE', page: 0, size: 200 } as const;
+
+type Source = 'upload' | 'catalog';
 
 /** Что назначили — таблица встаёт на эти фильтры. */
 export type SavedBinding = { yearId: number; period: string; subjectId: number; classIds: number[] };
 
 /**
- * «Добавить учебник» и «Использовать существующий учебник» (Figma 2149:3200, 2149:3340,
- * 2149:3482, 2149:3630) — одно окно в двух режимах.
+ * «Назначить учебник» у администрации (школьный каталог, V179; вёрстка — Figma 2149:3200,
+ * 2149:3340, 2149:3482, 2149:3630, где это окно было учительским).
  *
- * Для учителя это одно действие, а на бэкенде два ресурса: файл в библиотеке и назначение
- * классам. «Сохранить» делает оба запроса подряд. Если назначение не прошло после удачной
- * загрузки, окно переходит в режим «существующего» с только что загруженным учебником —
+ * Учебник берётся либо новым файлом — он ложится в каталог школы, — либо из каталога.
+ * «Сохранить» с новым файлом — два запроса подряд: файл в каталог, потом назначение. Если
+ * назначение не прошло, окно переходит на «из каталога» с только что загруженным учебником —
  * повторное нажатие не отправит файл второй раз.
  *
- * Дубль ловится дважды, как требует контракт §3: по SHA-256 сразу после выбора файла и ответом
- * `409 TEXTBOOK_DUPLICATE` на самой загрузке. Настаивающему — загрузка с `allowDuplicate`:
- * предупреждение показано, и «Сохранить» поверх него — осознанный выбор.
+ * Дубль ловится дважды: по SHA-256 сразу после выбора файла и ответом `409 TEXTBOOK_DUPLICATE`
+ * на загрузке. Ради этого каталог и заведён, поэтому предупреждение сразу предлагает взять
+ * уже загруженный учебник.
  *
- * Предмет учебника в режиме «существующего» не меняется: предмет назначения всегда равен
- * предмету учебника (составной ключ в БД), и другой выбор сервер бы отклонил.
+ * Классы — все действующие классы года: правила «свой класс» у администрации нет. Предмет
+ * назначения всегда равен предмету учебника.
  */
-export function AddTextbookModal({
+export function AssignTextbookModal({
   open,
   onClose,
   options,
+  subjects,
   prefill,
+  initialTextbook,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
-  options: BindingOptions | undefined;
-  /** Фильтры таблицы: окно открывается там, где учитель уже стоит. */
+  options: SchoolBindingOptions | undefined;
+  /** Действующие предметы школы — для нового учебника. */
+  subjects: Option[];
+  /** Фильтры таблицы: окно открывается там, где администратор уже стоит. */
   prefill: { yearId?: number; periodId?: number; subjectId?: number; classId?: number };
+  /** «Назначить классам» из каталога — окно открывается сразу на этом учебнике. */
+  initialTextbook?: Textbook | null;
   onSaved: (saved: SavedBinding) => void;
 }) {
   const toast = useToast();
-  const upload = useUploadTextbook();
-  const checkDuplicate = useCheckTextbookDuplicate();
+  const upload = useUploadSchoolTextbook();
+  const checkDuplicate = useCheckSchoolTextbookDuplicate();
   const createBindings = useCreateTextbookBindings();
 
+  const [source, setSource] = useState<Source>('upload');
   const [existing, setExisting] = useState<Textbook | null>(null);
   const [title, setTitle] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -83,12 +99,16 @@ export function AddTextbookModal({
   /** Файл, чей хэш сейчас считается: ответ по уже заменённому файлу выбрасывается. */
   const checkingFile = useRef<File | null>(null);
 
+  const catalog = useSchoolTextbookCatalog(CATALOG_PICKER, open && source === 'catalog');
+  const catalogBooks = catalog.data?.content ?? [];
+
   // Каждое открытие начинается с чистой формы на фильтрах таблицы.
   useEffect(() => {
     if (!open) return;
     const year = findYear(options, prefill.yearId) ?? defaultYear(options);
     const prefillPeriod = year?.periods?.some((item) => item.id === prefill.periodId) ? prefill.periodId : undefined;
-    setExisting(null);
+    setSource(initialTextbook ? 'catalog' : 'upload');
+    setExisting(initialTextbook ?? null);
     setTitle('');
     setFile(null);
     setDuplicate(null);
@@ -105,19 +125,18 @@ export function AddTextbookModal({
   }, [open]);
 
   const year = findYear(options, yearId);
-  const lockedSubjectId = existing?.subjectId ?? null;
-  const effectiveSubjectId = lockedSubjectId ?? subjectId;
-  const subjects = existing
-    ? [{ value: String(existing.subjectId), label: existing.subjectName ?? '' }]
-    : subjectOptions(year, classIds);
-  const classes = classOptions(year, effectiveSubjectId);
+  const classes = schoolClassOptions(year);
+  const grades = gradeGroups(year);
+  const fromCatalog = source === 'catalog';
+  const effectiveSubjectId = fromCatalog ? (existing?.subjectId ?? null) : subjectId;
 
   const fileProblem = file ? textbookFileProblem(file) : null;
   const errors = {
-    title: existing ? null : !title.trim() ? 'Укажите название' : null,
-    file: existing ? null : (fileProblem ?? (file ? null : 'Выберите файл')),
+    textbook: fromCatalog && !existing ? 'Выберите учебник' : null,
+    title: !fromCatalog && !title.trim() ? 'Укажите название' : null,
+    file: fromCatalog ? null : (fileProblem ?? (file ? null : 'Выберите файл')),
+    subject: !fromCatalog && subjectId == null ? 'Выберите предмет' : null,
     classes: classIds.length === 0 ? 'Выберите хотя бы один класс' : null,
-    subject: effectiveSubjectId == null ? 'Выберите предмет' : null,
     year: yearId == null ? 'Выберите учебный год' : null,
     period: !period ? 'Выберите период' : null,
   };
@@ -150,27 +169,25 @@ export function AddTextbookModal({
     const next = findYear(options, Number(value));
     setYearId(next?.id ?? null);
     setPeriod(String(defaultPeriodId(next) ?? ''));
-    // Пары «класс + предмет» у каждого года свои: выбор другого года здесь уже ничего не значит.
-    const allowedClasses = new Set(classOptions(next, effectiveSubjectId).map((option) => Number(option.value)));
-    setClassIds((ids) => ids.filter((id) => allowedClasses.has(id)));
-    if (!existing && subjectId != null && !subjectOptions(next, []).some((option) => Number(option.value) === subjectId)) {
-      setSubjectId(null);
-    }
+    // Классы у каждого года свои: выбор в другом году здесь уже ничего не значит.
+    const allowed = new Set(schoolClassOptions(next).map((option) => Number(option.value)));
+    setClassIds((ids) => ids.filter((id) => allowed.has(id)));
   }
 
-  function switchToExisting() {
-    if (!duplicate) return;
-    const allowedClasses = new Set(
-      classOptions(year, duplicate.subjectId ?? null).map((option) => Number(option.value)),
-    );
-    setExisting(duplicate);
+  function pickExisting(textbook: Textbook) {
+    setSource('catalog');
+    setExisting(textbook);
     setFile(null);
     setDuplicate(null);
     setChecking(false);
     checkingFile.current = null;
-    setClassIds((ids) => ids.filter((id) => allowedClasses.has(id)));
     setSubmitted(false);
     setFormError(null);
+  }
+
+  function toggleGrade(ids: number[]) {
+    const all = ids.every((id) => classIds.includes(id));
+    setClassIds((current) => (all ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]));
   }
 
   async function save() {
@@ -178,7 +195,7 @@ export function AddTextbookModal({
     setFormError(null);
     if (Object.values(errors).some(Boolean) || yearId == null || effectiveSubjectId == null) return;
 
-    let textbook = existing;
+    let textbook = fromCatalog ? existing : null;
     if (!textbook) {
       try {
         textbook = await upload.mutateAsync({
@@ -196,9 +213,7 @@ export function AddTextbookModal({
         setFormError(messageOf(error, 'Не удалось загрузить учебник'));
         return;
       }
-      setExisting(textbook);
-      setFile(null);
-      setDuplicate(null);
+      pickExisting(textbook);
     }
 
     try {
@@ -212,7 +227,7 @@ export function AddTextbookModal({
       onClose();
     } catch (error) {
       const reason = messageOf(error, 'Не удалось назначить учебник');
-      setFormError(existing ? reason : `Учебник загружен в библиотеку, но не назначен: ${reason}`);
+      setFormError(fromCatalog ? reason : `Учебник загружен в каталог, но не назначен: ${reason}`);
     }
   }
 
@@ -220,7 +235,7 @@ export function AddTextbookModal({
     <Modal
       open={open}
       onClose={saving ? () => undefined : onClose}
-      title={existing ? 'Использовать существующий учебник' : 'Добавить учебник'}
+      title="Назначить учебник"
       size="md"
       footer={
         <>
@@ -234,9 +249,42 @@ export function AddTextbookModal({
       }
     >
       <div className="flex flex-col gap-5">
-        {existing ? (
-          <Field label="Учебник" required>
-            <TextInput value={existing.title ?? ''} readOnly aria-readonly="true" />
+        <SegmentedTabs<Source>
+          ariaLabel="Откуда учебник"
+          value={source}
+          onChange={(next) => {
+            setSource(next);
+            setSubmitted(false);
+            setFormError(null);
+          }}
+          options={[
+            { value: 'upload', label: 'Новый файл' },
+            { value: 'catalog', label: 'Из каталога школы' },
+          ]}
+        />
+
+        {fromCatalog ? (
+          <Field label="Учебник" required error={shown(errors.textbook)}>
+            <Select
+              aria-label="Учебник"
+              value={existing?.id != null ? String(existing.id) : ''}
+              disabled={catalog.isPending && !existing}
+              onChange={(event) => {
+                const picked = catalogBooks.find((book) => String(book.id) === event.target.value);
+                setExisting(picked ?? null);
+              }}
+            >
+              <option value="">{catalog.isPending ? 'Загружаем каталог…' : 'Выберите учебник'}</option>
+              {/* Учебник из «Назначить классам» может не попасть в первую страницу каталога. */}
+              {existing && !catalogBooks.some((book) => book.id === existing.id) && (
+                <option value={String(existing.id)}>{catalogLabel(existing)}</option>
+              )}
+              {catalogBooks.map((book) => (
+                <option key={book.id} value={String(book.id)}>
+                  {catalogLabel(book)}
+                </option>
+              ))}
+            </Select>
           </Field>
         ) : (
           <>
@@ -254,7 +302,7 @@ export function AddTextbookModal({
               label="Файл"
               required
               error={fileProblem ?? shown(errors.file)}
-              hint={checking ? 'Проверяем, нет ли такого файла в библиотеке…' : undefined}
+              hint={checking ? 'Проверяем, нет ли такого файла в каталоге…' : undefined}
             >
               <FileDropzone
                 file={file}
@@ -268,53 +316,40 @@ export function AddTextbookModal({
 
             {duplicate && (
               <NoticeBar tone="warning" icon={<AlertTriangle className="mt-px size-4 text-brand-500" />}>
-                <p>Такой файл уже есть в библиотеке: «{duplicate.title}».</p>
+                <p>Такой файл уже есть в каталоге школы: «{duplicate.title}».</p>
                 <button
                   type="button"
-                  onClick={switchToExisting}
+                  onClick={() => pickExisting(duplicate)}
                   className="mt-1.5 font-medium text-navy-700 underline transition hover:text-navy-800"
                 >
-                  Использовать существующий вместо загрузки
+                  Назначить его вместо загрузки
                 </button>
               </NoticeBar>
             )}
+
+            <Field label="Предмет" required error={shown(errors.subject)}>
+              <Select
+                aria-label="Предмет"
+                value={subjectId != null ? String(subjectId) : ''}
+                onChange={(event) => setSubjectId(event.target.value ? Number(event.target.value) : null)}
+              >
+                <option value="">Выберите предмет</option>
+                {subjects.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           </>
         )}
 
-        <Field label="Класс(ы)" required error={shown(errors.classes)}>
-          <MultiSelect
-            aria-label="Класс(ы)"
-            options={classes}
-            value={classIds.map(String)}
-            onChange={(next) => setClassIds(next.map(Number))}
-            placeholder="Выберите классы"
-            emptyLabel={
-              effectiveSubjectId != null
-                ? 'Вы не ведёте этот предмет ни в одном классе этого года'
-                : 'В этом году у вас нет классов'
-            }
-            error={submitted && errors.classes != null}
-          />
-        </Field>
-
-        <Field label="Предмет" required error={shown(errors.subject)}>
-          <Select
-            aria-label="Предмет"
-            value={effectiveSubjectId != null ? String(effectiveSubjectId) : ''}
-            disabled={existing != null}
-            onChange={(event) => setSubjectId(event.target.value ? Number(event.target.value) : null)}
-          >
-            {!existing && <option value="">Выберите предмет</option>}
-            {subjects.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
         <Field label="Учебный год" required error={shown(errors.year)}>
-          <Select aria-label="Учебный год" value={yearId != null ? String(yearId) : ''} onChange={(event) => changeYear(event.target.value)}>
+          <Select
+            aria-label="Учебный год"
+            value={yearId != null ? String(yearId) : ''}
+            onChange={(event) => changeYear(event.target.value)}
+          >
             {(options?.years ?? []).map((item) => (
               <option key={item.id} value={String(item.id)}>
                 {item.name}
@@ -330,16 +365,46 @@ export function AddTextbookModal({
                 {item.name}
               </option>
             ))}
-            {/* Пустой список периодов = все действующие периоды года (контракт §7): без этого
-                годовой учебник назначают четыре раза. */}
+            {/* Пустой список периодов = все действующие периоды года (контракт §7). */}
             <option value={WHOLE_YEAR}>Весь учебный год</option>
           </Select>
+        </Field>
+
+        <Field label="Класс(ы)" required error={shown(errors.classes)}>
+          <div className="flex flex-col gap-2.5">
+            {grades.length > 1 && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Параллели">
+                {grades.map((group) => (
+                  <FilterChip
+                    key={group.grade}
+                    appearance="check"
+                    label={`${group.grade} кл.`}
+                    selected={group.classIds.every((id) => classIds.includes(id))}
+                    onClick={() => toggleGrade(group.classIds)}
+                  />
+                ))}
+              </div>
+            )}
+            <MultiSelect
+              aria-label="Класс(ы)"
+              options={classes}
+              value={classIds.map(String)}
+              onChange={(next) => setClassIds(next.map(Number))}
+              placeholder="Выберите классы"
+              emptyLabel="В этом году нет действующих классов"
+              error={submitted && errors.classes != null}
+            />
+          </div>
         </Field>
 
         {formError && <p className="text-sm text-red-600">{formError}</p>}
       </div>
     </Modal>
   );
+}
+
+function catalogLabel(book: Textbook): string {
+  return [book.title, book.subjectName].filter(Boolean).join(' · ');
 }
 
 /** Существующий учебник из ответа 409: сервер кладёт его в `details` целиком (контракт §3). */

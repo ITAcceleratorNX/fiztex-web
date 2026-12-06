@@ -81,7 +81,10 @@ import {
   lessonTextbooksApi,
   teacherTextbooksApi,
   textbookBindingsApi,
+  schoolTextbooksApi,
+  schoolTextbookBindingsApi,
   type BindingFilters,
+  type CatalogFilters,
   type SelectLessonTextbookRequest,
 } from '@/lib/textbooksApi';
 import {
@@ -372,6 +375,9 @@ export const keys = {
   textbookBindingOptions: ['textbooks', 'binding-options'] as const,
   teacherTextbookCard: (id: number) => ['textbooks', 'card', id] as const,
   textbookBindings: (filters: BindingFilters | null) => ['textbooks', 'bindings', filters] as const,
+  schoolTextbookOptions: ['textbooks', 'school', 'options'] as const,
+  schoolTextbookBindings: (filters: BindingFilters | null) => ['textbooks', 'school', 'bindings', filters] as const,
+  schoolTextbookCatalog: (filters: CatalogFilters) => ['textbooks', 'school', 'catalog', filters] as const,
   lessonTextbooks: (lessonId: number) => ['lessons', lessonId, 'textbooks'] as const,
   // Ежемесячная обратная связь учителя (monthly-feedback-contract §7). Листы месяца лежат под
   // общим префиксом: закрытие месяца снимает `editable` сразу у всех.
@@ -3587,11 +3593,11 @@ export function useTextbookBindings(filters: BindingFilters | null) {
 }
 
 /**
- * Общий хвост команд над назначениями. Назначение меняет не только таблицу: у уроков класса
+ * Общий хвост команд над учебниками школы. Назначение меняет не только таблицу: у уроков класса
  * меняется список доступных учебников и `LessonView.textbookCount`, поэтому сбрасываются и
  * уроки — они перечитаются при следующем открытии карточки.
  */
-function useTextbookBindingCommand<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
+function useTextbookCommand<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
@@ -3602,25 +3608,83 @@ function useTextbookBindingCommand<TVars, TResult>(mutationFn: (vars: TVars) => 
   });
 }
 
-/** Загрузка в библиотеку. Таблицу не трогает: учебник без назначения в ней не виден. */
+/**
+ * Загрузка в личную библиотеку («Рабочее пространство → Учебники»). Учебник становится
+ * материалом рабочего пространства, поэтому перечитываются его списки.
+ */
 export function useUploadTextbook() {
-  return useMutation({ mutationFn: teacherTextbooksApi.upload });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: teacherTextbooksApi.upload,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['teacher-workspace'] });
+    },
+  });
 }
 
 export function useCheckTextbookDuplicate() {
   return useMutation({ mutationFn: (sha256: string) => teacherTextbooksApi.duplicateCheck(sha256) });
 }
 
+// ---- Школьный каталог учебников (V179) ----
+
+export function useSchoolTextbookOptions(enabled = true) {
+  return useQuery({
+    queryKey: keys.schoolTextbookOptions,
+    queryFn: ({ signal }) => schoolTextbookBindingsApi.options(signal),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSchoolTextbookBindings(filters: BindingFilters | null) {
+  return useQuery({
+    queryKey: keys.schoolTextbookBindings(filters),
+    queryFn: ({ signal }) => schoolTextbookBindingsApi.list(filters as BindingFilters, signal),
+    enabled: filters != null,
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useSchoolTextbookCatalog(filters: CatalogFilters, enabled = true) {
+  return useQuery({
+    queryKey: keys.schoolTextbookCatalog(filters),
+    queryFn: ({ signal }) => schoolTextbooksApi.list(filters, signal),
+    enabled,
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useUploadSchoolTextbook() {
+  return useTextbookCommand(schoolTextbooksApi.upload);
+}
+
+export function useCheckSchoolTextbookDuplicate() {
+  return useMutation({ mutationFn: (sha256: string) => schoolTextbooksApi.duplicateCheck(sha256) });
+}
+
+export function useArchiveSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.archive(textbookId));
+}
+
+export function useRestoreSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.restore(textbookId));
+}
+
+export function useDeleteSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.remove(textbookId));
+}
+
 export function useCreateTextbookBindings() {
-  return useTextbookBindingCommand(textbookBindingsApi.create);
+  return useTextbookCommand(schoolTextbookBindingsApi.create);
 }
 
 export function useTerminateTextbookBinding() {
-  return useTextbookBindingCommand((bindingId: number) => textbookBindingsApi.terminate(bindingId));
+  return useTextbookCommand((bindingId: number) => schoolTextbookBindingsApi.terminate(bindingId));
 }
 
 export function useDeleteTextbookBinding() {
-  return useTextbookBindingCommand((bindingId: number) => textbookBindingsApi.remove(bindingId));
+  return useTextbookCommand((bindingId: number) => schoolTextbookBindingsApi.remove(bindingId));
 }
 
 export function useLessonTextbooks(lessonId: number | null, enabled = true) {
