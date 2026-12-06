@@ -97,6 +97,8 @@ export const NAV_SECTIONS: NavSection[] = [
       // Правила расчёта четвертной (GRADES-003) — рядом с журналом, который по ним считает.
       { to: ROUTES.gradingPolicy, label: 'Политика оценивания', icon: Scale },
       { to: ROUTES.attendance, label: 'Посещаемость', icon: QrCode },
+      // Учебник загружается в школу один раз и назначается классам отсюда (V179).
+      { to: ROUTES.schoolTextbooks, label: 'Учебники', icon: Library },
       // Учебная отчётность по школе; классный руководитель видит свою во вкладке «Моего класса».
       { to: ROUTES.reporting, label: 'Отчётность', icon: ChartColumn },
       { to: '/ai-tests', label: 'AI-тесты', icon: Sparkles },
@@ -151,8 +153,8 @@ export const TEACHER_NAV_SECTIONS: NavSection[] = [
       // Свой раздел, а не пункт админского `/attendance`: учитель показывает классу код и
       // смотрит журнал по своим урокам — всё на ролевых адресах (ATTENDANCE-TEACHER-001).
       { to: ROUTES.myAttendance, label: 'Посещаемость (QR)', icon: QrCode },
-      // Учебники читают только `/api/teacher/*` — раздел целиком учительский: назначить
-      // учебник можно лишь своему классу по своему предмету (LIBRARY-BE-001 §4).
+      // Учебники своих классов — только чтение (`/api/teacher/*`): назначает их
+      // администрация из каталога школы (V179).
       { to: ROUTES.textbooks, label: 'Учебники', icon: Library },
       { to: ROUTES.workspace, label: 'Рабочее пространство', icon: LayoutGrid },
       // Отзывы пишет только учитель по своим классам (`/api/monthly-feedback/teacher/*`):

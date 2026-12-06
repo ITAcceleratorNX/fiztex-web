@@ -36,6 +36,7 @@ import { TestTemplateDetailModal } from './TestTemplateDetailModal';
 import { ReuseLessonPreparationModal } from './ReuseLessonPreparationModal';
 import { LessonPreparationDetailModal } from './LessonPreparationDetailModal';
 import { TextbookDetailModal } from './TextbookDetailModal';
+import { UploadPersonalTextbookModal } from './UploadPersonalTextbookModal';
 import { materialTypeLabels } from './materialTypeLabels';
 
 const sectionTypes: Record<string, WorkspaceMaterialType | null> = {
@@ -134,6 +135,7 @@ export function WorkspaceCollectionPage({ kind }: { kind: 'section' | 'folder' }
   const [testDetail, setTestDetail] = useState<WorkspaceSearchItem | null>(null);
   const [preparationDetail, setPreparationDetail] = useState<WorkspaceSearchItem | null>(null);
   const [textbookDetail, setTextbookDetail] = useState<WorkspaceSearchItem | null>(null);
+  const [uploadingTextbook, setUploadingTextbook] = useState(false);
   const rename = useRenameWorkspaceFolder();
   const deleteFolder = useDeleteWorkspaceFolder();
   const detach = useDetachWorkspaceFolderItem();
@@ -250,6 +252,8 @@ export function WorkspaceCollectionPage({ kind }: { kind: 'section' | 'folder' }
             <Button size="sm" icon={<Plus className="size-4" />}
               onClick={() => { setGeneratePreparation(false); setAddingPreparation(true); }}>Создать заготовку</Button>
           </>}
+          {!isFolder && code === 'TEXTBOOKS' && <Button size="sm" icon={<Plus className="size-4" />}
+            onClick={() => setUploadingTextbook(true)}>Загрузить учебник</Button>}
           {!isFolder && code === 'TESTS' && <Button size="sm" icon={<Plus className="size-4" />}
             onClick={() => navigate(ROUTES.workspaceTestNew, { state: { returnTo: location.pathname + location.search } })}>Создать тест</Button>}
           {isFolder && <ActionMenu label="Действия с папкой" items={[
@@ -287,6 +291,7 @@ export function WorkspaceCollectionPage({ kind }: { kind: 'section' | 'folder' }
             ? <CopyHomeworkToLessonModal key={reuseItem.id} sourceId={Number(reuseItem.sourceId)} onClose={() => setReuseItem(null)}
               onCopied={(id) => { setReuseItem(null); navigate(homeworkCardFromWorkspace(id, location)); }} />
             : reuseItem && <ReuseMaterialModal key={reuseItem.id} item={reuseItem} onClose={() => setReuseItem(null)} />}
+      <UploadPersonalTextbookModal open={uploadingTextbook} onClose={() => setUploadingTextbook(false)} />
       {textbookDetail && <TextbookDetailModal key={textbookDetail.id} item={textbookDetail} onClose={() => setTextbookDetail(null)} />}
       {testDetail && <TestTemplateDetailModal key={testDetail.id} item={testDetail} origin={location} onClose={() => setTestDetail(null)}
         onReuse={() => { setReuseItem(testDetail); setTestDetail(null); }} />}

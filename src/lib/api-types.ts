@@ -198,7 +198,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_25"];
+        patch: operations["update_26"];
         trace?: never;
     };
     "/api/admin/academic-periods/{id}/activate": {
@@ -226,7 +226,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_13"];
+        post: operations["archive_14"];
         delete?: never;
         options?: never;
         head?: never;
@@ -543,7 +543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_28"];
+        get: operations["list_29"];
         put?: never;
         post: operations["create_26"];
         delete?: never;
@@ -565,7 +565,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_24"];
+        patch: operations["update_25"];
         trace?: never;
     };
     "/api/admin/academic-years/{id}/activate": {
@@ -593,7 +593,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_12"];
+        post: operations["archive_13"];
         delete?: never;
         options?: never;
         head?: never;
@@ -657,7 +657,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore_2"];
+        post: operations["restore_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -671,7 +671,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_42"];
+        get: operations["list_44"];
         put?: never;
         post?: never;
         delete?: never;
@@ -687,7 +687,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_41"];
+        get: operations["list_43"];
         put?: never;
         post?: never;
         delete?: never;
@@ -783,7 +783,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_27"];
+        get: operations["list_28"];
         put?: never;
         post: operations["create_25"];
         delete?: never;
@@ -817,7 +817,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_11"];
+        post: operations["archive_12"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1471,7 +1471,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_26"];
+        get: operations["list_27"];
         put?: never;
         post: operations["create_24"];
         delete?: never;
@@ -1711,7 +1711,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_25"];
+        get: operations["list_26"];
         put?: never;
         post: operations["create_23"];
         delete?: never;
@@ -1855,7 +1855,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_24"];
+        get: operations["list_25"];
         put?: never;
         post: operations["create_22"];
         delete?: never;
@@ -1877,7 +1877,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_23"];
+        patch: operations["update_24"];
         trace?: never;
     };
     "/api/admin/bell-templates/{id}/activate": {
@@ -2015,7 +2015,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_23"];
+        get: operations["list_24"];
         put?: never;
         post: operations["create_21"];
         delete?: never;
@@ -2034,10 +2034,10 @@ export interface paths {
         get: operations["getById_7"];
         put?: never;
         post?: never;
-        delete: operations["delete_8"];
+        delete: operations["delete_9"];
         options?: never;
         head?: never;
-        patch: operations["update_22"];
+        patch: operations["update_23"];
         trace?: never;
     };
     "/api/admin/calendar-events/{id}/activate": {
@@ -2079,7 +2079,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_22"];
+        get: operations["list_23"];
         put?: never;
         post: operations["create_20"];
         delete?: never;
@@ -2191,7 +2191,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_21"];
+        patch: operations["update_22"];
         trace?: never;
     };
     "/api/admin/classes/{id}/archive": {
@@ -2203,7 +2203,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_10"];
+        post: operations["archive_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2345,7 +2345,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_21"];
+        get: operations["list_22"];
         put?: never;
         post: operations["create_19"];
         delete?: never;
@@ -2367,7 +2367,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_20"];
+        patch: operations["update_21"];
         trace?: never;
     };
     "/api/admin/group-sets/{id}/archive": {
@@ -2379,7 +2379,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_9"];
+        post: operations["archive_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2427,7 +2427,7 @@ export interface paths {
         };
         get: operations["listRuns"];
         put?: never;
-        post: operations["upload_4"];
+        post: operations["upload_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2575,7 +2575,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_19"];
+        patch: operations["update_20"];
         trace?: never;
     };
     "/api/admin/lessons/{lessonId}/cancel": {
@@ -2603,7 +2603,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore_1"];
+        post: operations["restore_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2697,7 +2697,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_20"];
+        get: operations["list_21"];
         put?: never;
         post: operations["create_18"];
         delete?: never;
@@ -2761,7 +2761,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_19"];
+        get: operations["list_20"];
         put?: never;
         post: operations["create_17"];
         delete?: never;
@@ -2799,7 +2799,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_18"];
+        patch: operations["update_19"];
         trace?: never;
     };
     "/api/admin/parents/{id}/archive": {
@@ -2811,7 +2811,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_8"];
+        post: operations["archive_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3017,7 +3017,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_18"];
+        get: operations["list_19"];
         put?: never;
         post: operations["create_16"];
         delete?: never;
@@ -3115,7 +3115,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_7"];
+        post: operations["archive_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3257,7 +3257,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_17"];
+        get: operations["list_18"];
         put?: never;
         post: operations["create_15"];
         delete?: never;
@@ -3279,7 +3279,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_17"];
+        patch: operations["update_18"];
         trace?: never;
     };
     "/api/admin/school-subjects/{id}/archive": {
@@ -3291,7 +3291,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_6"];
+        post: operations["archive_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3369,7 +3369,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_15"];
+        get: operations["list_16"];
         put?: never;
         post: operations["create_14"];
         delete?: never;
@@ -3407,7 +3407,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_16"];
+        patch: operations["update_17"];
         trace?: never;
     };
     "/api/admin/students/{id}/archive": {
@@ -3419,7 +3419,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_5"];
+        post: operations["archive_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3497,7 +3497,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_16"];
+        get: operations["list_17"];
         put?: never;
         post: operations["grant"];
         delete?: never;
@@ -3598,7 +3598,7 @@ export interface paths {
             cookie?: never;
         };
         /** Текущий и прошедшие учебные годы с классами, параллелями и счётчиками — для формы */
-        get: operations["options_1"];
+        get: operations["options_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3648,7 +3648,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post: operations["create_12"];
         delete?: never;
@@ -3670,7 +3670,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_15"];
+        patch: operations["update_16"];
         trace?: never;
     };
     "/api/admin/subgroups/{id}/archive": {
@@ -3682,7 +3682,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_4"];
+        post: operations["archive_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3760,7 +3760,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post: operations["create_11"];
         delete?: never;
@@ -3936,7 +3936,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post: operations["create_10"];
         delete?: never;
@@ -3970,7 +3970,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_3"];
+        post: operations["archive_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3984,7 +3984,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_40"];
+        get: operations["list_42"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4016,7 +4016,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_39"];
+        get: operations["list_41"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4102,7 +4102,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_14"];
+        patch: operations["update_15"];
         trace?: never;
     };
     "/api/admin/teacher-working-time/{id}/archive": {
@@ -4114,7 +4114,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_2"];
+        post: operations["archive_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4128,7 +4128,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post: operations["create_9"];
         delete?: never;
@@ -4166,7 +4166,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_13"];
+        patch: operations["update_14"];
         trace?: never;
     };
     "/api/admin/teachers/{id}/archive": {
@@ -4178,7 +4178,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_1"];
+        post: operations["archive_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4288,7 +4288,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         post: operations["create_8"];
         delete?: never;
@@ -4377,6 +4377,182 @@ export interface paths {
         patch: operations["changeAssignmentVersion"];
         trace?: never;
     };
+    "/api/admin/textbook-bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_10"];
+        put?: never;
+        post: operations["create_7"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-bindings/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["options_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-bindings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_11"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-bindings/{id}/replacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["replace_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-bindings/{id}/termination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["terminate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_9"];
+        put?: never;
+        post: operations["upload_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog/duplicate-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["duplicateCheck_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["card_2"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_8"];
+        options?: never;
+        head?: never;
+        patch: operations["update_13"];
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog/{id}/archival": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archive_1"];
+        delete: operations["restore_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["content_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/textbook-catalog/{id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dependencies_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/textbooks": {
         parameters: {
             query?: never;
@@ -4384,7 +4560,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_38"];
+        get: operations["list_40"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4400,7 +4576,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["card_3"];
+        get: operations["card_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4432,7 +4608,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["content_3"];
+        get: operations["content_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4464,7 +4640,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_37"];
+        get: operations["list_39"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4720,7 +4896,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_36"];
+        get: operations["list_38"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5474,7 +5650,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5906,7 +6082,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6082,9 +6258,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_8"];
+        get: operations["list_7"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6258,7 +6434,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_35"];
+        get: operations["list_37"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6354,7 +6530,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_9"];
+        get: operations["list_8"];
         put?: never;
         post: operations["start_2"];
         delete?: never;
@@ -7426,7 +7602,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_32"];
+        get: operations["list_34"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7458,7 +7634,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["card_2"];
+        get: operations["card_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7476,7 +7652,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7650,9 +7826,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_6"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7890,7 +8066,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_34"];
+        get: operations["list_36"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8290,7 +8466,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_33"];
+        get: operations["list_35"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8306,7 +8482,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["content_2"];
+        get: operations["content_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8339,7 +8515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_5"];
         put?: never;
         post: operations["upload_2"];
         delete?: never;
@@ -10645,7 +10821,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_31"];
+        get: operations["list_33"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11001,7 +11177,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_30"];
+        get: operations["list_32"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11113,7 +11289,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_4"];
         put?: never;
         post: operations["upload_1"];
         delete?: never;
@@ -11242,9 +11418,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_3"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11386,9 +11562,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11531,9 +11707,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_31"];
         put?: never;
-        post: operations["create"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11556,48 +11732,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/teacher/textbook-bindings/{id}": {
+    "/api/teacher/textbook-bindings/{id}/content": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["content_2"];
         put?: never;
         post?: never;
-        delete: operations["delete_9"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/teacher/textbook-bindings/{id}/replacement": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["replace_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/teacher/textbook-bindings/{id}/termination": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["terminate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11787,7 +11931,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_29"];
+        get: operations["list_30"];
         put?: never;
         post?: never;
         delete?: never;
@@ -22374,6 +22518,9 @@ export interface components {
             publishedAt?: string;
             publishedBy?: components["schemas"]["AccountRef"];
         };
+        SchoolBindingOptionsView: {
+            years?: components["schemas"]["SchoolYearOption"][];
+        };
         SchoolCalendarEventView: {
             /** Format: int64 */
             academicYearId?: number;
@@ -22401,6 +22548,13 @@ export interface components {
             updatedAt?: string;
             /** Format: int64 */
             updatedBy?: number;
+        };
+        SchoolClassOption: {
+            grade?: string;
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            subgroups?: components["schemas"]["Subgroup"][];
         };
         SchoolClassView: {
             /** Format: int64 */
@@ -22432,6 +22586,14 @@ export interface components {
             status?: "ACTIVE" | "ARCHIVED";
             /** Format: date-time */
             updatedAt?: string;
+        };
+        SchoolYearOption: {
+            classes?: components["schemas"]["SchoolClassOption"][];
+            current?: boolean;
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            periods?: components["schemas"]["PeriodOption"][];
         };
         ScopePeriod: {
             /** Format: date */
@@ -24175,7 +24337,7 @@ export interface components {
             /** Format: date */
             effectiveTo?: string;
             /** @enum {string} */
-            endReason?: "TEACHER" | "REPLACED" | "TEXTBOOK_ARCHIVED";
+            endReason?: "TEACHER" | "SCHOOL" | "REPLACED" | "TEXTBOOK_ARCHIVED";
             /** Format: date-time */
             endedAt?: string;
             endedByName?: string;
@@ -24223,6 +24385,7 @@ export interface components {
             activeBindingCount?: number;
             /** Format: date-time */
             archivedAt?: string;
+            catalog?: boolean;
             contentType?: string;
             fileName?: string;
             /** @enum {string} */
@@ -25116,7 +25279,7 @@ export interface operations {
             };
         };
     };
-    update_25: {
+    update_26: {
         parameters: {
             query?: never;
             header?: never;
@@ -25162,7 +25325,7 @@ export interface operations {
             };
         };
     };
-    archive_13: {
+    archive_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -26217,7 +26380,7 @@ export interface operations {
             };
         };
     };
-    list_28: {
+    list_29: {
         parameters: {
             query: {
                 pageable: components["schemas"]["Pageable"];
@@ -26285,7 +26448,7 @@ export interface operations {
             };
         };
     };
-    update_24: {
+    update_25: {
         parameters: {
             query?: never;
             header?: never;
@@ -26333,7 +26496,7 @@ export interface operations {
             };
         };
     };
-    archive_12: {
+    archive_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -26445,7 +26608,7 @@ export interface operations {
             };
         };
     };
-    restore_2: {
+    restore_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -26471,7 +26634,7 @@ export interface operations {
             };
         };
     };
-    list_42: {
+    list_44: {
         parameters: {
             query: {
                 accountId?: number;
@@ -26499,7 +26662,7 @@ export interface operations {
             };
         };
     };
-    list_41: {
+    list_43: {
         parameters: {
             query: {
                 stage?: "DRAFT" | "PENDING" | "APPROVED_PENDING_ACTIVATION" | "ACTIVE" | "REJECTED";
@@ -26643,7 +26806,7 @@ export interface operations {
             };
         };
     };
-    list_27: {
+    list_28: {
         parameters: {
             query: {
                 role?: "SUPER_ADMIN" | "ADMIN" | "TEACHER" | "STUDENT" | "PARENT" | "CLEANING" | "TECHNICIAN" | "SECURITY" | "PSYCHOLOGIST";
@@ -26714,7 +26877,7 @@ export interface operations {
             };
         };
     };
-    archive_11: {
+    archive_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -28002,7 +28165,7 @@ export interface operations {
             };
         };
     };
-    list_26: {
+    list_27: {
         parameters: {
             query: {
                 status?: "DRAFT" | "PUBLISHED" | "HIDDEN";
@@ -28392,7 +28555,7 @@ export interface operations {
             };
         };
     };
-    list_25: {
+    list_26: {
         parameters: {
             query?: never;
             header?: never;
@@ -28696,7 +28859,7 @@ export interface operations {
             };
         };
     };
-    list_24: {
+    list_25: {
         parameters: {
             query: {
                 academicYearId?: number;
@@ -28766,7 +28929,7 @@ export interface operations {
             };
         };
     };
-    update_23: {
+    update_24: {
         parameters: {
             query?: never;
             header?: never;
@@ -29025,7 +29188,7 @@ export interface operations {
             };
         };
     };
-    list_23: {
+    list_24: {
         parameters: {
             query: {
                 academicYearId: number;
@@ -29101,7 +29264,7 @@ export interface operations {
             };
         };
     };
-    delete_8: {
+    delete_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -29121,7 +29284,7 @@ export interface operations {
             };
         };
     };
-    update_22: {
+    update_23: {
         parameters: {
             query?: never;
             header?: never;
@@ -29191,7 +29354,7 @@ export interface operations {
             };
         };
     };
-    list_22: {
+    list_23: {
         parameters: {
             query: {
                 academicYearId?: number;
@@ -29586,7 +29749,7 @@ export interface operations {
             };
         };
     };
-    update_21: {
+    update_22: {
         parameters: {
             query?: never;
             header?: never;
@@ -29612,7 +29775,7 @@ export interface operations {
             };
         };
     };
-    archive_10: {
+    archive_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -29884,7 +30047,7 @@ export interface operations {
             };
         };
     };
-    list_21: {
+    list_22: {
         parameters: {
             query: {
                 classId: number;
@@ -29955,7 +30118,7 @@ export interface operations {
             };
         };
     };
-    update_20: {
+    update_21: {
         parameters: {
             query?: never;
             header?: never;
@@ -29981,7 +30144,7 @@ export interface operations {
             };
         };
     };
-    archive_9: {
+    archive_10: {
         parameters: {
             query?: {
                 confirmImpact?: boolean;
@@ -30075,7 +30238,7 @@ export interface operations {
             };
         };
     };
-    upload_4: {
+    upload_5: {
         parameters: {
             query: {
                 importType: "CLASSES" | "STUDENTS" | "STUDENTS_WITH_PARENTS" | "PARENTS" | "TEACHERS";
@@ -30330,7 +30493,7 @@ export interface operations {
             };
         };
     };
-    update_19: {
+    update_20: {
         parameters: {
             query?: never;
             header?: never;
@@ -30382,7 +30545,7 @@ export interface operations {
             };
         };
     };
-    restore_1: {
+    restore_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -30546,7 +30709,7 @@ export interface operations {
             };
         };
     };
-    list_20: {
+    list_21: {
         parameters: {
             query: {
                 academicYearId: number;
@@ -30691,7 +30854,7 @@ export interface operations {
             };
         };
     };
-    list_19: {
+    list_20: {
         parameters: {
             query: {
                 phone?: string;
@@ -30783,7 +30946,7 @@ export interface operations {
             };
         };
     };
-    update_18: {
+    update_19: {
         parameters: {
             query?: never;
             header?: never;
@@ -30809,7 +30972,7 @@ export interface operations {
             };
         };
     };
-    archive_8: {
+    archive_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -31167,7 +31330,7 @@ export interface operations {
             };
         };
     };
-    list_18: {
+    list_19: {
         parameters: {
             query: {
                 academicYearId?: number;
@@ -31335,7 +31498,7 @@ export interface operations {
             };
         };
     };
-    archive_7: {
+    archive_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -31595,7 +31758,7 @@ export interface operations {
             };
         };
     };
-    list_17: {
+    list_18: {
         parameters: {
             query: {
                 name?: string;
@@ -31665,7 +31828,7 @@ export interface operations {
             };
         };
     };
-    update_17: {
+    update_18: {
         parameters: {
             query?: never;
             header?: never;
@@ -31691,7 +31854,7 @@ export interface operations {
             };
         };
     };
-    archive_6: {
+    archive_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -31816,7 +31979,7 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    list_16: {
         parameters: {
             query: {
                 classId?: number;
@@ -31910,7 +32073,7 @@ export interface operations {
             };
         };
     };
-    update_16: {
+    update_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -31936,7 +32099,7 @@ export interface operations {
             };
         };
     };
-    archive_5: {
+    archive_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -32049,7 +32212,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -32252,7 +32415,7 @@ export interface operations {
             };
         };
     };
-    options_1: {
+    options_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -32368,7 +32531,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query?: {
                 classId?: number;
@@ -32438,7 +32601,7 @@ export interface operations {
             };
         };
     };
-    update_15: {
+    update_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -32464,7 +32627,7 @@ export interface operations {
             };
         };
     };
-    archive_4: {
+    archive_5: {
         parameters: {
             query?: {
                 confirmImpact?: boolean;
@@ -32628,7 +32791,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query: {
                 status?: "DRAFT" | "ACTIVE" | "COMPLETED";
@@ -32984,7 +33147,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query: {
                 teacherProfileId?: number;
@@ -33057,7 +33220,7 @@ export interface operations {
             };
         };
     };
-    archive_3: {
+    archive_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -33077,7 +33240,7 @@ export interface operations {
             };
         };
     };
-    list_40: {
+    list_42: {
         parameters: {
             query: {
                 academicYearId: number;
@@ -33127,7 +33290,7 @@ export interface operations {
             };
         };
     };
-    list_39: {
+    list_41: {
         parameters: {
             query: {
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -33243,7 +33406,7 @@ export interface operations {
             };
         };
     };
-    update_14: {
+    update_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -33269,7 +33432,7 @@ export interface operations {
             };
         };
     };
-    archive_2: {
+    archive_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -33289,7 +33452,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query: {
                 phone?: string;
@@ -33381,7 +33544,7 @@ export interface operations {
             };
         };
     };
-    update_13: {
+    update_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -33407,7 +33570,7 @@ export interface operations {
             };
         };
     };
-    archive_1: {
+    archive_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -33615,7 +33778,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query?: {
                 useAiGeneration?: boolean;
@@ -33831,7 +33994,390 @@ export interface operations {
             };
         };
     };
-    list_38: {
+    list_10: {
+        parameters: {
+            query?: {
+                academicYearId?: number;
+                academicPeriodId?: number;
+                classId?: number;
+                subjectId?: number;
+                textbookId?: number;
+                activeOn?: string;
+                includeEnded?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookBindingView"][];
+                };
+            };
+        };
+    };
+    create_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTextbookBindingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookBindingBatchView"];
+                };
+            };
+        };
+    };
+    options_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchoolBindingOptionsView"];
+                };
+            };
+        };
+    };
+    delete_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replace_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTextbookRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BindingReplacementView"];
+                };
+            };
+        };
+    };
+    terminate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TerminateBindingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookBindingView"];
+                };
+            };
+        };
+    };
+    list_9: {
+        parameters: {
+            query: {
+                subjectId?: number;
+                status?: "ACTIVE" | "ARCHIVED" | "BLOCKED";
+                query?: string;
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTextbookView"];
+                };
+            };
+        };
+    };
+    upload_4: {
+        parameters: {
+            query: {
+                title: string;
+                subjectId: number;
+                allowDuplicate?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookView"];
+                };
+            };
+        };
+    };
+    duplicateCheck_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DuplicateCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateCheckView"];
+                };
+            };
+        };
+    };
+    card_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookCardView"];
+                };
+            };
+        };
+    };
+    delete_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_13: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTextbookRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookView"];
+                };
+            };
+        };
+    };
+    archive_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookView"];
+                };
+            };
+        };
+    };
+    restore_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookView"];
+                };
+            };
+        };
+    };
+    content_5: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string;
+                "If-None-Match"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    dependencies_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextbookDependenciesView"];
+                };
+            };
+        };
+    };
+    list_40: {
         parameters: {
             query: {
                 teacherProfileId?: number;
@@ -33857,7 +34403,7 @@ export interface operations {
             };
         };
     };
-    card_3: {
+    card_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -33923,7 +34469,7 @@ export interface operations {
             };
         };
     };
-    content_3: {
+    content_4: {
         parameters: {
             query?: never;
             header?: {
@@ -33972,7 +34518,7 @@ export interface operations {
             };
         };
     };
-    list_37: {
+    list_39: {
         parameters: {
             query?: {
                 grade?: string;
@@ -34392,7 +34938,7 @@ export interface operations {
             };
         };
     };
-    list_36: {
+    list_38: {
         parameters: {
             query: {
                 classId: number;
@@ -35626,7 +36172,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -36307,7 +36853,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -36593,7 +37139,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_7: {
         parameters: {
             query: {
                 scope?: "ACTUAL" | "HISTORY";
@@ -36625,7 +37171,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -36961,7 +37507,7 @@ export interface operations {
             };
         };
     };
-    list_35: {
+    list_37: {
         parameters: {
             query?: {
                 classId?: number;
@@ -37109,7 +37655,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -39045,7 +39591,7 @@ export interface operations {
             };
         };
     };
-    list_32: {
+    list_34: {
         parameters: {
             query: {
                 dateFrom?: string;
@@ -39096,7 +39642,7 @@ export interface operations {
             };
         };
     };
-    card_2: {
+    card_3: {
         parameters: {
             query?: {
                 childId?: number;
@@ -39120,7 +39666,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -39428,7 +39974,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_6: {
         parameters: {
             query?: {
                 includeClosed?: boolean;
@@ -39452,7 +39998,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -39896,7 +40442,7 @@ export interface operations {
             };
         };
     };
-    list_34: {
+    list_36: {
         parameters: {
             query?: {
                 childId?: number;
@@ -40706,7 +41252,7 @@ export interface operations {
             };
         };
     };
-    list_33: {
+    list_35: {
         parameters: {
             query?: {
                 childId?: number;
@@ -40730,7 +41276,7 @@ export interface operations {
             };
         };
     };
-    content_2: {
+    content_3: {
         parameters: {
             query?: {
                 childId?: number;
@@ -40806,7 +41352,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_5: {
         parameters: {
             query: {
                 subjectId: number;
@@ -46349,7 +46895,7 @@ export interface operations {
             };
         };
     };
-    list_31: {
+    list_33: {
         parameters: {
             query?: {
                 cursor?: number;
@@ -46925,7 +47471,7 @@ export interface operations {
             };
         };
     };
-    list_30: {
+    list_32: {
         parameters: {
             query?: {
                 cursor?: number;
@@ -47126,7 +47672,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_4: {
         parameters: {
             query?: {
                 cursor?: number;
@@ -47381,7 +47927,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -47404,7 +47950,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -47660,7 +48206,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_2: {
         parameters: {
             query: {
                 status?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -47683,7 +48229,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create: {
         parameters: {
             query?: never;
             header?: never;
@@ -47914,7 +48460,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_31: {
         parameters: {
             query?: {
                 academicYearId?: number;
@@ -47942,30 +48488,6 @@ export interface operations {
             };
         };
     };
-    create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTextbookBindingsRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TextbookBindingBatchView"];
-                };
-            };
-        };
-    };
     options: {
         parameters: {
             query?: never;
@@ -47986,10 +48508,13 @@ export interface operations {
             };
         };
     };
-    delete_9: {
+    content_2: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                Range?: string;
+                "If-None-Match"?: string;
+            };
             path: {
                 id: number;
             };
@@ -47997,63 +48522,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    replace_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReplaceTextbookRequest"];
-            };
-        };
-        responses: {
             /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BindingReplacementView"];
-                };
-            };
-        };
-    };
-    terminate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["TerminateBindingRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TextbookBindingView"];
+                    "application/json": string;
                 };
             };
         };
@@ -48484,7 +48959,7 @@ export interface operations {
             };
         };
     };
-    list_29: {
+    list_30: {
         parameters: {
             query?: {
                 page?: number;
