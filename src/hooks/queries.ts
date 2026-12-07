@@ -3,7 +3,7 @@ import { attestationSettingsApi } from '@/lib/attestationSettingsApi';
 import { createPeriod, updatePeriod } from '@/platform/services/periods';
 import type { CreatePeriodInput, UpdatePeriodInput } from '@/platform/types';
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { ktpApi, type KtpReadScope, type KtpListFilters, type KtpRemovalTarget } from '@/lib/ktpApi';
 import { runningKtp } from '@/lib/ktpModel';
 import { parentCommentsApi, type PublishParentComment } from '@/lib/parentCommentsApi';
@@ -107,7 +107,8 @@ import type { Schema } from '@/lib/apiSchemas';
 import { notificationCenterApi } from '@/lib/notificationCenterApi';
 import { teacherWorkspaceApi, type WorkspaceSearchQuery } from '@/lib/teacherWorkspaceApi';
 import { testTemplateApi, type TestAiOverview, type TestAiRequest } from '@/lib/testTemplateApi';
-import { lessonPreparationApi, type PreparationAiOverview, type PreparationAiRequest } from '@/lib/lessonPreparationApi';
+import { lessonPreparationApi, type AiSourceRef, type PreparationAiOverview, type PreparationAiRequest } from '@/lib/lessonPreparationApi';
+import { classTextbookChoices, defaultYear, todayIso } from '@/lib/textbookModel';
 import {
   teacherRequestsApi,
   TEACHER_REQUEST_PAGE_SIZE,
@@ -198,7 +199,7 @@ export const keys = {
   lessonPreparationCopyPreview: (lessonId: number, targetId: number) =>
     ['lessons', lessonId, 'preparation-copy', targetId] as const,
   preparationAiOverview: ['teacher-workspace', 'preparation-ai', 'overview'] as const,
-  preparationAiSource: (type: string, id: number) => ['teacher-workspace', 'preparation-ai', 'source', type, id] as const,
+  preparationAiSource: (type: string, source: AiSourceRef | null) => ['teacher-workspace', 'preparation-ai', 'source', type, source] as const,
   lessonSummary: (id: number, childId?: number) => ['lessons', id, 'summary', childId] as const,
   // КСП урока: всё под одним корнем — сохранение и исход задачи меняют и контекст (карточку), и документ.
   ksp: (lessonId: number) => ['lessons', lessonId, 'ksp'] as const,
@@ -975,11 +976,11 @@ export function usePreparationAiOverview(enabled = true) {
   });
 }
 
-export function usePreparationAiSource(type: NonNullable<PreparationAiRequest['sourceType']>, id: number | null) {
+export function usePreparationAiSource(type: NonNullable<PreparationAiRequest['sourceType']>, source: AiSourceRef | null) {
   return useQuery({
-    queryKey: keys.preparationAiSource(type, id ?? 0),
-    queryFn: ({ signal }) => lessonPreparationApi.aiSource(type, id!, signal),
-    enabled: id != null,
+    queryKey: keys.preparationAiSource(type, source),
+    queryFn: ({ signal }) => lessonPreparationApi.aiSource(type, source!, signal),
+    enabled: source != null,
     retry: false,
     staleTime: 60_000,
   });
@@ -3589,6 +3590,32 @@ export function useTextbookBindings(filters: BindingFilters | null) {
     queryFn: ({ signal }) => textbookBindingsApi.list(filters as BindingFilters, signal),
     enabled: filters != null,
     placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * Учебники, назначенные классам учителя (по предмету или все), — источник генерации и вложение
+ * задания. Год — текущий из `/options`: назначения прошлого года к сегодняшней работе не относятся.
+ */
+export function useClassTextbooks(subjectId?: number) {
+  const options = useTextbookBindingOptions();
+  const yearId = defaultYear(options.data)?.id;
+  const bindings = useTextbookBindings(yearId != null ? { academicYearId: yearId, subjectId } : null);
+  const choices = useMemo(() => classTextbookChoices(bindings.data, todayIso()), [bindings.data]);
+  return {
+    choices,
+    isPending: options.isPending || (yearId != null && bindings.isPending),
+    isError: options.isError || bindings.isError,
+    refetch: () => { void (options.isError ? options.refetch() : bindings.refetch()); },
+  };
+}
+
+export function useAttachClassTextbookToHomework() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ homeworkId, bindingId }: { homeworkId: number; bindingId: number }) =>
+      textbookBindingsApi.attachToHomework(homeworkId, bindingId),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['homework'] }); },
   });
 }
 

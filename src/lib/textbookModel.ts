@@ -297,3 +297,51 @@ function parsePage(input: string): number | null | undefined {
   if (!/^\d+$/.test(trimmed)) return undefined;
   return Number(trimmed);
 }
+
+// ── Учебник класса как источник ───────────────────────────────────────────────
+
+/** Учебник, назначенный классам учителя: источник генерации и вложение задания. */
+export type ClassTextbookChoice = {
+  /** Назначение, через которое учитель обращается к файлу (`bindingId` запросов). */
+  bindingId: number;
+  textbookId: number;
+  title: string;
+  subjectName: string;
+  format: TextbookBinding['textbookFormat'];
+  /** «7А, 7Б» — каким классам он назначен. */
+  classes: string;
+};
+
+/**
+ * Учебники классов учителя по предмету — по одному на учебник, а не на назначение: у параллели
+ * один и тот же файл назначен пяти классам, и пять одинаковых строк в выборе ничего не говорят.
+ * Завершённые назначения не предлагаются. Обращение идёт через действующее назначение, если
+ * оно есть: сервер пускает по любому назначению класса учителя, но так строка не зависит от
+ * назначения, которое администратор вот-вот отменит.
+ */
+export function classTextbookChoices(bindings: TextbookBinding[] | undefined, today: string): ClassTextbookChoice[] {
+  const byTextbook = new Map<number, { choice: ClassTextbookChoice; classes: string[]; active: boolean }>();
+  for (const binding of bindings ?? []) {
+    if (binding.id == null || binding.textbookId == null) continue;
+    if (bindingRowState(binding, today).kind === 'ended') continue;
+    const label = bindingClassLabel(binding);
+    const known = byTextbook.get(binding.textbookId);
+    if (!known) {
+      byTextbook.set(binding.textbookId, {
+        choice: { bindingId: binding.id, textbookId: binding.textbookId, title: binding.textbookTitle ?? 'Учебник',
+          subjectName: binding.subjectName ?? '', format: binding.textbookFormat, classes: '' },
+        classes: label ? [label] : [],
+        active: !!binding.active,
+      });
+      continue;
+    }
+    if (label && !known.classes.includes(label)) known.classes.push(label);
+    if (binding.active && !known.active) {
+      known.choice.bindingId = binding.id;
+      known.active = true;
+    }
+  }
+  return [...byTextbook.values()]
+    .map(({ choice, classes }) => ({ ...choice, classes: classes.sort((a, b) => a.localeCompare(b, 'ru')).join(', ') }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+}

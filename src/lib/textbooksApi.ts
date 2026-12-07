@@ -111,6 +111,15 @@ export const textbookBindingsApi = {
   content(bindingId: number, signal?: AbortSignal): Promise<Blob> {
     return requestBlob(`/teacher/textbook-bindings/${bindingId}/content`, signal);
   },
+
+  /**
+   * Учебник класса — к домашнему заданию. Повтор не создаёт вторую строку: сервер отвечает 200
+   * с уже добавленным материалом. Предмет учебника обязан совпадать с предметом задания.
+   */
+  attachToHomework(homeworkId: number, bindingId: number): Promise<Schema<'HomeworkMaterialView'>> {
+    return request<Schema<'HomeworkMaterialView'>>(
+      `/homework/${homeworkId}/materials/textbook-bindings/${bindingId}`, { method: 'POST' });
+  },
 };
 
 /**
