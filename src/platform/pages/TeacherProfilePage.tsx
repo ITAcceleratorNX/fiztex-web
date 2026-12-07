@@ -329,7 +329,9 @@ export function TeacherProfilePage() {
                           key={first.classId}
                           className="flex items-center gap-4 border-b border-neutral-bg py-3 last:border-b-0"
                         >
-                          <span className="flex w-12 shrink-0 items-center gap-1">
+                          {/* Не `w-12`: имя класса бывает длиннее «7А» («8S-DEMO»), и фиксированная
+                              колонка выпускала его под предметы. Короткие имена держат выравнивание. */}
+                          <span className="flex min-w-12 shrink-0 items-center gap-1 whitespace-nowrap">
                             <Badge appearance="tag" tone="amber" size="lg">{first.className}</Badge>
                           </span>
                           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
