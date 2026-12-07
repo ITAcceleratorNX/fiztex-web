@@ -12,6 +12,7 @@ import { useToast } from '@/context/ToastContext';
 import { cx, formatDate, formatWeekdayDayMonth, pluralRu } from '@/lib/format';
 import { WEEKDAYS_ORDER, WEEKDAY_SHORT_LABELS } from '../labels';
 import { AccountActionsMenu } from '../components/AccountActionsMenu';
+import { accessResetUnavailableReason } from '../accessResetModel';
 import {
   ProfileBreadcrumb,
   ProfileCard,
@@ -57,6 +58,7 @@ export function TeacherProfilePage() {
 
   const [issuedCode, setIssuedCode] = useState<string | null>(null);
   const [reissuing, setReissuing] = useState(false);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [removing, setRemoving] = useState<TeacherAssignment[] | null>(null);
@@ -120,10 +122,14 @@ export function TeacherProfilePage() {
     }
   }
 
+  // Сброс доступа у учителя один — кнопкой у поля «Код активации». Раньше он стоял ещё и в
+  // меню «⋮» и срабатывал без вопроса: второй сброс тут же гасил код, выданный первым, и
+  // переданный учителю код «не подходил».
   async function handleResetAccess() {
     setReissuing(true);
     try {
       const res = await resetAccess(String(accountId), 'TEACHER');
+      setResetConfirmOpen(false);
       setIssuedCode(res.issuedCode ?? null);
       toast.success('Новый код активации выпущен');
       await reload();
@@ -197,6 +203,7 @@ export function TeacherProfilePage() {
   }
 
   const name = detail ? formatPersonName(detail.lastName, detail.firstName, detail.middleName) : '';
+  const resetUnavailable = detail ? accessResetUnavailableReason(detail.accountStatus) : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -229,7 +236,6 @@ export function TeacherProfilePage() {
                   onBlock={() => void handleBlock()}
                   onUnblock={() => void handleUnblock()}
                   onArchive={() => setArchiveOpen(true)}
-                  onResetAccess={() => void handleResetAccess()}
                 />
               </>
             }
@@ -253,10 +259,10 @@ export function TeacherProfilePage() {
                     <Button
                       variant="secondary"
                       size="icon-sm"
-                      title="Перевыпустить код"
+                      title={resetUnavailable ?? 'Перевыпустить код'}
                       aria-label="Перевыпустить код активации"
-                      disabled={reissuing}
-                      onClick={() => void handleResetAccess()}
+                      disabled={reissuing || resetUnavailable != null}
+                      onClick={() => setResetConfirmOpen(true)}
                     >
                       <RotateCw className={cx('size-3', reissuing && 'animate-spin')} aria-hidden />
                     </Button>
@@ -424,6 +430,16 @@ export function TeacherProfilePage() {
             onClose={() => setAssignOpen(false)}
             teacher={detail}
             onSaved={() => void reload()}
+          />
+          <ConfirmDialog
+            open={resetConfirmOpen}
+            onClose={() => setResetConfirmOpen(false)}
+            onConfirm={() => void handleResetAccess()}
+            loading={reissuing}
+            title="Перевыпустить код активации?"
+            confirmLabel="Перевыпустить"
+            danger
+            message="Пароль учителя сбросится, открытые сессии завершатся. Прежний код активации, если он был выдан, перестанет работать — передайте учителю новый."
           />
           <ConfirmDialog
             open={archiveOpen}

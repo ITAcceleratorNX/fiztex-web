@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ban, Lock, MoreVertical, Trash2, Unlock } from 'lucide-react';
+import { Lock, MoreVertical, Trash2, Unlock } from 'lucide-react';
 import { cx } from '@/lib/format';
 import type { AccountStatus } from '../types';
 
@@ -8,14 +8,11 @@ export function AccountActionsMenu({
   onBlock,
   onUnblock,
   onArchive,
-  onResetAccess,
 }: {
   status: AccountStatus;
   onBlock: () => void;
   onUnblock: () => void;
   onArchive: () => void;
-  /** Omit for roles without an activation-code reset flow (e.g. students use PIN reset instead). */
-  onResetAccess?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -42,19 +39,9 @@ export function AccountActionsMenu({
       </button>
       {open && (
         <div className="absolute right-0 top-full z-20 mt-2 w-[220px] overflow-hidden rounded-xl border border-[#f3f4f6] bg-white py-0 shadow-[0px_4px_12px_0px_rgba(0,0,0,0.02)]">
-          {onResetAccess && !archived && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                onResetAccess();
-              }}
-              className="flex h-10 w-full items-center gap-2.5 px-3 text-left text-13 font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              <Ban className="size-4 text-slate-400" />
-              Сбросить доступ
-            </button>
-          )}
+          {/* Сброса доступа в меню нет: он живёт в карточке рядом с тем, что выдаёт, —
+              у учителя у поля «Код активации», у ученика и родителя в «Вход и восстановление».
+              Второй вход в то же действие гасил бы код, выданный первым. */}
           {!archived &&
             (status === 'BLOCKED' ? (
               <button
