@@ -196,14 +196,96 @@ describe('JournalPage', () => {
     expect(screen.getAllByTitle(/прежней версии расписания/)).toHaveLength(2);
   });
 
-  it('отменённый урок помечен отменой, а пустая клетка объясняет, что новых оценок не будет', () => {
+  it('отменённый урок заштрихован целиком, без «+», а причина — в подсказке над датой (Ж1)', () => {
     const data = journal();
     data.columns[1] = { ...data.columns[1], state: 'LESSON_CANCELLED' } as (typeof data.columns)[number];
     useJournal.mockReturnValue({ data, isPending: false, isError: false, error: null });
     renderPage();
 
-    expect(screen.getByRole('columnheader', { name: /10\.09\s*Отмена/ })).toBeInTheDocument();
+    const header = screen.getByRole('columnheader', { name: /10\.09\s*Урок 2/ });
+    expect(header).toHaveClass('bg-journal-hatch');
+    expect(header).toHaveAttribute('title', expect.stringMatching(/^Урок отменён\./));
     expect(screen.getAllByTitle(/^Урок отменён\./)).toHaveLength(2);
+    const cells = within(screen.getByRole('row', { name: /Иванов Арсен/ })).getAllByRole('cell');
+    expect(cells[1]).toHaveClass('bg-journal-hatch');
+    expect(cells[1]).not.toHaveTextContent('+');
+    // Действующий прошедший урок рядом не блокируется: в нём по-прежнему «+».
+    expect(cells[2]).not.toHaveClass('bg-journal-hatch');
+    expect(within(cells[2]).getByRole('link', { name: '+' })).toBeInTheDocument();
+  });
+
+  it('оценка в неактивном столбце остаётся видна', () => {
+    const data = journal();
+    data.columns[0] = { ...data.columns[0], active: false, state: 'LESSON_SUPERSEDED' } as (typeof data.columns)[number];
+    useJournal.mockReturnValue({ data, isPending: false, isError: false, error: null });
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'Оценка 4+' })).toBeInTheDocument();
+  });
+
+  /** Группы столбцов (Ж1–Ж3): СОР и СОЧ — отдельным блоком после всех ФО, по дате проведения. */
+  describe('группы столбцов', () => {
+    function work(id: number, kind: 'SOR' | 'SOCH', date: string, status = 'CONDUCTED') {
+      return {
+        key: `ASSESSMENT_WORK:${id}`, type: 'ASSESSMENT_WORK', sourceId: id, lessonId: 449, date,
+        title: kind === 'SOR' ? `СОР ${id}` : 'СОЧ', assessmentKind: kind, assessmentStatus: status,
+        maxScore: kind === 'SOR' ? 20 : 25, active: true, state: 'ACTIVE',
+      } as unknown as ReturnType<typeof journal>['columns'][number];
+    }
+
+    it('выводит ФО, СОР и СОЧ, итоги — и работы после всех уроков по дате', () => {
+      const data = journal();
+      // Сервер ставит работу сразу за её уроком — журнал переносит её в свой блок.
+      data.columns.splice(1, 0, work(1, 'SOR', '2026-09-09'));
+      data.columns.unshift(work(9, 'SOCH', '2026-10-20', 'PLANNED'));
+      useJournal.mockReturnValue({ data, isPending: false, isError: false, error: null });
+      renderPage();
+
+      const table = screen.getByRole('table');
+      expect(within(table).getByRole('columnheader', { name: 'Оценки за уроки (ФО)' })).toHaveAttribute('colspan', '3');
+      expect(within(table).getByRole('columnheader', { name: 'СОР и СОЧ' })).toHaveAttribute('colspan', '2');
+      expect(within(table).getByRole('columnheader', { name: 'Итог четверти' })).toBeInTheDocument();
+      const dated = within(table).getAllByRole('columnheader')
+        .map((cell) => cell.textContent ?? '')
+        .filter((text) => /^\d\d\.\d\d/.test(text));
+      expect(dated).toEqual(['09.09Урок 1', '10.09Урок 2', '11.09Урок 3', '09.09СОР 1 / 20', '20.10СОЧ / 25']);
+      // Назначенная СОЧ видна заранее — с пустыми клетками, а не прячется до проведения.
+      const row = within(screen.getByRole('row', { name: /Иванов Арсен/ })).getAllByRole('cell');
+      expect(row[4]).toHaveClass('bg-brand-50');
+      expect(row[4]).toHaveTextContent('·');
+    });
+
+    it('без назначенных работ блока СОР и СОЧ нет — фиктивных колонок не появляется', () => {
+      useJournal.mockReturnValue({ data: journal(), isPending: false, isError: false, error: null });
+      renderPage();
+
+      expect(screen.queryByRole('columnheader', { name: 'СОР и СОЧ' })).not.toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Оценки за уроки (ФО)' })).toBeInTheDocument();
+    });
+  });
+
+  it('«Обозначения» открывают единую легенду без чисел и закрываются по Escape', async () => {
+    useJournal.mockReturnValue({ data: journal(), isPending: false, isError: false, error: null });
+    renderPage();
+
+    expect(screen.queryByText('Выставленная оценка')).not.toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Обозначения' });
+    await userEvent.click(toggle);
+
+    const legend = screen.getByRole('dialog', { name: 'Обозначения в журнале' });
+    expect(within(legend).getByText('оценка за урок')).toBeInTheDocument();
+    expect(within(legend).getByText('баллы за СОР и СОЧ')).toBeInTheDocument();
+    expect(within(legend).getByText('сегодняшний урок')).toBeInTheDocument();
+    expect(within(legend).getByText(/новые сюда не ставятся/)).toBeInTheDocument();
+    expect(within(legend).queryByText(/\d/)).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Обозначения в журнале' })).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+
+    await userEvent.click(toggle);
+    await userEvent.click(toggle);
+    expect(screen.queryByRole('dialog', { name: 'Обозначения в журнале' })).not.toBeInTheDocument();
   });
 
   it('показывает сетку без единой оценки и позволяет открыть первый урок через заголовок', async () => {

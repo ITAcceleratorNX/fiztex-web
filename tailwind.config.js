@@ -51,6 +51,11 @@ export default {
         },
         link: 'var(--color-link)',
         line: 'var(--color-border-default)',
+        journal: {
+          grid: 'var(--color-journal-grid)',
+          hatch: 'var(--color-journal-hatch)',
+          'hatch-bg': 'var(--color-journal-hatch-bg)',
+        },
         surface: 'var(--color-surface)',
         canvas: 'var(--color-canvas)',
         disabled: 'var(--color-bg-disabled)',
@@ -234,6 +239,11 @@ export default {
       borderWidth: {
         // Рамка активного слота и кнопки «Отменить» (2015:12018, 2015:11553).
         1.5: '1.5px',
+      },
+      backgroundImage: {
+        // «Штриховка · неактивный урок» (Figma 3114:4087): шаг 8 px по горизонтали = 5,66 px поперёк.
+        'journal-hatch':
+          'repeating-linear-gradient(135deg, var(--color-journal-hatch) 0 2.5px, var(--color-journal-hatch-bg) 2.5px 5.66px)',
       },
       boxShadow: {
         card: '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.08)',

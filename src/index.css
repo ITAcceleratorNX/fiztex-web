@@ -114,6 +114,12 @@
   --color-border-default: #e5e7eb; /* = gray-200 */
   --color-bg-disabled: #d1d5db; /* = gray-300 */
 
+  /* Журнал оценок (Figma `phyztex` Ж1–Ж3, 3114:3451): тонкая сетка внутри групп столбцов и
+   * компонент «Штриховка · неактивный урок» (3114:4087) — полосы «/» шагом 8 px. */
+  --color-journal-grid: #eef1f5;
+  --color-journal-hatch: #dde4f0;
+  --color-journal-hatch-bg: #f8fafc; /* = slate-50 */
+
   /* Статусы */
   --color-info-bg: #eff6ff; /* = blue-50 */
   --color-success-bg: #dcfce7; /* = green-100 */

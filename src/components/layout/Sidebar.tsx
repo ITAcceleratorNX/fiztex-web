@@ -495,8 +495,14 @@ function SidebarNavItem({ item }: { item: NavItem }) {
   );
 }
 
+/**
+ * Группа без собственного адреса («Заявки»). Свёрнута, пока пользователь не в одном из её
+ * разделов, и тогда выглядит как обычный неактивный пункт — тот же цвет, кегль и отступ
+ * (Figma `phyztex` Ж1, заметка «Журнал оценок — новый вид», п. 5): раскрытая по умолчанию
+ * группа читалась как текущий раздел. Переход в её раздел раскрывает её сама.
+ */
 function CollapsibleNavGroup({ item, children, childActive }: { item: NavItem; children: NavItem[]; childActive: boolean }) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(childActive);
   const Icon = item.icon;
 
   useEffect(() => {
@@ -510,12 +516,14 @@ function CollapsibleNavGroup({ item, children, childActive }: { item: NavItem; c
         aria-expanded={expanded}
         onClick={() => setExpanded((current) => !current)}
         className={cx(
-          'nav-fillets relative z-10 flex h-[52px] w-full items-center gap-3 pl-7 pr-3 text-left text-sm transition',
+          'nav-fillets relative z-10 flex w-full items-center gap-3 pr-3 text-left text-sm transition',
           SIDEBAR_FOCUS_RING,
-          expanded || childActive ? 'font-semibold text-navy-700' : 'font-normal text-sidebar-nav hover:text-white/80',
+          expanded || childActive
+            ? 'h-[52px] pl-7 font-semibold text-navy-700'
+            : 'h-12 pl-6 font-normal text-sidebar-nav hover:text-white/80',
         )}
       >
-        <Icon className={cx('size-[18px] shrink-0', expanded || childActive ? 'text-navy-700' : 'text-sidebar-nav')} />
+        <Icon className={cx('shrink-0', expanded || childActive ? 'size-[18px] text-navy-700' : 'size-5 text-sidebar-nav')} />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         <ChevronDown className={cx('size-6 shrink-0 transition-transform', expanded || childActive ? 'text-navy-700' : 'text-sidebar-nav', !expanded && '-rotate-90')} />
       </button>
