@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { GradeChip } from '@/components/ui/GradeChip';
 import { cx } from '@/lib/format';
@@ -16,12 +17,21 @@ import {
   formatAverage,
   inactiveColumnHint,
   isAssessmentColumn,
+  isInactiveColumn,
+  splitJournalColumns,
   summativeScoreLabel,
 } from '@/lib/journalModel';
 import { NOT_TAKEN_LABEL, NOT_TAKEN_TITLE, type ResultState } from '@/lib/journalScoresModel';
 
 /**
- * Таблица журнала (Figma 2098:468).
+ * Таблица журнала (Figma 2098:468, новый вид — `phyztex` Ж1–Ж3, 3114:3451).
+ *
+ * <p><b>Три группы столбцов</b> за ФИО: «Оценки за уроки (ФО)», «СОР и СОЧ», «Итог четверти»,
+ * над ними строка групп с линией под каждой. СОР и СОЧ — не среди уроков, а отдельным блоком
+ * на тёплом фоне, по дате проведения (`splitJournalColumns`): балл работы и ФО за урок — разные
+ * вещи, и рядом они читались как одно. Назначенная, но ещё не проведённая работа приходит
+ * колонкой заранее — с пустыми клетками; нет назначений — нет и блока. После ФИО и между
+ * группами — разделитель 2 px, внутри групп — тонкая сетка.
  *
  * <p><b>Журнал читает, кроме баллов СОР/СОЧ.</b> Для колонок работ (Figma D13–D17) клетка —
  * поле ввода, если сервер разрешил учителю править результаты этой работы (`editor`).
@@ -31,9 +41,9 @@ import { NOT_TAKEN_LABEL, NOT_TAKEN_TITLE, type ResultState } from '@/lib/journa
  *
  * <p>Колонка приходит и для неактивного события (`active: false`, контракт §3): урок
  * отменён или вытеснен переизданием, задание отменено. Оценки на ней настоящие и в
- * среднем участвуют, новых не будет. Такой столбец рисуется приглушённым, а пустая клетка
- * называет причину (`state`) — но не «занятие не состоялось»: на проведённом уроке это
- * неправда.
+ * среднем участвуют, новых не будет. Столбец заштрихован целиком (компонент «Штриховка ·
+ * неактивный урок»), дата серая, «+» в клетках нет, причина (`state`) — в подсказке над датой.
+ * Неактивным считается только то, что так назвал сервер, а не любой прошедший урок.
  *
  * <p><b>Четверть по политике оценивания</b> (GRADES-003) вместо «Ср. балла» показывает
  * проценты компонентов (ФО, СОР, СОЧ) и итоговый процент с рекомендацией — числа приходят
@@ -77,56 +87,90 @@ export function JournalTable({
   /** Дополнительный просмотр чужого класса (Figma `phyztex` У1): пустая клетка — точка, не «+». */
   readOnly?: boolean;
 }) {
-  const columns = journal.columns ?? [];
   const rows = journal.rows ?? [];
   const policy = journal.gradingPolicy ?? null;
   const policyComponents = policy?.components ?? [];
+  const groups = splitJournalColumns(journal.columns ?? [], isAssessmentColumn, (column) => column.date);
+  const columns = [...groups.lessons, ...groups.works];
+  const finalCount = policy ? policyComponents.length + 2 : 2;
+  /** Граница слева у столбца: 2 px в начале группы, иначе тонкая сетка; у первого урока её даёт ФИО. */
+  const edgeOf = (column: GradebookColumn): string | false => {
+    if (column === groups.lessons[0]) return false;
+    if (column === groups.works[0]) return groups.lessons.length > 0 ? GROUP_EDGE : false;
+    return GRID_EDGE;
+  };
+  /** Итоги закреплены справа, поэтому разделитель перед ними — их собственная граница. */
+  const finalsEdge = columns.length > 0 ? GROUP_EDGE : false;
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-max border-collapse text-sm">
+      <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
         <thead>
-          <tr className="border-b border-slate-200">
-            <th className="sticky left-0 z-10 w-[180px] bg-white px-6 py-3 text-left text-11 font-bold uppercase text-slate-400">
-              ФИО Ученика
+          <tr>
+            <th
+              rowSpan={2}
+              scope="col"
+              className={cx(HEAD_CELL, 'sticky left-0 z-20 w-72 min-w-72 max-w-72 border-r-2 border-r-slate-200 bg-white py-3 pl-6 pr-3 text-left text-11 font-bold uppercase text-slate-400')}
+            >
+              ФИО ученика
             </th>
+            {groups.lessons.length > 0 && (
+              <GroupHead span={groups.lessons.length}>Оценки за уроки (ФО)</GroupHead>
+            )}
+            {groups.works.length > 0 && (
+              <GroupHead span={groups.works.length} className={cx('bg-brand-50', groups.lessons.length > 0 && GROUP_EDGE)}>
+                СОР и СОЧ
+              </GroupHead>
+            )}
+            <GroupHead span={finalCount} className={cx(STICKY, 'right-0', finalsEdge)}>
+              Итог четверти
+            </GroupHead>
+          </tr>
+          <tr>
             {columns.map((column) => (
-              <ColumnHead key={column.key} column={column} today={today} />
+              <ColumnHead key={column.key} column={column} today={today} edge={edgeOf(column)} />
             ))}
             {policy ? (
               <>
                 {policyComponents.map((component, index) => (
                   <th
                     key={component.code}
+                    scope="col"
                     title={`${component.title}, вес ${component.weightPercent}%`}
                     style={{ right: componentOffset(index, policyComponents.length) }}
                     className={cx(
+                      HEAD_CELL,
                       STICKY,
                       COMPONENT_WIDTH,
                       'px-1 py-3 text-center text-11 font-bold uppercase text-slate-400',
-                      index === 0 && STICKY_EDGE,
+                      index === 0 ? finalsEdge : GRID_EDGE,
                     )}
                   >
                     {component.code ? COMPONENT_SHORT[component.code] : '—'} %
                   </th>
                 ))}
                 <th
+                  scope="col"
                   title={policy.name ?? undefined}
                   style={{ right: FINAL_WIDTH_PX }}
-                  className={cx(STICKY, 'w-24 min-w-24 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}
+                  className={cx(HEAD_CELL, STICKY, GRID_EDGE, 'w-24 min-w-24 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}
                 >
                   Итог %
                 </th>
               </>
             ) : (
               <th
+                scope="col"
                 style={{ right: FINAL_WIDTH_PX }}
-                className={cx(STICKY, STICKY_EDGE, 'w-20 min-w-20 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}
+                className={cx(HEAD_CELL, STICKY, finalsEdge, 'w-24 min-w-24 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}
               >
                 Ср. балл
               </th>
             )}
-            <th className={cx(STICKY, 'right-0 w-24 min-w-24 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}>
+            <th
+              scope="col"
+              className={cx(HEAD_CELL, STICKY, GRID_EDGE, 'right-0 w-24 min-w-24 px-2 py-3 text-center text-11 font-bold uppercase text-slate-400')}
+            >
               Итог. четв.
             </th>
           </tr>
@@ -136,13 +180,14 @@ export function JournalTable({
             const cells = cellsByColumn(row);
             const studentId = row.studentProfileId as number;
             return (
-              <tr key={studentId} className="border-b border-slate-200 last:border-b-0">
+              <tr key={studentId} className="[&:last-child>*]:border-b-0">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 bg-white px-6 py-2 text-left font-normal text-slate-900"
+                  className={cx(BODY_CELL, 'sticky left-0 z-10 w-72 min-w-72 max-w-72 border-r-2 border-r-slate-200 bg-white py-2 pl-6 pr-3 text-left font-normal text-slate-900')}
                 >
+                  {/* Ширина ФИО постоянная: от неё отсчитывается подпись длинной группы. */}
                   <span className="flex items-center gap-2">
-                    <span className="truncate">{row.studentName}</span>
+                    <span className="truncate" title={row.studentName ?? undefined}>{row.studentName}</span>
                     {row.currentMember === false && (
                       <span
                         title="Ученик больше не числится в этом классе — его оценки остаются в журнале"
@@ -162,10 +207,8 @@ export function JournalTable({
                   return (
                     <td
                       key={column.key}
-                      className={cx(
-                        'px-1 py-2 text-center align-middle',
-                        column.date === today && 'bg-navy-50/60',
-                      )}
+                      title={inactiveHint && grades.length === 0 && !score ? inactiveHint : undefined}
+                      className={cx(BODY_CELL, 'px-1 py-2 text-center align-middle', edgeOf(column), columnTone(column, today))}
                     >
                       {editor && isAssessmentColumn(column) && editor.canEdit(column) ? (
                         <ScoreCell
@@ -203,9 +246,8 @@ export function JournalTable({
                           ))}
                         </span>
                       ) : inactiveHint ? (
-                        <span className="text-slate-300" title={inactiveHint}>
-                          ·
-                        </span>
+                        // Неактивный столбец: штриховка вместо «+», новых оценок здесь не будет.
+                        <span className="sr-only">{inactiveHint}</span>
                       ) : !readOnly && column.type === 'LESSON' && column.sourceId != null ? (
                         <Link
                           to={`/lesson-schedule/lessons/${column.sourceId}/grades`}
@@ -222,18 +264,23 @@ export function JournalTable({
                 })}
 
                 {policy ? (
-                  <ResultCells row={row} codes={policyComponents.map((c) => c.code ?? '')} onOpen={onOpenBreakdown} />
+                  <ResultCells
+                    row={row}
+                    codes={policyComponents.map((c) => c.code ?? '')}
+                    firstEdge={finalsEdge}
+                    onOpen={onOpenBreakdown}
+                  />
                 ) : (
                   <td
                     style={{ right: FINAL_WIDTH_PX }}
-                    className={cx(STICKY, STICKY_EDGE, 'w-20 min-w-20 px-2 py-2 text-center font-semibold text-slate-900')}
+                    className={cx(BODY_CELL, STICKY, finalsEdge, 'w-24 min-w-24 px-2 py-2 text-center font-semibold text-slate-900')}
                   >
                     <span title={averageHint(row.average?.count, row.average?.visibleCount)}>
                       {formatAverage(row.average?.value)}
                     </span>
                   </td>
                 )}
-                <td className={cx(STICKY, 'right-0 w-24 min-w-24 px-2 py-2 text-center font-semibold text-slate-900')}>
+                <td className={cx(BODY_CELL, STICKY, GRID_EDGE, 'right-0 w-24 min-w-24 px-2 py-2 text-center font-semibold text-slate-900')}>
                   <FinalColumnValue grade={finals.get(studentId)?.finalGrade} />
                 </td>
               </tr>
@@ -243,6 +290,40 @@ export function JournalTable({
       </table>
     </div>
   );
+}
+
+/**
+ * Заголовок группы столбцов: подпись капсом и линия под ней (Ж1).
+ *
+ * <p>В макете подпись по центру группы — там шесть уроков. В четверти их бывает полсотни, и центр
+ * такой группы оказывается за краем окна, поэтому длинная группа держит подпись у ФИО: она
+ * прилипает к закреплённой колонке и остаётся видна при прокрутке.
+ */
+function GroupHead({ span, className, children }: { span: number; className?: string; children: ReactNode }) {
+  const long = span > CENTERED_GROUP_MAX;
+  return (
+    <th
+      scope="colgroup"
+      colSpan={span}
+      className={cx(
+        'h-8 whitespace-nowrap border-b-1.5 border-b-slate-300 bg-white px-2 text-11 font-bold uppercase tracking-wide text-slate-500',
+        long ? 'text-left' : 'text-center',
+        className,
+      )}
+    >
+      {long ? <span className="sticky left-72 px-4">{children}</span> : children}
+    </th>
+  );
+}
+
+/** Сколько столбцов группа вмещает в ширину окна так, чтобы подпись по центру была на виду. */
+const CENTERED_GROUP_MAX = 10;
+
+/** Фон столбца: штриховка у неактивного, тёплый у работы СОР/СОЧ, подсветка у сегодняшнего урока. */
+function columnTone(column: GradebookColumn, today: string): string | false {
+  if (isInactiveColumn(column)) return 'bg-journal-hatch';
+  if (isAssessmentColumn(column)) return 'bg-brand-50';
+  return column.date === today && 'bg-navy-50/60';
 }
 
 /**
@@ -370,21 +451,18 @@ function NotTakenChip({ title }: { title: string }) {
   );
 }
 
-function ColumnHead({ column, today }: { column: GradebookColumn; today: string }) {
+function ColumnHead({ column, today, edge }: { column: GradebookColumn; today: string; edge: string | false }) {
   const caption = columnCaption(column);
   const href = columnHref(column);
+  const inactive = isInactiveColumn(column);
+  const work = isAssessmentColumn(column);
 
   const content = (
     <span className="flex flex-col items-center gap-0.5">
-      <span className={cx('text-13 font-semibold', column.active === false && 'text-slate-400')}>
+      <span className={cx('text-13 font-semibold', inactive ? 'text-slate-400' : 'text-slate-900')}>
         {caption.date}
       </span>
-      <span
-        className={cx(
-          'text-10 font-medium uppercase',
-          isAssessmentColumn(column) ? 'text-navy-700' : 'text-slate-400',
-        )}
-      >
+      <span className={cx('whitespace-nowrap text-10 font-medium uppercase', work ? 'text-navy-700' : 'text-slate-400')}>
         {caption.event}
       </span>
     </span>
@@ -393,14 +471,18 @@ function ColumnHead({ column, today }: { column: GradebookColumn; today: string 
   return (
     <th
       scope="col"
+      // Причина неактивности — при наведении на дату, словами `inactiveColumnHint`.
       title={[column.title, inactiveColumnHint(column)].filter(Boolean).join(' · ') || undefined}
       className={cx(
-        'w-[78px] px-1 py-2 text-center font-normal',
-        column.date === today && 'bg-navy-50/60',
+        HEAD_CELL,
+        'px-1 py-2 text-center font-normal',
+        work ? 'w-20 min-w-20' : 'w-16 min-w-16',
+        edge,
+        columnTone(column, today),
       )}
     >
       {href ? (
-        <Link to={href} className="block text-slate-900 transition hover:text-navy-700">
+        <Link to={href} className="block transition hover:text-navy-700">
           {content}
         </Link>
       ) : (
@@ -426,10 +508,13 @@ function averageHint(count: number | undefined, visibleCount: number | undefined
 function ResultCells({
   row,
   codes,
+  firstEdge,
   onOpen,
 }: {
   row: GradebookRow;
   codes: string[];
+  /** Разделитель группы итогов — у первого закреплённого столбца. */
+  firstEdge: string | false;
   onOpen?: (row: GradebookRow) => void;
 }) {
   const result = row.result;
@@ -445,10 +530,11 @@ function ResultCells({
             key={code}
             style={{ right: componentOffset(index, codes.length) }}
             className={cx(
+              BODY_CELL,
               STICKY,
               COMPONENT_WIDTH,
               'px-1 py-2 text-center text-13 text-slate-700',
-              index === 0 && STICKY_EDGE,
+              index === 0 ? firstEdge : GRID_EDGE,
               component?.contribution == null && 'text-slate-400',
             )}
             title={
@@ -461,7 +547,7 @@ function ResultCells({
           </td>
         );
       })}
-      <td style={{ right: FINAL_WIDTH_PX }} className={cx(STICKY, 'w-24 min-w-24 px-2 py-2 text-center')}>
+      <td style={{ right: FINAL_WIDTH_PX }} className={cx(BODY_CELL, STICKY, GRID_EDGE, 'w-24 min-w-24 px-2 py-2 text-center')}>
         <button
           type="button"
           disabled={!onOpen}
@@ -487,8 +573,16 @@ function ResultCells({
  * Ширины фиксированы, потому что от них считаются отступы закреплённых колонок.
  */
 const STICKY = 'sticky z-10 bg-white';
-/** Левая граница закреплённого блока — уроки уходят под неё при прокрутке. */
-const STICKY_EDGE = 'border-l border-slate-200';
+/**
+ * Границы рисуют сами клетки (`border-separate`): при `border-collapse` граница закреплённой
+ * клетки принадлежит таблице и при прокрутке уезжает вместе с уроками.
+ */
+const HEAD_CELL = 'border-b border-b-slate-200';
+const BODY_CELL = 'border-b border-b-journal-grid';
+/** Разделитель групп — после ФИО и между ФО, СОР/СОЧ и итогами (Ж1). */
+const GROUP_EDGE = 'border-l-2 border-l-slate-200';
+/** Тонкая сетка внутри группы. */
+const GRID_EDGE = 'border-l border-l-journal-grid';
 const COMPONENT_WIDTH = 'w-16 min-w-16';
 const COMPONENT_WIDTH_PX = 64;
 /** Ширина «Итог. четв.» и «Итог %» (`w-24`). */

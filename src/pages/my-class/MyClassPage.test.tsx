@@ -237,6 +237,30 @@ describe('MyClassPage — вкладка «Оценки»', () => {
     expect(refetch).toHaveBeenCalled();
   });
 
+  it('shows assessment works as a separate group after the lessons (Ж1)', () => {
+    useMyClassSubjectJournal.mockReturnValue({
+      isPending: false,
+      isError: false,
+      data: journal({
+        assessment: {
+          works: [{ workId: 71, kind: 'SOCH', number: null, maxScore: 25, lessonDate: '2026-09-20' }],
+          results: [{ workId: 71, studentProfileId: 10, score: 0, notTaken: false }],
+        },
+      }),
+    });
+    renderPage();
+
+    const table = screen.getByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'СОР и СОЧ' })).toHaveAttribute('colspan', '1');
+    const dated = within(table).getAllByRole('columnheader')
+      .map((cell) => cell.textContent ?? '')
+      .filter((text) => /^\d\d\.\d\d/.test(text));
+    // Работа от 20.09 — после урока 03.10: блок работ стоит за всеми ФО.
+    expect(dated.at(-1)).toBe('20.09СОЧ');
+    expect(within(within(table).getByRole('row', { name: /Александров/ })).getByRole('button', { name: 'Оценка 0/25' }))
+      .toBeInTheDocument();
+  });
+
   it('shows the policy percent instead of the average when the period has a grading policy', () => {
     useMyClassSubjectJournal.mockReturnValue({
       isPending: false,
@@ -261,7 +285,7 @@ describe('MyClassPage — вкладка «Оценки»', () => {
     expect(screen.getByLabelText('Период')).toHaveTextContent('Сентябрь 2026');
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
-      'ФИО ученика', '02.09Урок', '26.09СОР', 'Ср. баллза четверть',
+      'ФИО ученика', 'Оценки за уроки (ФО)', 'Итоги за четверть', '02.09Урок', '26.09СОР', 'Ср. баллза четверть',
     ]);
     expect(within(table).queryByText('Итог за четверть')).not.toBeInTheDocument();
     expect(within(table).getByRole('row', { name: /Александров/ })).toHaveTextContent('8.8');

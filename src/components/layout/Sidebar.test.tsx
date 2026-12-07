@@ -157,6 +157,24 @@ describe('Sidebar — группа заявок по ролям', () => {
   });
 });
 
+describe('Sidebar — группа заявок вне своих разделов', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('свёрнута, пока пользователь не в заявках, и раскрывается по нажатию', async () => {
+    role.mockReturnValue('TEACHER');
+    renderSidebar('/grades');
+
+    const group = within(nav()).getByRole('button', { name: 'Заявки' });
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    expect(within(nav()).queryByRole('link', { name: 'Сервисные заявки' })).not.toBeInTheDocument();
+
+    await userEvent.click(group);
+    expect(within(nav()).getByRole('link', { name: 'Сервисные заявки' })).toBeInTheDocument();
+  });
+});
+
 describe('Sidebar — группы-аккордеон', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -192,6 +210,7 @@ describe('Sidebar — группы-аккордеон', () => {
   it('не показывает раздел кружков как действующий пункт меню', async () => {
     renderSidebar('/dashboard');
     await userEvent.click(screen.getByRole('button', { name: /Учебный процесс/i }));
+    await userEvent.click(within(nav()).getByRole('button', { name: 'Заявки' }));
 
     expect(within(nav()).getByRole('link', { name: 'Сервисные заявки' })).toBeInTheDocument();
     expect(within(nav()).queryByRole('link', { name: 'Кружки и события' })).not.toBeInTheDocument();
