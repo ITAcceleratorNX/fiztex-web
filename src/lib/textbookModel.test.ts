@@ -3,6 +3,7 @@ import type { BindingOptionsYear, SchoolYearOption, TextbookBinding } from '@/li
 import {
   WHOLE_YEAR,
   bindingRowState,
+  classTextbookChoices,
   buildBindingsRequest,
   catalogActions,
   classOptions,
@@ -176,5 +177,29 @@ describe('школьный каталог (V179)', () => {
       ],
     };
     expect(teacherSubjectOptions(options).map((option) => option.label)).toEqual(['Алгебра', 'Английский язык', 'Физика']);
+  });
+});
+
+describe('classTextbookChoices', () => {
+  const row = (over: Partial<TextbookBinding>): TextbookBinding => ({
+    id: 1, textbookId: 10, textbookTitle: 'Физика 7', textbookFormat: 'PDF', className: '7А', subjectName: 'Физика',
+    effectiveFrom: '2026-09-01', active: true, ...over,
+  });
+
+  it('один учебник на все классы, завершённые не предлагаются', () => {
+    const choices = classTextbookChoices([
+      row({ id: 1, className: '7Б' }),
+      row({ id: 2, className: '7А' }),
+      row({ id: 3, textbookId: 11, textbookTitle: 'Алгебра', className: '7В', active: false, effectiveTo: '2026-10-01' }),
+    ], '2026-12-07');
+    expect(choices).toEqual([{ bindingId: 1, textbookId: 10, title: 'Физика 7', subjectName: 'Физика', format: 'PDF', classes: '7А, 7Б' }]);
+  });
+
+  it('берёт действующее назначение, если первым пришло будущее', () => {
+    const choices = classTextbookChoices([
+      row({ id: 5, active: false, effectiveFrom: '2027-01-10' }),
+      row({ id: 6, className: '7Б' }),
+    ], '2026-12-07');
+    expect(choices[0]?.bindingId).toBe(6);
   });
 });

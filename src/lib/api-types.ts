@@ -7323,6 +7323,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/homework/{id}/materials/textbook-bindings/{bindingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["attachClassTextbook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/homework/{id}/materials/workspace-items/{workspaceItemId}": {
         parameters: {
             query?: never;
@@ -17156,6 +17172,8 @@ export interface components {
         };
         HomeworkTestAiGenerateRequest: {
             audience?: string;
+            /** Format: int64 */
+            bindingId?: number;
             language?: string;
             /** Format: int32 */
             openQuestionCount: number;
@@ -18927,6 +18945,8 @@ export interface components {
             updatedAt?: string;
         };
         LessonPreparationAiGenerateRequest: {
+            /** Format: int64 */
+            bindingId?: number;
             /** @enum {string} */
             companionKind: "RETELLING" | "PLAN";
             language?: string;
@@ -18938,7 +18958,7 @@ export interface components {
             sourceType: "DOCUMENT" | "TEXTBOOK";
             teacherPrompt?: string;
             /** Format: int64 */
-            workspaceItemId: number;
+            workspaceItemId?: number;
         };
         LessonPreparationAiJobView: {
             /** Format: date-time */
@@ -18967,6 +18987,8 @@ export interface components {
             remainingCalls?: number;
         };
         LessonPreparationAiSourceView: {
+            /** Format: int64 */
+            bindingId?: number;
             format?: string;
             /** Format: int32 */
             maxPages?: number;
@@ -39093,6 +39115,38 @@ export interface operations {
             };
         };
     };
+    attachClassTextbook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                bindingId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Учебник уже был добавлен; возвращена существующая связь */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkMaterialView"];
+                };
+            };
+            /** @description Учебник добавлен к домашнему заданию */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkMaterialView"];
+                };
+            };
+        };
+    };
     attachWorkspaceItem: {
         parameters: {
             query?: never;
@@ -48046,7 +48100,8 @@ export interface operations {
         parameters: {
             query: {
                 sourceType: "DOCUMENT" | "TEXTBOOK";
-                workspaceItemId: number;
+                workspaceItemId?: number;
+                bindingId?: number;
             };
             header?: never;
             path?: never;

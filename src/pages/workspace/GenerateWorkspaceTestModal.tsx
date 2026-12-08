@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { ClassTextbookSelect } from '@/components/workspace/ClassTextbookSelect';
 import { WorkspaceMaterialPickerModal } from '@/components/workspace/WorkspaceMaterialPickerModal';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +13,9 @@ import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { usePreparationAiSource, useStartTestAiGeneration, useTestAiOverview } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import { validatePages } from '@/lib/summaryPages';
+import type { AiSourceRef } from '@/lib/lessonPreparationApi';
 import type { TestAiJob, TestAiRequest } from '@/lib/testTemplateApi';
+import type { ClassTextbookChoice } from '@/lib/textbookModel';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
 import { QUESTION_TYPE_LABELS } from '@/pages/homework/homeworkQuestionsModel';
 
@@ -34,6 +37,7 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
   const [topic, setTopic] = useState(initialTopic);
   const [audience, setAudience] = useState('');
   const [source, setSource] = useState<WorkspaceSearchItem | null>(null);
+  const [classTextbook, setClassTextbook] = useState<ClassTextbookChoice | null>(null);
   const [picker, setPicker] = useState(false);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -47,7 +51,10 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
   const overview = useTestAiOverview();
   const start = useStartTestAiGeneration();
   const sourceType = tab === 'TEXTBOOK' ? 'TEXTBOOK' : 'DOCUMENT';
-  const metadata = usePreparationAiSource(sourceType, source?.id ?? null);
+  // Учебник класса (каталог школы) или файл рабочего пространства — ровно один из двух.
+  const sourceRef: AiSourceRef | null = tab === 'TEXTBOOK' && classTextbook ? { bindingId: classTextbook.bindingId }
+    : source?.id != null ? { workspaceItemId: source.id } : null;
+  const metadata = usePreparationAiSource(sourceType, sourceRef);
   const job = overview.data?.latestJob;
   const running = job?.status === 'PENDING' || job?.status === 'RUNNING';
   const busy = start.isPending || running;
@@ -57,16 +64,17 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
     ? 'Укажите от 1 до 30 вопросов.' : '';
   const openCountError = !openCount || !Number.isInteger(openQuestionCount) || openQuestionCount < 0 || openQuestionCount > questionCount
     ? 'Укажите число от 0 до общего количества вопросов.' : '';
-  const pageError = source && metadata.data?.pageNavigation
+  const pageError = sourceRef && metadata.data?.pageNavigation
     ? validatePages(from, to, metadata.data.pageCount ?? 0, metadata.data.maxPages ?? 30) : '';
   const ready = !busy && !overview.isPending && !overview.isError && overview.data?.aiEnabled
     && (overview.data.remainingCalls ?? 0) > 0 && topic.trim() && !countError && !openCountError
-    && (tab === 'TOPIC' || (tab === 'TEXT' && !!sourceText.trim()) || (tab !== 'TEXT' && source?.id != null && metadata.data && !metadata.isError && !pageError));
+    && (tab === 'TOPIC' || (tab === 'TEXT' && !!sourceText.trim()) || (tab !== 'TEXT' && sourceRef != null && metadata.data && !metadata.isError && !pageError));
   const result = job?.status === 'DONE' && job.subjectId === subjectId ? job.result?.questions : null;
 
   function changeSource(next: SourceTab) {
     setTab(next);
     setSource(null);
+    setClassTextbook(null);
     setFrom('');
     setTo('');
     setError('');
@@ -78,7 +86,7 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
       topic: topic.trim(), audience: audience.trim(), language, teacherPrompt: prompt.trim(),
       questionCount, openQuestionCount, subjectId,
       ...(tab === 'TEXT' ? { sourceText: sourceText.trim() } : {}),
-      ...(tab !== 'TOPIC' && tab !== 'TEXT' && source?.id != null ? { sourceType, workspaceItemId: source.id,
+      ...(tab !== 'TOPIC' && tab !== 'TEXT' && sourceRef ? { sourceType, ...sourceRef,
         ...(metadata.data?.pageNavigation && from ? { pageFrom: Number(from), pageTo: Number(to || from) } : {}),
       } : {}),
     };
@@ -125,15 +133,17 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
               <SegmentedTabs value={tab} options={sources} onChange={changeSource} ariaLabel="Источник для теста" className="flex-wrap" />
               {tab === 'TEXT' && <Field label="Исходный текст" required hint="Вставьте учебный материал. Пожелания к вопросам указываются отдельно ниже."><TextArea rows={7} maxLength={700000} value={sourceText} onChange={event => setSourceText(event.target.value)} /></Field>}
               {tab !== 'TOPIC' && tab !== 'TEXT' && <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+                {tab === 'TEXTBOOK' && <ClassTextbookSelect subjectId={subjectId} value={classTextbook}
+                  onChange={(next) => { setClassTextbook(next); setSource(null); setFrom(''); setTo(''); setError(''); }} />}
                 <div className="flex flex-wrap items-center gap-3">
                   <Button variant="secondary" size="sm" onClick={() => setPicker(true)}>
-                    {source ? 'Заменить источник' : 'Выбрать из рабочего пространства'}
+                    {source ? 'Заменить источник' : tab === 'TEXTBOOK' ? 'Свой учебник из рабочего пространства' : 'Выбрать из рабочего пространства'}
                   </Button>
                   {source && <p className="min-w-0 break-words text-sm text-ink">{source.title}</p>}
                 </div>
-                {source && metadata.isPending && <LoadingBlock label="Проверяем источник…" />}
+                {sourceRef && metadata.isPending && <LoadingBlock label="Проверяем источник…" />}
                 {metadata.isError && <ErrorBlock message={metadata.error.message} onRetry={() => void metadata.refetch()} />}
-                {source && metadata.data?.pageNavigation && <Field label="Страницы PDF" error={pageError}
+                {sourceRef && metadata.data?.pageNavigation && <Field label="Страницы PDF" error={pageError}
                   hint={`Всего ${metadata.data.pageCount} стр. За один раз — до ${metadata.data.maxPages}. Укажите номера страниц в файле.`}>
                   <div className="grid grid-cols-2 gap-3">
                     <TextInput type="number" min={1} max={metadata.data.pageCount} aria-label="Со страницы" placeholder="С" value={from} onChange={(event) => setFrom(event.target.value)} />
@@ -187,6 +197,6 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
     </Modal>
     {picker && <WorkspaceMaterialPickerModal usage={tab === 'TEXTBOOK' ? 'SELECT_TEXTBOOK_FOR_LESSON' : 'ATTACH_DOCUMENT_TO_LESSON'}
       type={tab === 'TEXTBOOK' ? 'TEXTBOOK' : 'DOCUMENT'} singleSelect onClose={() => setPicker(false)}
-      onConfirm={(items) => { setSource(items[0] ?? null); setFrom(''); setTo(''); setError(''); }} />}
+      onConfirm={(items) => { setSource(items[0] ?? null); setClassTextbook(null); setFrom(''); setTo(''); setError(''); }} />}
   </>;
 }

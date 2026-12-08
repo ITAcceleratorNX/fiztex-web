@@ -7,11 +7,13 @@ const overview = vi.fn();
 const source = vi.fn();
 const start = vi.fn();
 const upload = vi.fn();
+const classTextbooks = vi.fn();
 
 vi.mock('@/hooks/queries', () => ({
   usePreparationAiOverview: () => overview(),
   usePreparationAiSource: (...args: unknown[]) => source(...args),
   useStartPreparationAiGeneration: () => ({ mutateAsync: start, isPending: false }),
+  useClassTextbooks: (...args: unknown[]) => classTextbooks(...args),
   useUploadWorkspaceFile: () => ({ mutateAsync: upload, isPending: false, isError: false }),
 }));
 vi.mock('@/components/workspace/WorkspaceMaterialPickerModal', () => ({
@@ -28,9 +30,24 @@ beforeEach(() => {
   overview.mockReturnValue({ data: { aiEnabled: true, remainingCalls: 10, latestJob: null } });
   source.mockImplementation((_type, id) => ({ data: id ? { pageNavigation: true, pageCount: 80, maxPages: 30 } : undefined }));
   start.mockResolvedValue({ id: 1, status: 'PENDING' });
+  classTextbooks.mockReturnValue({ choices: [{ bindingId: 77, textbookId: 9, title: 'Физика 7 (каталог)',
+    subjectName: 'Физика', format: 'PDF', classes: '7А' }], isPending: false, isError: false, refetch: vi.fn() });
 });
 
 describe('ИИ для независимой заготовки', () => {
+  it('учебник класса — по назначению, со страницами и без предмета', async () => {
+    render(<GenerateLessonPreparationModal onClose={vi.fn()} onUse={vi.fn()} />);
+    expect(classTextbooks).toHaveBeenCalledWith(undefined);
+    await userEvent.click(screen.getByRole('button', { name: 'Учебник класса' }));
+    await userEvent.click(screen.getByRole('option', { name: /Физика 7 \(каталог\)/ }));
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Со страницы' }), '3');
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'По страницу' }), '6');
+    await userEvent.click(screen.getByRole('button', { name: 'Сгенерировать' }));
+    await waitFor(() => expect(start).toHaveBeenCalled());
+    expect(start.mock.calls[0][0].body).toMatchObject({ sourceType: 'TEXTBOOK', bindingId: 77, pageFrom: 3, pageTo: 6 });
+    expect(start.mock.calls[0][0].body).not.toHaveProperty('workspaceItemId');
+  });
+
   it('передаёт только источник из рабочего пространства, страницы и ключ повтора', async () => {
     start.mockRejectedValueOnce(new Error('network'));
     render(<GenerateLessonPreparationModal onClose={vi.fn()} onUse={vi.fn()} />);

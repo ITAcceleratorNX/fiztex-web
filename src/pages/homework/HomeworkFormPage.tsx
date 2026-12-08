@@ -2,7 +2,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { FolderOpen, Paperclip, X } from 'lucide-react';
+import { BookOpen, FolderOpen, Paperclip, X } from 'lucide-react';
 import { Button, buttonClassName } from '@/components/ui/Button';
 import { Field, focusFirstInvalidField, Select, TextInput } from '@/components/ui/Field';
 import { RichTextField } from '@/components/ui/RichTextField';
@@ -12,6 +12,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { NoticeBar } from '@/components/ui/NoticeBar';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ClassTextbookSelect } from '@/components/workspace/ClassTextbookSelect';
 import { WorkspaceMaterialPickerModal } from '@/components/workspace/WorkspaceMaterialPickerModal';
 import { useFormDraft, useFormDraftStore } from '@/context/FormDraftContext';
 import { describeGroupChange, emptyHomeworkValues, groupSnapshot, hasHomeworkChanges, homeworkValues, type HomeworkFormDraft, type HomeworkFormValues } from '@/lib/homeworkDraft';
@@ -22,6 +23,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { ApiError } from '@/lib/api';
 import { withHomeworkReturnTo } from '@/lib/homeworkListNavigation';
 import { teacherWorkspaceApi } from '@/lib/teacherWorkspaceApi';
+import { textbookBindingsApi } from '@/lib/textbooksApi';
 import { cx, formatWeekdayDayMonth } from '@/lib/format';
 import {
   homeworkApi,
@@ -98,9 +100,12 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
   }, hasHomeworkChanges);
   const { title, description, dueType, answerFormat, antiCheatEnabled, dueAt, recipientType,
     pickedLessonId, tempGroupId, files, workspaceItems, subjectId, classId } = draft.values;
+  // Черновик из прошлой версии формы мог остаться в сессии без этого поля.
+  const classTextbooks = draft.values.classTextbooks ?? [];
   const { error, createdId } = draft;
   const [discardOpen, setDiscardOpen] = useState(false);
   const [workspacePickerOpen, setWorkspacePickerOpen] = useState(false);
+  const [classTextbookOpen, setClassTextbookOpen] = useState(false);
   const [validationRequest, setValidationRequest] = useState(0);
   const discardTrigger = useRef<HTMLButtonElement | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -127,6 +132,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
   const setTempGroupId = setField('tempGroupId');
   const setFiles = setField('files');
   const setWorkspaceItems = setField('workspaceItems');
+  const setClassTextbooks = setField('classTextbooks');
 
   const navigate = useNavigate();
   const locationSearch = useLocation().search;
@@ -466,6 +472,13 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
         workspaceItems: current.values.workspaceItems.filter((pending) => pending.id !== item.id),
       } }));
     }
+    for (const textbook of classTextbooks) {
+      await textbookBindingsApi.attachToHomework(id, textbook.bindingId);
+      setDraft((current) => ({ ...current, values: {
+        ...current.values,
+        classTextbooks: (current.values.classTextbooks ?? []).filter((pending) => pending.bindingId !== textbook.bindingId),
+      } }));
+    }
   }
 
   function saveForm() {
@@ -747,10 +760,32 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
             <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()} disabled={busy}>
               Прикрепить файл
             </Button>
+            {classTextbooks.map((textbook) => (
+              <span key={textbook.bindingId} className="inline-flex items-center gap-1.5 rounded bg-neutral-bg px-2 py-1 text-11 text-neutral-fg">
+                <BookOpen className="size-3" aria-hidden />
+                {textbook.title}
+                <button type="button" onClick={() => setClassTextbooks((prev) => prev.filter((entry) => entry.bindingId !== textbook.bindingId))}
+                  aria-label={`Убрать ${textbook.title}`} className="text-subtle transition hover:text-ink">
+                  <X className="size-3" />
+                </button>
+              </span>
+            ))}
             <Button variant="secondary" size="sm" onClick={() => setWorkspacePickerOpen(true)} disabled={busy}>
               Выбрать из рабочего пространства
             </Button>
+            <Button variant="secondary" size="sm" onClick={() => setClassTextbookOpen((open) => !open)}
+              disabled={busy || targetSubjectId == null} aria-expanded={classTextbookOpen}>
+              Добавить учебник класса
+            </Button>
           </div>
+          {classTextbookOpen && targetSubjectId != null && <div className="mt-3 max-w-md">
+            <ClassTextbookSelect subjectId={targetSubjectId} value={null} onChange={(choice) => {
+              if (!choice) return;
+              setClassTextbooks((prev) => prev.some((entry) => entry.bindingId === choice.bindingId)
+                ? prev : [...prev, { bindingId: choice.bindingId, title: choice.title }]);
+              setClassTextbookOpen(false);
+            }} />
+          </div>}
           <input
             ref={fileInput}
             type="file"

@@ -17,6 +17,8 @@ export interface HomeworkFormValues {
   lessonChoiceMade: boolean;
   files: File[];
   workspaceItems: Pick<WorkspaceSearchItem, 'id' | 'title'>[];
+  /** Учебники классов из каталога школы: добавляются после сохранения по `bindingId`. */
+  classTextbooks: { bindingId: number; title: string }[];
 }
 
 export interface GroupSnapshot {
@@ -39,7 +41,7 @@ export interface HomeworkFormDraft {
 
 export function emptyHomeworkValues(): HomeworkFormValues {
   return { title: '', description: '', dueType: 'EXACT', dueAt: '', answerFormat: 'WRITTEN',
-    antiCheatEnabled: false, recipientType: 'CLASS', lessonChoiceMade: false, files: [], workspaceItems: [] };
+    antiCheatEnabled: false, recipientType: 'CLASS', lessonChoiceMade: false, files: [], workspaceItems: [], classTextbooks: [] };
 }
 
 export function homeworkValues(existing: Homework): HomeworkFormValues {
