@@ -8,6 +8,7 @@ import { IssuedSecretModal } from './IssuedSecretModal';
 import { issueTemporaryPassword, reissueCode, resetAccess, resetPin } from '../services';
 import type { AccountStatus } from '../types';
 import { platformErrorMessage } from '../platformErrorMessage';
+import { accessResetUnavailableReason } from '../accessResetModel';
 
 /**
  * Блок «Вход и восстановление» карточек ученика и родителя (макет D5 и D5-P; с 26.11 —
@@ -27,11 +28,14 @@ function AccessCard({
   facts,
   actions,
   note,
+  unavailable,
   children,
 }: {
   facts: Array<{ label: string; value: ReactNode }>;
   actions: ReactNode;
   note: string;
+  /** Причина, по которой сброс не предлагается (блокировка, архив); тогда кнопок нет. */
+  unavailable?: string | null;
   children: ReactNode;
 }) {
   return (
@@ -46,7 +50,7 @@ function AccessCard({
         ))}
       </dl>
       <div className="flex flex-col gap-3 border-t border-neutral-bg pt-4">
-        {actions}
+        {unavailable ? <p className="text-13 text-muted">{unavailable}</p> : actions}
         <p className="text-xs text-subtle">{note}</p>
       </div>
       {children}
@@ -76,10 +80,12 @@ function ActionRow({
 
 export function StudentAccessCard({
   accountId,
+  accountStatus,
   pinSet,
   onChanged,
 }: {
   accountId: number;
+  accountStatus: AccountStatus;
   pinSet: boolean;
   onChanged: () => void;
 }) {
@@ -117,6 +123,7 @@ export function StudentAccessCard({
         { label: 'PIN', value: pinSet ? <Badge tone="green">Создан</Badge> : <Badge tone="gray">Не создан</Badge> },
       ]}
       note="Текущий PIN не показывается."
+      unavailable={accessResetUnavailableReason(accountStatus)}
       actions={
         <>
           <ActionRow
@@ -219,6 +226,7 @@ export function ParentAccessCard({
         { label: 'Пароль', value: passwordSet ? <Badge tone="green">Задан</Badge> : <Badge tone="gray">Не задан</Badge> },
       ]}
       note="Текущий пароль не показывается. Выданный код или пароль покажется один раз."
+      unavailable={accessResetUnavailableReason(accountStatus)}
       actions={
         <>
           <ActionRow

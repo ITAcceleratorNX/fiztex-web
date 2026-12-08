@@ -26,6 +26,7 @@ import {
 import type { AccountRole, AccountStatus, PlatformUser } from '../types';
 import type { UsersPageResult } from '../services/users';
 import { platformErrorMessage } from '../platformErrorMessage';
+import { accessResetUnavailableReason, studentHasPin } from '../accessResetModel';
 
 type PendingAction = {
   type: 'resetPin' | 'reissue' | 'resetAccess';
@@ -270,23 +271,7 @@ function CodesPanel() {
                 <td>{ROLE_LABELS[user.role]}</td>
                 <td className={STATUS_TONE[user.status]}>{ACCOUNT_STATUS_LABELS[user.status]}</td>
                 <td>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    {user.role === 'STUDENT' && (
-                      <>
-                        <Button variant="link" size="inline" onClick={() => setPending({ type: 'resetPin', user })}>
-                          Сброс PIN
-                        </Button>
-                        <Button variant="link" size="inline" onClick={() => setPending({ type: 'reissue', user })}>
-                          Новый код
-                        </Button>
-                      </>
-                    )}
-                    {(user.role === 'PARENT' || user.role === 'TEACHER') && (
-                      <Button variant="link" size="inline" onClick={() => setPending({ type: 'resetAccess', user })}>
-                        Сброс доступа
-                      </Button>
-                    )}
-                  </div>
+                  <RowActions user={user} onPick={(type) => setPending({ type, user })} />
                 </td>
               </tr>
             ))}
@@ -325,6 +310,48 @@ function CodesPanel() {
         note={issued?.note ?? ''}
         onClose={() => setIssued(null)}
       />
+    </div>
+  );
+}
+
+/**
+ * Действия строки реестра — по роли и статусу. Одна строка действия на роль: у ученика
+ * сброс PIN и новый код, у родителя и учителя — сброс доступа. Заблокированным и архивным
+ * сбрасывать нельзя (`accessResetUnavailableReason`), у неактивированного ученика нет PIN.
+ */
+function RowActions({
+  user,
+  onPick,
+}: {
+  user: PlatformUser;
+  onPick: (type: PendingAction['type']) => void;
+}) {
+  const handled = user.role === 'STUDENT' || user.role === 'PARENT' || user.role === 'TEACHER';
+  if (!handled) return <span className="text-subtle">—</span>;
+
+  const unavailable = accessResetUnavailableReason(user.status);
+  if (unavailable) {
+    return <span className="text-13 text-subtle" title={unavailable}>Недоступно</span>;
+  }
+
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {user.role === 'STUDENT' ? (
+        <>
+          {studentHasPin(user.status) && (
+            <Button variant="link" size="inline" onClick={() => onPick('resetPin')}>
+              Сброс PIN
+            </Button>
+          )}
+          <Button variant="link" size="inline" onClick={() => onPick('reissue')}>
+            Новый код
+          </Button>
+        </>
+      ) : (
+        <Button variant="link" size="inline" onClick={() => onPick('resetAccess')}>
+          Сброс доступа
+        </Button>
+      )}
     </div>
   );
 }
