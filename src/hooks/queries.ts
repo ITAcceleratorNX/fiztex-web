@@ -16,7 +16,7 @@ import {
 import {
   kspApi, kspJobRunning, type KspExportFormat, type KspGenerateRequest, type KspJob, type KspSaveRequest, type KspView,
 } from '@/lib/kspApi';
-import { ApiError, api, pageQuery, request, type CopyTestRequest } from '@/lib/api';
+import { ApiError, api, pageQuery, request } from '@/lib/api';
 import { accessRequestsApi, type AccessRequestFilters } from '@/lib/accessRequestsApi';
 import { teacherAccessCodesApi } from '@/lib/teacherAccessCodesApi';
 import { accessJournalApi, type AccessJournalFilters } from '@/lib/accessJournalApi';
@@ -240,12 +240,7 @@ export const keys = {
   studyAccessHistory: (grantId: number) => ['study-access', 'history', grantId] as const,
   studyAccessMine: ['study-access', 'mine'] as const,
   subjects: ['subjects'] as const,
-  tests: (useAiGeneration?: boolean) =>
-    useAiGeneration === true
-      ? (['tests', 'ai'] as const)
-      : useAiGeneration === false
-        ? (['tests', 'admission'] as const)
-        : (['tests', 'all'] as const),
+  tests: () => ['tests', 'all'] as const,
   test: (id: number) => ['tests', id] as const,
   testsByGrade: (grade: string) => ['tests', 'grade', grade] as const,
   testQuestions: (id: number) => ['tests', id, 'questions'] as const,
@@ -1482,10 +1477,14 @@ export function useSubjects() {
 }
 
 // ---- Tests ----
-export function useTests(useAiGeneration?: boolean) {
+/**
+ * Все тесты приёма. Прежние «AI-тесты» — те же вступительные тесты, у которых включена
+ * генерация (`useAiGeneration`); отдельного списка у них больше нет.
+ */
+export function useTests() {
   return useQuery({
-    queryKey: keys.tests(useAiGeneration),
-    queryFn: ({ signal }) => api.listTests(useAiGeneration, signal),
+    queryKey: keys.tests(),
+    queryFn: ({ signal }) => api.listTests(undefined, signal),
   });
 }
 
@@ -1521,17 +1520,6 @@ export function useCreateTest() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['tests'] });
       qc.invalidateQueries({ queryKey: keys.subjects });
-    },
-  });
-}
-
-/** Копия AI-теста во вступительные. Списки обеих вкладок живут под ключом `tests` — сбрасываем оба. */
-export function useCopyTest() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: CopyTestRequest }) => api.copyTest(id, body),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['tests'] });
     },
   });
 }

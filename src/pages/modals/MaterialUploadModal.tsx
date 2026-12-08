@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput, TextArea } from '@/components/ui/Field';
-import { Toggle } from '@/components/ui/Toggle';
 import { useUploadMaterial } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
@@ -23,7 +22,6 @@ export function MaterialUploadModal({
   const [title, setTitle] = useState('');
   const [topic, setTopic] = useState('');
   const [description, setDescription] = useState('');
-  const [visibleToStudents, setVisibleToStudents] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,7 +30,6 @@ export function MaterialUploadModal({
       setTitle('');
       setTopic('');
       setDescription('');
-      setVisibleToStudents(false);
       setError(null);
     }
   }, [open]);
@@ -54,7 +51,6 @@ export function MaterialUploadModal({
     formData.append('title', title.trim());
     if (topic.trim()) formData.append('topic', topic.trim());
     if (description.trim()) formData.append('description', description.trim());
-    formData.append('visibleToStudents', String(visibleToStudents));
 
     try {
       await upload.mutateAsync(formData);
@@ -114,12 +110,6 @@ export function MaterialUploadModal({
             placeholder="Краткое описание материала"
           />
         </Field>
-        <Toggle
-          checked={visibleToStudents}
-          onChange={setVisibleToStudents}
-          label="Виден ученикам"
-          description="Материал появится в ученической библиотеке после публикации API."
-        />
         {error && file && title.trim() && (
           <p className="text-sm text-red-600">{error}</p>
         )}
