@@ -43,7 +43,7 @@ export function AdmissionsPage() {
   }
 
   const subjects = useSubjects();
-  const tests = useTests(false);
+  const tests = useTests();
   const applicants = useApplicants();
 
   const activeTests = tests.data?.filter((t) => t.status === 'ACTIVE').length ?? 0;

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { questionFromOtherTest, questionFromVariant, questionToRequest } from './testQuestions';
-import type { QuestionRequest, QuestionResponse } from './types';
+import {
+  buildEnableGenerationRequest,
+  questionFromOtherTest,
+  questionFromVariant,
+  questionToRequest,
+} from './testQuestions';
+import type { QuestionRequest, QuestionResponse, Test } from './types';
 
 const source: QuestionResponse = {
   id: 42,
@@ -79,5 +84,39 @@ describe('questionFromVariant', () => {
   /** Вариант — не копия чужого вопроса, иначе он бы засчитался как «уже добавлен». */
   it('не ссылается на вопрос-источник', () => {
     expect(questionFromVariant(variant).sourceQuestionId).toBeNull();
+  });
+});
+
+describe('buildEnableGenerationRequest', () => {
+  const test = {
+    id: 7,
+    title: 'Физика, 8 класс',
+    subjectId: 3,
+    grade: '8',
+    durationMinutes: 60,
+    minScore: 10,
+    rules: null,
+    status: 'ACTIVE',
+    allowBackNavigation: true,
+    maxAttempts: 1,
+    shuffleQuestions: false,
+    shuffleOptions: true,
+    useAiGeneration: false,
+    assignmentCount: 0,
+  } as unknown as Test;
+
+  it('включает генерацию и не трогает вопросы', () => {
+    const body = buildEnableGenerationRequest(test);
+
+    expect(body.useAiGeneration).toBe(true);
+    expect(body.questions).toBeUndefined();
+    expect(body.versionStrategy).toBeUndefined();
+    expect(body).toMatchObject({ title: 'Физика, 8 класс', subjectId: 3, status: 'ACTIVE' });
+  });
+
+  it('при назначениях оставляет текущую версию — иначе сервер потребует выбора', () => {
+    const body = buildEnableGenerationRequest({ ...test, assignmentCount: 2 });
+
+    expect(body.versionStrategy).toBe('KEEP_CURRENT');
   });
 });

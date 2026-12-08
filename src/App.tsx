@@ -20,7 +20,6 @@ import { ResultsPage } from '@/pages/ResultsPage';
 import { ResultReviewPage } from '@/pages/ResultReviewPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { SubjectMaterialsPage } from '@/pages/SubjectMaterialsPage';
-import { AiTestsPage } from '@/pages/AiTestsPage';
 import { SurveysPage } from '@/pages/SurveysPage';
 import { SurveyDetailPage } from '@/pages/SurveyDetailPage';
 import { HomeworkListPage } from '@/pages/homework/HomeworkListPage';
@@ -294,7 +293,9 @@ export function App() {
             чужой профиль отсюда не открыть. Поэтому он и не попадает ни в один
             ролевой список разделов (`isRouteAllowedForRole` разрешает его отдельно). */}
         <Route path={ROUTES.profile} element={<ProfilePage />} />
-        <Route path="/ai-tests" element={<AiTestsPage />} />
+        {/* Раздела «AI-тесты» больше нет: генерация — кнопка вступительного теста. Старые
+            ссылки ведут в список приёма. */}
+        <Route path="/ai-tests" element={<Navigate to="/admissions?tab=tests" replace />} />
         {/* Кабинет психолога (PSYCHOLOGIST-002) — страницы опросов под своей вывеской:
             психологический тест это опрос психолога, и бэкенд сам отдаёт психологу только
             его опросы (origin), а школьные ему не видны. */}

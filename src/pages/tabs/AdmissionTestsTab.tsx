@@ -4,6 +4,7 @@ import { Plus, Pencil, ClipboardList } from 'lucide-react';
 import { useTests } from '@/hooks/queries';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Field';
 import { LoadingBlock, ErrorBlock, EmptyBlock } from '@/components/ui/StateBlock';
@@ -17,7 +18,7 @@ import type { Test, TestStatus } from '@/lib/types';
 export function AdmissionTestsTab() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data, isLoading, isError, error, refetch, isSuccess } = useTests(false);
+  const { data, isLoading, isError, error, refetch, isSuccess } = useTests();
 
   const search = searchParams.get('testQ') ?? '';
   const rawStatus = searchParams.get('testStatus');
@@ -83,7 +84,7 @@ export function AdmissionTestsTab() {
             description={
               data && data.length > 0
                 ? 'Измените поиск или фильтр.'
-                : 'Создайте тест с ручными вопросами и назначьте его поступающим. Для AI-тестов используйте раздел «AI-тесты».'
+                : 'Создайте тест, добавьте вопросы вручную, импортом или генерацией по материалам предмета и назначьте его поступающим.'
             }
             action={
               data && data.length === 0 ? (
@@ -122,6 +123,11 @@ export function AdmissionTestsTab() {
                         >
                           {t.title}
                         </Link>
+                        {t.draftQuestionCount > 0 && (
+                          <Badge tone="amber">
+                            {t.draftQuestionCount} черн.
+                          </Badge>
+                        )}
                       </div>
                     </td>
                     <td className="px-6 py-3.5 text-sm text-slate-600">{t.subjectName}</td>
@@ -165,7 +171,7 @@ export function AdmissionTestsTab() {
         )}
       </div>
 
-      <TestFormModal open={editing != null} onClose={() => setEditing(null)} test={editing} aiTest={false} />
+      <TestFormModal open={editing != null} onClose={() => setEditing(null)} test={editing} />
     </div>
   );
 }

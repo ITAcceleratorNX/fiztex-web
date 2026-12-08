@@ -159,7 +159,7 @@ describe('TestFormModal', () => {
       mutateAsync,
     } as unknown as ReturnType<typeof useCreateTest>);
 
-    render(<TestFormModal open onClose={() => {}} test={null} aiTest={false} />);
+    render(<TestFormModal open onClose={() => {}} test={null} />);
 
     await user.type(screen.getByPlaceholderText(/Например: Математика/i), 'Новый тест');
     await user.click(screen.getByRole('button', { name: 'Предмет' }));

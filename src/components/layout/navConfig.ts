@@ -19,7 +19,6 @@ import {
   BookOpen,
   BookOpenCheck,
   QrCode,
-  Sparkles,
   ListChecks,
   Briefcase,
   CalendarX2,
@@ -101,7 +100,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: ROUTES.schoolTextbooks, label: 'Учебники', icon: Library },
       // Учебная отчётность по школе; классный руководитель видит свою во вкладке «Моего класса».
       { to: ROUTES.reporting, label: 'Отчётность', icon: ChartColumn },
-      { to: '/ai-tests', label: 'AI-тесты', icon: Sparkles },
       { to: ROUTES.surveys, label: 'Опросы', icon: ListChecks },
       {
         label: 'Заявки',

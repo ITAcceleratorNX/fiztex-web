@@ -17,7 +17,6 @@ import {
 } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { MaterialStatusBadge } from '@/components/ui/MaterialStatusBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { LoadingBlock, ErrorBlock, EmptyBlock } from '@/components/ui/StateBlock';
@@ -100,24 +99,21 @@ export function SubjectMaterialsPage() {
   return (
     <div>
       <div className="mb-6">
+        {/* Сюда приходят только с карточки вступительного теста и из окна генерации, поэтому
+            назад — к вступительным тестам. «К предметам» вело в «Школьные предметы», откуда
+            в материалы дороги нет. */}
         <Link
-          to="/ai-tests"
-          className="mb-3 mr-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          К AI-тестам
-        </Link>
-        <Link
-          to="/subjects"
+          to="/admissions?tab=tests"
           className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-600"
         >
-          К предметам
+          <ArrowLeft className="h-4 w-4" />
+          К вступительным тестам
         </Link>
         <h1 className="text-[34px] font-extrabold tracking-tight text-slate-900">
           Материалы
         </h1>
         <p className="mt-1 text-slate-500">
-          {subject?.name ?? 'Предмет'} — учебные материалы для AI-тестов
+          {subject?.name ?? 'Предмет'} — материалы для генерации вопросов вступительных тестов
         </p>
       </div>
 
@@ -169,7 +165,6 @@ export function SubjectMaterialsPage() {
                 <th className="px-6 py-3.5">Тип</th>
                 <th className="px-6 py-3.5">Размер</th>
                 <th className="px-6 py-3.5">Статус</th>
-                <th className="px-6 py-3.5">Ученикам</th>
                 <th className="px-6 py-3.5">Загружен</th>
                 <th className="px-6 py-3.5 text-right">Действия</th>
               </tr>
@@ -195,13 +190,6 @@ export function SubjectMaterialsPage() {
                   </td>
                   <td className="px-6 py-3.5">
                     <MaterialStatusBadge status={material.status} />
-                  </td>
-                  <td className="px-6 py-3.5">
-                    {material.visibleToStudents ? (
-                      <Badge tone="green">Да</Badge>
-                    ) : (
-                      <Badge tone="gray">Нет</Badge>
-                    )}
                   </td>
                   <td className="px-6 py-3.5 text-sm text-slate-500">
                     {formatDate(material.createdAt)}
