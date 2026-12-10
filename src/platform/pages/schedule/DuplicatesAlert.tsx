@@ -1,6 +1,6 @@
-import { AlertTriangle } from 'lucide-react';
 import type { Subgroup, SubgroupStudent } from '@/lib/schedule2bTypes';
 import { studentShortName, type Membership } from './subgroupHelpers';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Ученик попал сразу в несколько подгрупп одного набора. В макетах такого
@@ -27,11 +27,7 @@ export function DuplicatesAlert({
   if (duplicateIds.length === 0) return null;
 
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-xl bg-red-50 px-4 py-3">
-      <div className="flex items-center gap-2">
-        <AlertTriangle className="size-3.5 shrink-0 text-red-600" />
-        <p className="text-13 font-semibold text-red-600">Ученики в двух группах сразу</p>
-      </div>
+    <StatusNotice tone="error" title="Ученики в двух группах сразу">
 
       <ul className="flex flex-col gap-2">
         {duplicateIds.map((studentId) => {
@@ -65,6 +61,6 @@ export function DuplicatesAlert({
           );
         })}
       </ul>
-    </div>
+    </StatusNotice>
   );
 }

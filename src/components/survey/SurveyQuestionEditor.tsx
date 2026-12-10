@@ -19,6 +19,7 @@ import {
   type SurveyQuestionDraft,
 } from '@/lib/surveyQuestions';
 import type { SurveyQuestionType } from '@/lib/surveyApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Редактор вопросов опроса. Новый компонент, а не переиспользование `QuestionEditor`
@@ -135,9 +136,9 @@ export function SurveyQuestionEditor({ surveyId, canEdit }: { surveyId: number; 
       )}
 
       {error && (
-        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+        <StatusNotice tone="error">
           {error}
-        </div>
+        </StatusNotice>
       )}
 
       {list.length === 0 ? (

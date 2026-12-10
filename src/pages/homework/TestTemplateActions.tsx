@@ -4,13 +4,16 @@ import { Button } from '@/components/ui/Button';
 import { Field, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import { useApplyTestTemplate, useCreateTestTemplate, useTestTemplate, useTestTemplateTarget } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
 
-export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, questionCount, canApply, onApplied }: {
+export function TestTemplateActions({ homeworkId, variantId, homeworkTitle, subjectId, questionCount, canApply, onApplied }: {
   homeworkId: number;
+  /** Вариант, из которого сохраняют и в который применяют заготовку (TEST-GEN-002). */
+  variantId?: number | null;
   homeworkTitle: string;
   subjectId?: number;
   questionCount: number;
@@ -28,7 +31,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
   const apply = useApplyTestTemplate(homeworkId);
   const templateId = selected?.sourceKind === 'homework-test-template' ? Number(selected.sourceId) : null;
   const template = useTestTemplate(templateId && Number.isSafeInteger(templateId) && templateId > 0 ? templateId : null);
-  const target = useTestTemplateTarget(selected ? homeworkId : null);
+  const target = useTestTemplateTarget(selected ? homeworkId : null, variantId);
   const toast = useToast();
 
   function openSave() {
@@ -43,7 +46,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
     if (!title.trim()) return;
     setError('');
     try {
-      await create.mutateAsync({ body: { sourceHomeworkId: homeworkId, title: title.trim() }, key: saveKey });
+      await create.mutateAsync({ body: { sourceHomeworkId: homeworkId, sourceVariantId: variantId ?? undefined, title: title.trim() }, key: saveKey });
       setSaveOpen(false);
       toast.success('Тест сохранён в рабочем пространстве');
     } catch (caught) {
@@ -60,6 +63,7 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
         version: template.data.version,
         expectedQuestionRevision: target.data.questionRevision,
         confirmReplace: (target.data.questionCount ?? 0) > 0,
+        variantId: variantId ?? undefined,
       }, key: applyKey });
       setSelected(null);
       onApplied();
@@ -104,9 +108,9 @@ export function TestTemplateActions({ homeworkId, homeworkTitle, subjectId, ques
             <p className="text-sm font-semibold text-slate-900">{template.data?.title ?? selected?.title}</p>
             {subjectId != null && template.data?.subjectId !== subjectId && <p role="alert" className="text-sm text-danger-fg">Предмет этой версии не совпадает с предметом ДЗ. Выберите другую версию.</p>}
             <p className="text-sm text-slate-600">Версия {template.data?.version} · {template.data?.definition?.questions?.length ?? 0} вопросов</p>
-            {(target.data?.questionCount ?? 0) > 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            {(target.data?.questionCount ?? 0) > 0 && <StatusNotice tone="warning">
               В этом ДЗ уже есть вопросы. Применение заготовки заменит их. Ответы учеников не затрагиваются: после первого ответа сервер не разрешит замену.
-            </p>}
+            </StatusNotice>}
           </>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       </div>

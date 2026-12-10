@@ -40,6 +40,7 @@ import {
   violationsByQuestionIndex,
   type TestActivationViolation,
 } from './modals/testActivationHelpers';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 function QuestionEditor({
   question,
@@ -499,13 +500,13 @@ export function TestQuestionsPage() {
 
           <div className="mt-6 space-y-4">
             {formError && (
-              <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+              <StatusNotice tone="error">
                 {formError}
-              </div>
+              </StatusNotice>
             )}
 
             {activationViolations.some((v) => v.questionOrderIndex == null) && (
-              <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+              <StatusNotice tone="error">
                 <ul className="list-inside list-disc space-y-1">
                   {activationViolations
                     .filter((v) => v.questionOrderIndex == null)
@@ -513,7 +514,7 @@ export function TestQuestionsPage() {
                       <li key={v.code}>{v.message}</li>
                     ))}
                 </ul>
-              </div>
+              </StatusNotice>
             )}
 
             {showDraftUi && (

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Field, TextArea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Switch } from '@/components/ui/Switch';
 import { useToast } from '@/context/ToastContext';
@@ -298,10 +298,10 @@ function AssignSubstituteModal({
       }
     >
       <div className="flex flex-col gap-4">
-        <NoticeBar icon={<RefreshCw className="size-4 text-brand-600" />}>
+        <StatusNotice icon={RefreshCw}>
           Замена действует только на этот урок. Права на оценки она не даёт — их выдаёт
           основной учитель отдельно.
-        </NoticeBar>
+        </StatusNotice>
 
         <Field label="Кто заменит" required>
           <SearchInput

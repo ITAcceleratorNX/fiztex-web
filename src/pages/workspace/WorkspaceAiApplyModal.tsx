@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { pluralRu } from '@/lib/format';
 import type { TestAiJob } from '@/lib/testTemplateApi';
 
@@ -24,7 +24,7 @@ export function WorkspaceAiApplyModal({ job, currentQuestionCount, busy, onApply
     <div className="space-y-3 text-sm text-muted">
       <p>Сейчас в тесте {currentQuestionCount} {pluralRu(currentQuestionCount, ['вопрос', 'вопроса', 'вопросов'])}. ИИ подготовил ещё {generatedCount}.</p>
       <p>При добавлении новые вопросы появятся в конце теста. Текущие вопросы, рисунки и ваши правки сохранятся. Всего будет {combinedCount} {pluralRu(combinedCount, ['вопрос', 'вопроса', 'вопросов'])}.</p>
-      {combinedCount > 50 && <NoticeBar tone="warning">В одном тесте может быть до 50 вопросов. Для добавления уменьшите текущий набор или число вопросов генерации. Можно также заменить текущие вопросы.</NoticeBar>}
+      {combinedCount > 50 && <StatusNotice tone="warning">В одном тесте может быть до 50 вопросов. Для добавления уменьшите текущий набор или число вопросов генерации. Можно также заменить текущие вопросы.</StatusNotice>}
       <p>Изменения вступят в силу после сохранения теста.</p>
     </div>
   </Modal>;

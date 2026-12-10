@@ -2,10 +2,10 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { GripVertical, Shuffle } from 'lucide-react';
+import { GripVertical, Lock, Shuffle } from 'lucide-react';
 import { Button, buttonClassName } from '@/components/ui/Button';
 import { Field, Select } from '@/components/ui/Field';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -159,7 +159,7 @@ export function HomeworkGroupsPage() {
         )}
         </>} />
 
-      {returnTo && <NoticeBar tone="soft">После настройки групп вернитесь к форме задания в этой вкладке.</NoticeBar>}
+      {returnTo && <StatusNotice>После настройки групп вернитесь к форме задания в этой вкладке.</StatusNotice>}
 
       {homework && (
         <div className="rounded-xl bg-neutral-bg px-5 py-3 text-13">
@@ -172,10 +172,10 @@ export function HomeworkGroupsPage() {
       )}
 
       {locked && (
-        <NoticeBar tone="soft">
+        <StatusNotice tone="navy" icon={Lock}>
           Состав закрыт: по заданию уже есть ответы учеников. Группы можно смотреть, но не
           менять — иначе работа оказалась бы у ученика, которого в группе больше нет.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       {!set ? (

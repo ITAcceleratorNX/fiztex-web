@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { GradeChip } from '@/components/ui/GradeChip';
 import { GradePicker } from '@/components/ui/GradePicker';
 import { PointsPicker, type PointsValue } from '@/components/ui/PointsPicker';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { CommentButton } from '@/components/ui/CommentButton';
 import { ParentCommentDialog } from './ParentCommentDialog';
 import { GradeHistoryDialog } from './GradeHistoryDialog';
@@ -403,18 +403,13 @@ function LessonGradesScreen({ lessonId }: { lessonId: number }) {
       </section>
 
       {notice && (
-        <NoticeBar
-          tone={cancelled ? 'solid' : 'soft'}
-          icon={
-            cancelled ? (
-              <EyeOff className="size-5" />
-            ) : (
-              <Info className="size-4 text-brand-600" />
-            )
-          }
+        <StatusNotice
+          tone={cancelled ? 'attention' : 'info'}
+          variant={cancelled ? 'solid' : 'soft'}
+          icon={cancelled ? EyeOff : Info}
         >
           {notice}
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <section className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-8">
@@ -431,10 +426,14 @@ function LessonGradesScreen({ lessonId }: { lessonId: number }) {
           </p>
         )}
 
-        {commentsQuery.isError && <NoticeBar tone="soft" icon={<Info className="size-4" />}>
-          <span role="alert">Не удалось загрузить комментарии</span>{' '}
-          <Button variant="ghost" size="sm" onClick={() => void commentsQuery.refetch()}>Повторить</Button>
-        </NoticeBar>}
+        {commentsQuery.isError && (
+          <StatusNotice
+            tone="error"
+            action={<Button variant="secondary" size="sm" onClick={() => void commentsQuery.refetch()}>Повторить</Button>}
+          >
+            Не удалось загрузить комментарии
+          </StatusNotice>
+        )}
 
         {rows.length === 0 ? (
           <EmptyRoster />

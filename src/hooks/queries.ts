@@ -833,10 +833,10 @@ export function useTestTemplate(id: number | null) {
   });
 }
 
-export function useTestTemplateTarget(homeworkId: number | null) {
+export function useTestTemplateTarget(homeworkId: number | null, variantId?: number | null) {
   return useQuery({
-    queryKey: keys.testTemplateTarget(homeworkId ?? 0),
-    queryFn: ({ signal }) => testTemplateApi.target(homeworkId!, signal),
+    queryKey: [...keys.testTemplateTarget(homeworkId ?? 0), variantId ?? null],
+    queryFn: ({ signal }) => testTemplateApi.target(homeworkId!, signal, variantId),
     enabled: homeworkId != null,
   });
 }

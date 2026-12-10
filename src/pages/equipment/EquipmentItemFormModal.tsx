@@ -3,7 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useAddEquipmentUnits, useCreateEquipmentItem } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import type { Schema } from '@/lib/apiSchemas';
@@ -139,7 +139,7 @@ export function EquipmentItemFormModal({
       }
     >
       <div className="space-y-4">
-        {error && <NoticeBar tone="warning">{error}</NoticeBar>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
 
         {target ? (
           <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm">

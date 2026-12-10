@@ -418,6 +418,11 @@ function AttemptCard({
               {current && totalVersions ? ' (текущая)' : ''}
             </span>
           )}
+          {attempt.variantNumber != null && (
+            <span className="rounded bg-neutral-bg px-2 py-0.5 text-11 font-medium text-neutral-fg">
+              Вариант {attempt.variantNumber}
+            </span>
+          )}
           {attempt.submittedAt && (
             <span className="rounded bg-neutral-bg px-2 py-0.5 text-11 text-neutral-fg">
               Отправлено: {formatDateTime(attempt.submittedAt)}
@@ -500,6 +505,7 @@ function HistoryRow({
       >
         <span className="flex items-center gap-3 text-sm">
           <span className="font-medium text-ink">Версия {attempt.attemptNumber}</span>
+          {attempt.variantNumber != null && <span className="text-muted">вариант {attempt.variantNumber}</span>}
           {attempt.submittedAt && <span className="text-subtle">{formatDateTime(attempt.submittedAt)}</span>}
         </span>
         <span className="flex items-center gap-2">

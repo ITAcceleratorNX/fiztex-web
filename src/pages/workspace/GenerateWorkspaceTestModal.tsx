@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field';
 import { MathText } from '@/components/ui/MathText';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { usePreparationAiSource, useStartTestAiGeneration, useTestAiOverview } from '@/hooks/queries';
@@ -117,8 +117,8 @@ export function GenerateWorkspaceTestModal({ initialTopic, subjectId, onClose, o
         {overview.isPending && <LoadingBlock label="Проверяем доступность генерации…" />}
         {overview.isError && <ErrorBlock message="Не удалось загрузить данные" onRetry={() => void overview.refetch()} />}
         {overview.data && <>
-          {!overview.data.aiEnabled && <NoticeBar tone="warning">Генерация сейчас отключена. Вопросы можно добавить вручную.</NoticeBar>}
-          {overview.data.aiEnabled && (overview.data.remainingCalls ?? 0) <= 0 && <NoticeBar tone="warning">Лимит генерации на сегодня исчерпан. Вопросы можно добавить вручную или вернуться завтра.</NoticeBar>}
+          {!overview.data.aiEnabled && <StatusNotice tone="warning">Генерация сейчас отключена. Вопросы можно добавить вручную.</StatusNotice>}
+          {overview.data.aiEnabled && (overview.data.remainingCalls ?? 0) <= 0 && <StatusNotice tone="warning">Лимит генерации на сегодня исчерпан. Вопросы можно добавить вручную или вернуться завтра.</StatusNotice>}
           <fieldset disabled={busy || !overview.data.aiEnabled} className="min-w-0 space-y-5">
             <Field label="Тема теста" required>
               <TextInput value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={300}

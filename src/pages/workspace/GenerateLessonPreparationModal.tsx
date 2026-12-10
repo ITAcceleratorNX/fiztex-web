@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field';
 import { FileDropzone } from '@/components/ui/FileDropzone';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { SummaryDocument } from '@/components/ui/SummaryDocument';
@@ -131,7 +131,7 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
         {overview.isPending && <LoadingBlock label="Проверяем доступность генерации…" />}
         {overview.isError && <ErrorBlock message="Не удалось загрузить генерацию" onRetry={() => void overview.refetch()} />}
         {overview.data && <>
-          {!overview.data.aiEnabled && <NoticeBar tone="warning">Генерация сейчас отключена. Заготовку можно создать вручную.</NoticeBar>}
+          {!overview.data.aiEnabled && <StatusNotice tone="warning">Генерация сейчас отключена. Заготовку можно создать вручную.</StatusNotice>}
           <p className="text-sm text-muted">Осталось вызовов ИИ сегодня: {overview.data.remainingCalls ?? 0}</p>
           <fieldset disabled={busy || running || !overview.data.aiEnabled} className="min-w-0 space-y-5">
             <SegmentedTabs value={tab} options={options} onChange={changeTab} ariaLabel="Источник для заготовки" className="flex-wrap" />
@@ -181,10 +181,10 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
             <p className="text-sm font-semibold text-ink">Последняя генерация · {job?.sourceName}</p>
             <SummaryDocument content={{ title: result.title, summaryText: result.summaryText,
               companionText: result.companionText, companionKind: result.companionKind }} />
-            {job?.warningMessage && <NoticeBar tone="warning">{job.warningMessage}</NoticeBar>}
+            {job?.warningMessage && <StatusNotice tone="warning">{job.warningMessage}</StatusNotice>}
             <Button type="button" onClick={useResult}>Использовать в заготовке</Button>
           </div>}
-          <NoticeBar tone="soft">ИИ подготовит черновик без привязки к уроку. Проверьте текст и сохраните заготовку отдельно.</NoticeBar>
+          <StatusNotice>ИИ подготовит черновик без привязки к уроку. Проверьте текст и сохраните заготовку отдельно.</StatusNotice>
         </>}
         {error && <p role="alert" className="text-sm text-danger-fg">{error}</p>}
       </div>

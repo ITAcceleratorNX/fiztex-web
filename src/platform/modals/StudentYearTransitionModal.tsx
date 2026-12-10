@@ -10,6 +10,7 @@ import type { Schema } from '@/lib/apiSchemas';
 import { YEAR_DECISION_LABELS } from '@/lib/studentYearDecisionModel';
 import { StudentYearDecisionHistory } from '../components/StudentYearDecisionHistory';
 import { StudentYearDecisionCancellationModal } from './StudentYearDecisionCancellationModal';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 type Choice = { decision: string; targetClassId?: number };
 
@@ -65,9 +66,9 @@ export function StudentYearTransitionModal({ classId, onClose, onSaved }: {
         ? <ErrorBlock message="Не удалось загрузить состав и решения" onRetry={() => void query.refetch()} />
         : <div className="space-y-5">
           <p className="text-13 text-muted">Выберите решение отдельно для каждого ученика. Выпуск после 9 класса и переход в 10 класс оформляются раздельно. Номер приказа и основание сохранятся в истории; архивирование года не заменяет эти решения.</p>
-          {!query.data?.yearEnded && <p role="status" className="rounded-lg bg-warning-bg p-3 text-13 text-warning-fg">
+          {!query.data?.yearEnded && <StatusNotice tone="warning">
             Учебный год ещё идёт. Оформление решений доступно с {formatDate(query.data?.earliestDecisionDate)}.
-          </p>}
+          </StatusNotice>}
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Номер приказа" required><TextInput maxLength={160} value={order} onChange={event => setOrder(event.target.value)} /></Field>
             <Field label="Дата приказа" required><TextInput type="date" min={query.data?.earliestDecisionDate}
@@ -118,7 +119,7 @@ export function StudentYearTransitionModal({ classId, onClose, onSaved }: {
             </div>;
           })}</div>
         </div>}
-      {error && <p role="alert" className="mt-4 rounded-lg bg-danger-bg p-3 text-13 text-danger-fg">{error}</p>}
+      {error && <StatusNotice tone="error" className="mt-4">{error}</StatusNotice>}
     </Modal>
     <Modal open={confirm} onClose={() => { if (!command.isPending) setConfirm(false); }}
       title="Оформить решения учеников?" size="lg" scrollable footer={<>

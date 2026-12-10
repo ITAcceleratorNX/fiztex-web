@@ -74,7 +74,7 @@ describe('ClassRatingTable', () => {
   it('warns about an incomplete comparison and names no winner', () => {
     render(<ClassRatingTable rating={classes} pending={false} error={null} onRetry={vi.fn()} />);
 
-    expect(screen.getByRole('note')).toHaveTextContent('Сравнение неполное');
+    expect(screen.getByText(/Сравнение неполное/).closest('[role="status"]')).toHaveTextContent('Сравнение неполное');
     expect(screen.queryByText(/Лучший класс/)).not.toBeInTheDocument();
     expect(screen.getByText('20 из 24')).toBeInTheDocument();
     expect(screen.getByText('Неполные')).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('ClassRatingTable', () => {
     render(<ClassRatingTable rating={{ ...classes, comparable: true, leaderClassId: 5 }} pending={false} error={null} onRetry={vi.fn()} />);
 
     expect(screen.getByText(/Лучший класс: 8 «А»/)).toBeInTheDocument();
-    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Сравнение неполное/)).not.toBeInTheDocument();
   });
 });
 

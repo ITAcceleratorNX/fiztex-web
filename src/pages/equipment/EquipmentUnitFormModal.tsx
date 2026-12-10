@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextArea, TextInput } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useUpdateEquipmentUnit } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { errorMessage, takenInventoryNumbers, type EquipmentUnit } from './equipmentModel';
@@ -87,7 +87,7 @@ export function EquipmentUnitFormModal({
       }
     >
       <div className="space-y-4">
-        {error && <NoticeBar tone="warning">{error}</NoticeBar>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
 
         <Field
           label="Инвентарный номер"

@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Modal } from '@/components/ui/Modal';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -219,17 +219,17 @@ export function EquipmentUnitCardModal({
           />
         ) : (
           <div className="space-y-4">
-            {error && <NoticeBar tone="warning">{error}</NoticeBar>}
+            {error && <StatusNotice tone="error">{error}</StatusNotice>}
             {unit.state === 'WRITTEN_OFF' && (
-              <NoticeBar tone="warning">
+              <StatusNotice tone="warning">
                 Списано {formatDateTime(unit.writtenOffAt)} — остаётся только история.
-              </NoticeBar>
+              </StatusNotice>
             )}
             {unit.state !== 'WRITTEN_OFF' && !unit.issuable && !unit.transferable && unit.problem && (
-              <NoticeBar tone="warning">
+              <StatusNotice tone="warning">
                 Экземпляр отмечен потерянным — выдать и передать его нельзя, пока проблема не
                 снята.
-              </NoticeBar>
+              </StatusNotice>
             )}
 
             <div className="flex flex-wrap items-center gap-2">

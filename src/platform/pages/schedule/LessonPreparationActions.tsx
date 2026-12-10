@@ -10,6 +10,7 @@ import { useApplyLessonPreparation, useCreateLessonPreparation, useLessonPrepara
 import { ApiError } from '@/lib/api';
 import type { SummaryContent } from '@/lib/lessonSummaryApi';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function LessonPreparationActions({ lessonId, lessonTopic, summary, onApplied }: {
   lessonId: number;
@@ -116,7 +117,7 @@ export function LessonPreparationActions({ lessonId, lessonTopic, summary, onApp
           <ErrorBlock message="Не удалось загрузить данные" onRetry={() => { void preparation.refetch(); void target.refetch(); }} /> : <>
             <p className="text-sm font-semibold text-slate-900">{preparation.data?.title ?? selected?.title}</p>
             <p className="text-sm text-slate-600">Версия {preparation.data?.version} · Тема: {preparation.data?.topic || 'не указана'} · Материалов: {preparation.data?.documents?.length ?? 0}</p>
-            {replacing && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Тема или конспект урока уже заполнены. Применение заготовки заменит их сохранённой версией.</p>}
+            {replacing && <StatusNotice tone="warning">Тема или конспект урока уже заполнены. Применение заготовки заменит их сохранённой версией.</StatusNotice>}
             {target.data?.canApply === false && <p className="text-sm text-slate-600">Этот урок сейчас нельзя изменить.</p>}
           </>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

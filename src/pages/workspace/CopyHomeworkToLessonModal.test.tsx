@@ -15,7 +15,9 @@ vi.mock('@/hooks/queries', () => ({
   useWorkspaceLessonTargets: (...args: unknown[]) => lessons(...args),
   useNextTaughtLesson: (id: number | null) => next(id),
   useCopyHomeworkToLesson: (id: number) => ({ mutateAsync: (args: unknown) => copy(id, args), isPending: false }),
+  useLessonHomework: (...args: unknown[]) => lessonHomework(...args),
 }));
+const lessonHomework = vi.fn((..._args: unknown[]) => ({ data: [] as unknown[] }));
 
 const lesson = { id: 8, subjectId: 3, subjectName: 'Физика', className: '7Б', date: '2026-10-08',
   academicPeriodStatus: 'ACTIVE', capabilities: ['EDIT_TEACHING_PART'] };

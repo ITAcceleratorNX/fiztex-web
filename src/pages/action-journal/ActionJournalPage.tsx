@@ -42,6 +42,7 @@ import {
   VIEWS,
 } from "./journalModel";
 import "./journal.css";
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 export function ActionJournalPage() {
   const { admin } = useAuth();
@@ -589,11 +590,11 @@ function JournalScreen({ role, owner }: { role: JournalRole; owner: string }) {
         </p>
       )}
       {state.provenance !== "OFFICIAL" && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-13 text-amber-900">
+        <StatusNotice tone="warning">
           {state.provenance === "DEMO"
             ? "DEMO: демонстрационные события показаны отдельно от официальной истории."
             : "Происхождение этих записей не подтверждено. Они не смешиваются с официальной историей."}
-        </p>
+        </StatusNotice>
       )}
       {mainError && !result.isFetching ? (
         <ErrorBlock message="Не удалось загрузить журнал" onRetry={retry} />

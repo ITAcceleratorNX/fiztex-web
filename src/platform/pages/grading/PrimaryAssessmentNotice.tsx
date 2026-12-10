@@ -1,19 +1,19 @@
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /** Применимость правил; расчёт и допустимые работы определяет сервер листа урока. */
 export function PrimaryAssessmentNotice({ startDate, active }: { startDate?: string; active: boolean }) {
   if (!startDate) return null;
   if (startDate < '2026-09-01') {
     return (
-      <NoticeBar>
+      <StatusNotice>
         Правила начальной школы с сентября 2026 года к этому учебному году не применяются.
         Исторические оценки сохраняют прежний порядок расчёта. В 1 классе оценки не выставляются.
-      </NoticeBar>
+      </StatusNotice>
     );
   }
 
   return (
-    <NoticeBar tone={active ? 'soft' : 'warning'}>
+    <StatusNotice tone={active ? 'info' : 'warning'}>
       <strong className="block">2–4 классы: ФО 50% + промежуточное оценивание (ПО) 50%</strong>
       <span className="mt-1 block">
         {active
@@ -41,6 +41,6 @@ export function PrimaryAssessmentNotice({ startDate, active }: { startDate?: str
       >
         Правила РК с 1 сентября 2026 года, глава 1-1
       </a>
-    </NoticeBar>
+    </StatusNotice>
   );
 }

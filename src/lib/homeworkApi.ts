@@ -305,6 +305,8 @@ export interface SubmissionReview {
 export interface Attempt {
   id?: number;
   attemptNumber?: number;
+  /** Вариант, на вопросы которого ответила попытка (TEST-GEN-002). */
+  variantNumber?: number;
   body?: string;
   submittedAt?: string;
   photos?: Attachment[];
@@ -336,6 +338,10 @@ export interface RosterEntry {
   lastSubmittedAt?: string;
   resubmitted?: boolean;
   active?: boolean;
+  /** Номер назначенного варианта теста (TEST-GEN-002); пусто — не назначен. */
+  variantNumber?: number;
+  /** Когда ученик впервые открыл вопросы своего варианта. */
+  variantStartedAt?: string;
 }
 
 export interface Roster {
@@ -396,6 +402,8 @@ export interface CreateHomeworkInput {
   answerFormat?: AnswerFormat;
   /** Включить античит; пусто — выключен. */
   antiCheatEnabled?: boolean;
+  /** Показывать ученикам уровень сложности вопросов; пусто — выключено (TEST-GEN-002). */
+  showDifficultyToStudents?: boolean;
 }
 
 export interface UpdateHomeworkInput {
@@ -407,6 +415,8 @@ export interface UpdateHomeworkInput {
   answerFormat?: AnswerFormat;
   /** Пусто — не менять, по той же причине: снимать наблюдение молча нельзя. */
   antiCheatEnabled?: boolean;
+  /** Пусто — не менять. */
+  showDifficultyToStudents?: boolean;
 }
 
 export interface SetRecipientsInput {

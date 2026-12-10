@@ -10,7 +10,7 @@ import { useEmbedEditing } from '@/hooks/useEmbedEditing';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { Toggle } from '@/components/ui/Toggle';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ClassTextbookSelect } from '@/components/workspace/ClassTextbookSelect';
 import { WorkspaceMaterialPickerModal } from '@/components/workspace/WorkspaceMaterialPickerModal';
@@ -98,7 +98,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
     return { values, baseline: values, initialized: mode === 'create', group: null, notice: null,
       error: null, createdId: null, saving: false };
   }, hasHomeworkChanges);
-  const { title, description, dueType, answerFormat, antiCheatEnabled, dueAt, recipientType,
+  const { title, description, dueType, answerFormat, antiCheatEnabled, showDifficultyToStudents, dueAt, recipientType,
     pickedLessonId, tempGroupId, files, workspaceItems, subjectId, classId } = draft.values;
   // Черновик из прошлой версии формы мог остаться в сессии без этого поля.
   const classTextbooks = draft.values.classTextbooks ?? [];
@@ -127,6 +127,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
   const setDueType = setField('dueType');
   const setAnswerFormat = setField('answerFormat');
   const setAntiCheatEnabled = setField('antiCheatEnabled');
+  const setShowDifficulty = setField('showDifficultyToStudents');
   const setDueAt = setField('dueAt');
   const setRecipientType = setField('recipientType');
   const setTempGroupId = setField('tempGroupId');
@@ -390,6 +391,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
           dueAt: dueType === 'EXACT' ? new Date(dueAt).toISOString() : undefined,
           answerFormat,
           antiCheatEnabled,
+          ...(answerFormat === 'TEST' ? { showDifficultyToStudents } : {}),
         });
         const recipientsChanged =
           existing?.recipients?.type !== recipientType
@@ -419,6 +421,7 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
         dueAt: dueType === 'EXACT' ? new Date(dueAt).toISOString() : undefined,
         answerFormat,
         antiCheatEnabled,
+        ...(answerFormat === 'TEST' ? { showDifficultyToStudents } : {}),
       };
       const created = await homeworkApi.create(input);
       setDraft((current) => ({ ...current, createdId: created.id ?? null }));
@@ -528,19 +531,19 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
         back={{ to: backTo, label: 'Назад' }}
         description="Заполните задание, выберите срок и получателей. Ученики увидят его после публикации." />
 
-      <NoticeBar tone="soft">
+      <StatusNotice>
         При переходах внутри сайта поля и выбранные файлы сохранятся в этой вкладке.
         Обновление страницы или завершение сессии удалит несохранённые изменения.
         {dirty && <span className="mt-1 block font-semibold">Есть несохранённые изменения.</span>}
-      </NoticeBar>
+      </StatusNotice>
 
       {standalone && prefilledContext.length > 0 && (
-        <NoticeBar tone="soft">
+        <StatusNotice>
           Из фильтров списка подставлены {prefilledContext.join(' и ')}. Проверьте значения ниже — их можно изменить.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
-      {draft.notice && <NoticeBar tone="soft">{draft.notice}</NoticeBar>}
+      {draft.notice && <StatusNotice>{draft.notice}</StatusNotice>}
 
       {/* Контекст задания: из урока он определён и неизменяем, вне урока — выбирается. */}
       {lessonId ? (
@@ -567,10 +570,10 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
       ) : null}
 
       {mode === 'edit' && hasAnswers && (
-        <NoticeBar tone="soft">
+        <StatusNotice>
           По заданию уже есть ответы учеников. Изменения увидят все получатели, а отправленные
           работы сохранятся.
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <fieldset disabled={busy} className="card flex min-w-0 flex-col gap-6 p-4 sm:p-6">
@@ -689,6 +692,17 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
             решение остаётся за вами.
           </p>
         </Field>
+
+        {answerFormat === 'TEST' && (
+          <Field label="Сложность вопросов">
+            <Toggle
+              checked={showDifficultyToStudents}
+              onChange={setShowDifficulty}
+              label="Показывать сложность ученикам"
+              description="Ученик увидит у вопроса «Лёгкий», «Средний» или «Сложный». Баллы и проверка от этого не меняются."
+            />
+          </Field>
+        )}
 
         {/*
           Поле одно, но означает разное, и подпись обязана это показывать. У работы текстом
@@ -944,12 +958,12 @@ function HomeworkFormSession({ mode, lessonId, editId, draftKey, prefilledClassI
       </fieldset>
 
       {error && (
-        <NoticeBar tone="solid">
+        <StatusNotice tone="error">
           {createdId != null
             ? `Черновик создан, но материалы приложить не удалось. ${error}`
             : error}
           <button type="button" onClick={saveForm} className="ml-2 font-semibold underline">Повторить</button>
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <div className="flex flex-wrap justify-end gap-3 rounded-2xl border border-line bg-surface p-4 sm:sticky sm:bottom-4 sm:z-10 sm:shadow-card">

@@ -27,7 +27,7 @@ import { ChangedChip } from '@/components/ui/ChangedChip';
 import { CollapsibleCard } from '@/components/ui/CollapsibleCard';
 import { LessonStatusChip } from '@/components/ui/LessonStatusChip';
 import { ModuleTile } from '@/components/ui/ModuleTile';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import {
   useAttendanceSheet,
   useLesson,
@@ -126,9 +126,9 @@ export function LessonCardPage() {
       </div>
 
       {periodClosed && (
-        <NoticeBar tone="solid" icon={<Lock className="size-5" />}>
+        <StatusNotice tone="attention" variant="solid" icon={Lock}>
           Учебный период закрыт — только просмотр
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <LessonHero lesson={lesson} changed={changed} />
@@ -231,9 +231,9 @@ export function LessonCardPage() {
       {canManageLesson && !periodClosed && <LessonManagementCard lesson={lesson} />}
 
       {canManageLesson && periodClosed && (
-        <NoticeBar icon={<Lock className="size-4 text-slate-500" />}>
+        <StatusNotice tone="navy" icon={Lock}>
           Замену и отмену в закрытом периоде не изменить
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       <CollapsibleCard
@@ -315,9 +315,9 @@ function LessonHero({ lesson, changed }: { lesson: Lesson; changed: Set<string> 
       </div>
 
       {lesson.substituteTeacher && lesson.teacher?.fullName && (
-        <NoticeBar icon={<RefreshCw className="size-4 text-brand-600" />}>
+        <StatusNotice icon={RefreshCw}>
           Замена вместо {lesson.teacher.fullName}
-        </NoticeBar>
+        </StatusNotice>
       )}
 
       {lesson.status === 'CANCELLED' && lesson.cancellationComment && (

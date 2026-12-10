@@ -14,6 +14,7 @@ import {
   validateAnnouncementForm,
   type AnnouncementFormState,
 } from './announcementFormHelpers';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Форма создания и редактирования анонса (ТЗ §3.2).
@@ -219,15 +220,15 @@ export function AnnouncementFormModal({
         </Field>
 
         {error && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+          <StatusNotice tone="error">
             {error}
-          </div>
+          </StatusNotice>
         )}
 
-        <p className="rounded-xl bg-info-bg px-4 py-3 text-sm text-slate-600">
+        <StatusNotice>
           Предупреждение об античите добавляется в каждый опубликованный анонс
           автоматически — заполнять его не нужно.
-        </p>
+        </StatusNotice>
       </form>
     </Modal>
   );

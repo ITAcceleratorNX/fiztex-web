@@ -1,11 +1,13 @@
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { MathText } from '@/components/ui/MathText';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/ui/StateBlock';
 import { useHomeworkAiResult } from '@/hooks/queries';
 import { pluralRu } from '@/lib/format';
 import type { HomeworkAiApplyMode, HomeworkAiJob, HomeworkAiResult } from '@/lib/homeworkAiApi';
+import { DifficultyFlag } from '@/components/ui/DifficultyFlag';
+import { variantLabel } from '@/lib/testVariantsModel';
 
 /**
  * Свой вариант против машинного — рядом, до решения.
@@ -49,8 +51,13 @@ export function HomeworkAiCompareModal({
   const jobId = open && job?.id != null ? job.id : null;
   const query = useHomeworkAiResult(homeworkId, jobId);
   const isTest = job?.kind === 'TEST';
-  const newQuestionCount = query.data?.questions?.length ?? 0;
-  const canAppend = isTest && currentQuestionCount > 0;
+  const proposedVariants = query.data?.variants ?? [];
+  // У многовариантного результата «добавить к текущим» нет: варианты ложатся в 1…N целиком.
+  const multiVariant = proposedVariants.length > 1;
+  const newQuestionCount = multiVariant
+    ? Math.max(0, ...proposedVariants.map((variant) => variant.questions?.length ?? 0))
+    : query.data?.questions?.length ?? 0;
+  const canAppend = isTest && currentQuestionCount > 0 && !multiVariant;
   const exceedsLimit = currentQuestionCount + newQuestionCount > 50;
   const hasContent = isTest ? newQuestionCount > 0 : Boolean(query.data?.text?.trim());
   const applyDisabled = busy || query.isPending || query.isError || !hasContent;
@@ -93,12 +100,18 @@ export function HomeworkAiCompareModal({
           </div>
         )}
 
+        {multiVariant && !query.isPending && !query.isError ? (
+          <StatusNotice>
+            {`Модель составила ${proposedVariants.length} ${pluralRu(proposedVariants.length, ['вариант', 'варианта', 'вариантов'])}. При замене каждый ляжет в вариант с тем же номером, недостающие варианты будут созданы. Исходный тест можно вернуть.`}
+          </StatusNotice>
+        ) : null}
+
         {canAppend && hasContent && !query.isPending && !query.isError ? (
-          <NoticeBar tone="soft">
+          <StatusNotice>
             {exceedsLimit
               ? `При добавлении получится ${currentQuestionCount + newQuestionCount} вопросов. В тесте может быть не более 50 вопросов. Уменьшите новый набор или замените текущий.`
               : `Новые вопросы будут добавлены в конец теста. Всего получится ${currentQuestionCount + newQuestionCount} ${pluralRu(currentQuestionCount + newQuestionCount, ['вопрос', 'вопроса', 'вопросов'])}.`}
-          </NoticeBar>
+          </StatusNotice>
         ) : null}
 
         <div className="flex flex-wrap justify-end gap-2">
@@ -136,17 +149,37 @@ function ProposedContent({
     );
   }
 
+  const variants = result?.variants ?? [];
+  if (variants.length > 1) {
+    return (
+      <div className="flex flex-col gap-4">
+        {variants.map((variant) => (
+          <section key={variant.position}>
+            <h4 className="mb-1.5 text-13 font-semibold text-ink">
+              {variantLabel(variant.position)} · {variant.questions?.length ?? 0}
+            </h4>
+            <QuestionList questions={variant.questions ?? []} />
+          </section>
+        ))}
+      </div>
+    );
+  }
+
   const questions = result?.questions ?? [];
   if (questions.length === 0) return <EmptyBlock title="Модель ничего не предложила" />;
+  return <QuestionList questions={questions} />;
+}
 
+function QuestionList({ questions }: { questions: NonNullable<HomeworkAiResult['questions']> }) {
   return (
     <ol className="flex list-decimal flex-col gap-3 pl-5">
       {questions.map((question, index) => (
         <li key={index} className="text-sm text-ink">
           <MathText text={question.text} className="block" />
           {/* Балл и варианты — то, по чему учитель понимает, тест это или сочинение. */}
-          <p className="mt-1 text-11 text-subtle">
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-11 text-subtle">
             {question.type === 'OPEN_TEXT' ? 'Открытый' : 'С вариантами'} · {question.maxScore} б.
+            {question.difficulty && <DifficultyFlag difficulty={question.difficulty} source="AI" />}
           </p>
           {(question.options?.length ?? 0) > 0 && (
             <ul className="mt-1 flex flex-col gap-0.5">

@@ -9,6 +9,8 @@ export interface HomeworkFormValues {
   dueAt: string;
   answerFormat: AnswerFormat;
   antiCheatEnabled: boolean;
+  /** Показывать ученикам уровень сложности вопросов (TEST-GEN-002); по умолчанию выключено. */
+  showDifficultyToStudents: boolean;
   recipientType: RecipientType;
   tempGroupId?: number;
   subjectId?: number;
@@ -41,13 +43,14 @@ export interface HomeworkFormDraft {
 
 export function emptyHomeworkValues(): HomeworkFormValues {
   return { title: '', description: '', dueType: 'EXACT', dueAt: '', answerFormat: 'WRITTEN',
-    antiCheatEnabled: false, recipientType: 'CLASS', lessonChoiceMade: false, files: [], workspaceItems: [], classTextbooks: [] };
+    antiCheatEnabled: false, showDifficultyToStudents: false, recipientType: 'CLASS', lessonChoiceMade: false, files: [], workspaceItems: [], classTextbooks: [] };
 }
 
 export function homeworkValues(existing: Homework): HomeworkFormValues {
   return { ...emptyHomeworkValues(), title: existing.title ?? '', description: existing.description ?? '',
     dueType: existing.dueType ?? 'EXACT', dueAt: existing.dueAt ? toLocalInput(existing.dueAt) : '',
     answerFormat: existing.answerFormat ?? 'WRITTEN', antiCheatEnabled: existing.antiCheatEnabled ?? false,
+    showDifficultyToStudents: existing.showDifficultyToStudents ?? false,
     recipientType: existing.recipients?.type ?? 'CLASS', tempGroupId: existing.recipients?.tempGroupId };
 }
 

@@ -9,6 +9,7 @@ import { useApplyTestTemplate, useHomeworkList, useTestTemplate, useTestTemplate
 import { ApiError } from '@/lib/api';
 import type { Homework } from '@/lib/homeworkApi';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 function canUse(homework: Homework) {
   return homework.answerFormat === 'TEST' && homework.status !== 'COMPLETED'
@@ -75,9 +76,9 @@ export function ReuseTestTemplateModal({ item, onClose }: { item: WorkspaceSearc
       </div>}
       {homeworkId != null && (target.isPending ? <LoadingBlock /> : target.isError ?
         <ErrorBlock message="Не удалось загрузить данные" onRetry={() => target.refetch()} />
-        : (target.data?.questionCount ?? 0) > 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        : (target.data?.questionCount ?? 0) > 0 && <StatusNotice tone="warning">
           В выбранном ДЗ уже есть вопросы. Применение теста заменит их.
-        </p>)}
+        </StatusNotice>)}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </div>
   </Modal>;

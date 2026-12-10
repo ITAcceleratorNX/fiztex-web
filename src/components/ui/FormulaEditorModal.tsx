@@ -10,6 +10,7 @@ import { checkFormulas, hasBlockingProblem } from '@/lib/formulaChecks';
 import { FORMULA_PROFILES, type FormulaProfile } from '@/lib/formulaProfiles';
 import catalog from '@/lib/formulaCatalog.json';
 import { hasForbiddenCommand, stripPlaceholders } from '@/lib/mathMarkup';
+import { StatusNotice } from './StatusNotice';
 
 /**
  * Визуальный редактор одной формулы (ТЗ §4: «знание LaTeX от учителя не требуется»).
@@ -304,7 +305,7 @@ export function FormulaEditorModal({
             <p className="text-13 text-muted">{display ? 'На отдельной строке — удобно для длинной реакции, системы или матрицы.' : 'Внутри текста задания, рядом с обычными словами.'}</p>
           </div>
           {!forbidden && trimmed && problems.length > 0 && <p role="alert" className="text-sm text-red-700">{problems.map(problem => problem.message).join('; ')}</p>}
-          {forbidden && <p role="alert" className="rounded-xl bg-danger-bg p-3 text-sm text-red-700">В формуле есть команда, которую нельзя показывать ученику (макросы и загрузка внешних файлов). Уберите её.</p>}
+          {forbidden && <StatusNotice tone="error">В формуле есть команда, которую нельзя показывать ученику (макросы и загрузка внешних файлов). Уберите её.</StatusNotice>}
           {trimmed && !invalid && <p className="text-sm text-muted">Формула готова. Нажмите «Вставить формулу».</p>}
         </aside>
       </div>

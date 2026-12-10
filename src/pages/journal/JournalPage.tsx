@@ -495,9 +495,9 @@ function JournalTab({
     <div className="flex flex-col gap-3">
       {/* В доп. просмотре оценки здесь не выставляют — приглашение к этому было бы неправдой. */}
       {!readOnly && !hasAnyMarks(rows) && (
-        <p role="status" className="rounded-lg bg-info-bg p-4 text-13 text-info-fg">
+        <StatusNotice>
           Оценок пока нет. Откройте урок по дате в заголовке таблицы, чтобы выставить первые оценки.
-        </p>
+        </StatusNotice>
       )}
       <div className="card overflow-hidden p-0">
         <JournalTable
@@ -797,15 +797,15 @@ function FinalsTab({
       {banner && (banner.tone === 'warning' ? (
         <StatusNotice tone="warning"><strong>{banner.strong}</strong> {banner.text}</StatusNotice>
       ) : (
-        <p role="status" className="rounded-lg bg-info-bg p-4 text-13 text-info-fg">{banner.text}</p>
+        <StatusNotice>{banner.text}</StatusNotice>
       ))}
       {missingResults && missingResults.students > 0 && (
-        <p role="status" className="rounded-lg bg-info-bg p-4 text-13 text-info-fg">
+        <StatusNotice>
           Итог за {scope} не посчитан у {missingResults.students} из {rows.length}{' '}
           {pluralRu(rows.length, ['ученика', 'учеников', 'учеников'])}
           {missingResults.components.length > 0 ? `: нет ${missingResults.components.join(', ')}` : ': нет работ'}.
           {' '}Внесите работы на уроках или, если обязательная работа не сдана, выберите «Временно не аттестован».
-        </p>
+        </StatusNotice>
       )}
       <div className="card overflow-hidden p-0">
         <QuarterFinalsTable
@@ -880,9 +880,7 @@ function FinalsTab({
       />
 
       {error && (
-        <p className="whitespace-pre-line rounded-xl bg-danger-bg px-4 py-3 text-13 font-semibold text-red-600">
-          {error}
-        </p>
+        <StatusNotice tone="error" className="whitespace-pre-line">{error}</StatusNotice>
       )}
 
       {canManage && (

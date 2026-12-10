@@ -23,6 +23,7 @@ import {
   QUESTION_DIFFICULTY_LABELS,
   buildEnableGenerationRequest,
 } from '@/lib/testQuestions';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 type GenQuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
 
@@ -205,9 +206,9 @@ export function TestGenerateModal({
       {isGenerating || job?.status === 'FAILED' ? (
         <div className="space-y-4">
           {job?.status === 'FAILED' ? (
-            <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+            <StatusNotice tone="error">
               {job.errorMessage ?? 'Генерация завершилась с ошибкой'}
-            </div>
+            </StatusNotice>
           ) : (
             <div className="flex flex-col items-center gap-4 py-10 text-center">
               <Spinner className="h-8 w-8" />
@@ -241,9 +242,9 @@ export function TestGenerateModal({
       ) : (
         <form id="test-generate-form" onSubmit={onSubmit} className="space-y-5">
           {error && (
-            <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+            <StatusNotice tone="error">
               {error}
-            </div>
+            </StatusNotice>
           )}
 
           {jobHistory && jobHistory.length > 0 && (

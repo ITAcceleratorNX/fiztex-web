@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { FileDropzone } from '@/components/ui/FileDropzone';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { Modal } from '@/components/ui/Modal';
 import { MultiSelect } from '@/components/ui/MultiSelect';
-import { NoticeBar } from '@/components/ui/NoticeBar';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { useToast } from '@/context/ToastContext';
 import {
   useCheckSchoolTextbookDuplicate,
@@ -315,16 +314,15 @@ export function AssignTextbookModal({
             </Field>
 
             {duplicate && (
-              <NoticeBar tone="warning" icon={<AlertTriangle className="mt-px size-4 text-brand-500" />}>
-                <p>Такой файл уже есть в каталоге школы: «{duplicate.title}».</p>
+              <StatusNotice tone="warning" title={`Такой файл уже есть в каталоге школы: «${duplicate.title}»`}>
                 <button
                   type="button"
                   onClick={() => pickExisting(duplicate)}
-                  className="mt-1.5 font-medium text-navy-700 underline transition hover:text-navy-800"
+                  className="font-medium text-navy-700 underline transition hover:text-navy-800"
                 >
                   Назначить его вместо загрузки
                 </button>
-              </NoticeBar>
+              </StatusNotice>
             )}
 
             <Field label="Предмет" required error={shown(errors.subject)}>

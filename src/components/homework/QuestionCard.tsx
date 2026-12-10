@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { DifficultyFlag, DifficultyPicker } from '@/components/ui/DifficultyFlag';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import type { FormulaProfile } from '@/lib/formulaProfiles';
@@ -31,6 +32,9 @@ export function QuestionCard({
   onImageBusyChange,
   embeds,
   invalidEmbedId,
+  onDifficultyChange,
+  difficultyLocked = false,
+  onAnalyzeDifficulty,
 }: {
   question: QuestionDraft;
   profile?: FormulaProfile;
@@ -50,6 +54,18 @@ export function QuestionCard({
   embeds?: ContentEmbed[] | null;
   /** Вставка в тексте этого вопроса, которую сервер отклонил при сохранении. */
   invalidEmbedId?: string | null;
+  /**
+   * Уровень сложности (TEST-GEN-002). Без обработчика уровня на карточке нет вовсе —
+   * заготовки рабочего пространства его не показывают.
+   */
+  onDifficultyChange?: (difficulty: QuestionDraft['difficulty']) => void;
+  /**
+   * Вопросы закрыты (вариант открыт учениками), а уровень — нет: он не участвует ни в
+   * проверке, ни в баллах, и правится отдельной командой.
+   */
+  difficultyLocked?: boolean;
+  /** «Определить ИИ» для одного вопроса. */
+  onAnalyzeDifficulty?: () => void;
 }) {
   const invalid = messages.length > 0;
   const formulaProblems = checkFormulas([
@@ -73,6 +89,7 @@ export function QuestionCard({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold text-slate-800">Вопрос {index + 1}</span>
           {question.aiGenerated && <AiGeneratedBadge />}
+          {onDifficultyChange && <DifficultyFlag difficulty={question.difficulty} source={question.difficultySource} />}
         </div>
         {!readOnly && (
           <div className="flex items-center gap-1">
@@ -145,6 +162,25 @@ export function QuestionCard({
           />
         </Field>
       </div>
+
+      {onDifficultyChange && (
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <Field label="Сложность" hint="Баллы и содержание от уровня не меняются">
+            <DifficultyPicker
+              value={question.difficulty}
+              disabled={difficultyLocked}
+              onChange={onDifficultyChange}
+              label={`Сложность вопроса ${index + 1}`}
+            />
+          </Field>
+          {onAnalyzeDifficulty && (
+            <Button type="button" variant="secondary" size="sm" icon={<Sparkles className="size-4" />}
+              onClick={onAnalyzeDifficulty} disabled={difficultyLocked}>
+              Определить ИИ
+            </Button>
+          )}
+        </div>
+      )}
 
       <div className="mt-4">
         <Field label="Текст вопроса" required>

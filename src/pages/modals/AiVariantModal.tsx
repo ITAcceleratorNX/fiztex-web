@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { MathText } from '@/components/ui/MathText';
 import { Button } from '@/components/ui/Button';
@@ -8,6 +8,7 @@ import { useAiQuestionVariant } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import { questionToRequest, type QuestionDraft } from '@/lib/testQuestions';
 import type { QuestionRequest } from '@/lib/types';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 
 /**
  * Предпросмотр варианта вопроса «Было / Вариант AI».
@@ -106,9 +107,9 @@ export function AiVariantModal({
           <p className="text-xs text-slate-400">Обычно занимает 5–15 секунд.</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 ring-1 ring-red-100">
+        <StatusNotice tone="error">
           {error}
-        </div>
+        </StatusNotice>
       ) : variant && original ? (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -139,10 +140,9 @@ export function AiVariantModal({
             </div>
           )}
 
-          <div className="flex gap-2 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-800 ring-1 ring-amber-100">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <StatusNotice tone="warning">
             <p>Проверьте пересчитанный ответ — AI может ошибиться в вычислениях.</p>
-          </div>
+          </StatusNotice>
         </div>
       ) : null}
     </Modal>

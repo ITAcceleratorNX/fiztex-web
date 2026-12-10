@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Field';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
-import { NoticeBar } from '@/components/ui/NoticeBar';
+import { StatusNotice } from '@/components/ui/StatusNotice';
 import { AiJobProgress } from '@/components/ui/AiJobProgress';
 import { Markdown } from '@/components/ui/Markdown';
 import { LoadingBlock, EmptyBlock } from '@/components/ui/StateBlock';
@@ -102,9 +102,9 @@ export function SurveyAiAnalysisTab({
               </header>
 
               {isStale && (
-                <NoticeBar tone="soft">
+                <StatusNotice tone="warning">
                   Появились новые ответы после этого анализа — результат мог устареть.
-                </NoticeBar>
+                </StatusNotice>
               )}
 
               <Markdown source={analysis?.resultMarkdown} skipLeadingHeading />

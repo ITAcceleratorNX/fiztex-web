@@ -37,8 +37,12 @@ export const testTemplateApi = {
     request<void>(`${root}/${id}?confirmDetach=${(dependencies.activeApplications ?? 0) > 0}`, {
       method: 'DELETE', headers: dependencies.revision ? { 'If-Match': dependencies.revision } : undefined,
     }),
-  target: (homeworkId: number, signal?: AbortSignal) =>
-    request<TestTemplateTarget>(`/homework/${homeworkId}/test-template`, { signal }),
+  /** `variantId` — вариант многовариантного теста (TEST-GEN-002); без него сервер берёт единственный. */
+  target: (homeworkId: number, signal?: AbortSignal, variantId?: number | null) =>
+    request<TestTemplateTarget>(
+      `/homework/${homeworkId}/test-template${variantId != null ? `?variantId=${variantId}` : ''}`,
+      { signal },
+    ),
   apply: (homeworkId: number, body: Schema<'HomeworkTestTemplateApplyRequest'>, key: string) =>
     request<Schema<'HomeworkTestTemplateApplicationView'>>(`/homework/${homeworkId}/test-template`, {
       method: 'POST', headers: { 'Idempotency-Key': key }, body,
