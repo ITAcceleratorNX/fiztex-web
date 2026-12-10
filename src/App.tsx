@@ -20,7 +20,6 @@ import { ResultsPage } from '@/pages/ResultsPage';
 import { ResultReviewPage } from '@/pages/ResultReviewPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { SubjectMaterialsPage } from '@/pages/SubjectMaterialsPage';
-import { AiTestsPage } from '@/pages/AiTestsPage';
 import { SurveysPage } from '@/pages/SurveysPage';
 import { SurveyDetailPage } from '@/pages/SurveyDetailPage';
 import { HomeworkListPage } from '@/pages/homework/HomeworkListPage';
@@ -28,6 +27,7 @@ import { ActionJournalPage } from '@/pages/action-journal/ActionJournalPage';
 import { JournalPage } from '@/pages/journal/JournalPage';
 import { GradingPolicyPage } from '@/platform/pages/grading/GradingPolicyPage';
 import { TextbooksPage } from '@/pages/textbooks/TextbooksPage';
+import { SchoolTextbooksPage } from '@/pages/textbooks/SchoolTextbooksPage';
 import { FeedbackPage } from '@/pages/feedback/FeedbackPage';
 import { ServiceRequestsPage } from '@/pages/service/ServiceRequestsPage';
 import { ServiceRequestCardPage } from '@/pages/service/ServiceRequestCardPage';
@@ -265,6 +265,7 @@ export function App() {
         {/* Политика оценивания (GRADES-003): веса ФО/СОР/СОЧ, пороги, вес экзамена. */}
         <Route path={ROUTES.gradingPolicy} element={<GradingPolicyPage />} />
         <Route path={ROUTES.textbooks} element={<TextbooksPage />} />
+        <Route path={ROUTES.schoolTextbooks} element={<SchoolTextbooksPage />} />
         <Route path={ROUTES.workspace} element={<WorkspaceHomePage />} />
         <Route path="/workspace/ktp" element={<KtpListPage />} />
         <Route path="/workspace/ktp/imports/:importId" element={<KtpImportPage />} />
@@ -292,7 +293,9 @@ export function App() {
             чужой профиль отсюда не открыть. Поэтому он и не попадает ни в один
             ролевой список разделов (`isRouteAllowedForRole` разрешает его отдельно). */}
         <Route path={ROUTES.profile} element={<ProfilePage />} />
-        <Route path="/ai-tests" element={<AiTestsPage />} />
+        {/* Раздела «AI-тесты» больше нет: генерация — кнопка вступительного теста. Старые
+            ссылки ведут в список приёма. */}
+        <Route path="/ai-tests" element={<Navigate to="/admissions?tab=tests" replace />} />
         {/* Кабинет психолога (PSYCHOLOGIST-002) — страницы опросов под своей вывеской:
             психологический тест это опрос психолога, и бэкенд сам отдаёт психологу только
             его опросы (origin), а школьные ему не видны. */}

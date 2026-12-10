@@ -21,7 +21,7 @@ describe('Вход и восстановление (Figma phyztex 2243:30309, 22
   });
 
   it('ученик: сведения строками, действия и примечание', () => {
-    render(<StudentAccessCard accountId={5} pinSet onChanged={() => {}} />);
+    render(<StudentAccessCard accountId={5} accountStatus="ACTIVE" pinSet onChanged={() => {}} />);
 
     const facts = screen.getByText('Способ входа').closest('dl') as HTMLElement;
     expect(within(facts).getByText('Код и PIN')).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe('Вход и восстановление (Figma phyztex 2243:30309, 22
   });
 
   it('без PIN сбрасывать нечего', () => {
-    render(<StudentAccessCard accountId={5} pinSet={false} onChanged={() => {}} />);
+    render(<StudentAccessCard accountId={5} accountStatus="ACTIVE" pinSet={false} onChanged={() => {}} />);
 
     expect(screen.getByText('Не создан')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Сбросить PIN' })).toBeDisabled();
@@ -41,7 +41,7 @@ describe('Вход и восстановление (Figma phyztex 2243:30309, 22
 
   it('перевыпуск спрашивает подтверждение и показывает код один раз', async () => {
     const onChanged = vi.fn();
-    render(<StudentAccessCard accountId={5} pinSet onChanged={onChanged} />);
+    render(<StudentAccessCard accountId={5} accountStatus="ACTIVE" pinSet onChanged={onChanged} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Перевыпустить' }));
     const dialog = screen.getByRole('dialog');
@@ -66,5 +66,20 @@ describe('Вход и восстановление (Figma phyztex 2243:30309, 22
     render(<ParentAccessCard accountId={7} accountStatus="NOT_ACTIVATED" onChanged={() => {}} />);
 
     expect(screen.getByText('Не задан')).toBeInTheDocument();
+  });
+
+  it('заблокированному и архивному сброс не предлагается', () => {
+    const { unmount } = render(
+      <StudentAccessCard accountId={5} accountStatus="BLOCKED" pinSet onChanged={() => {}} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Перевыпустить' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Сбросить PIN' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Сначала разблокируйте его/)).toBeInTheDocument();
+    unmount();
+
+    render(<ParentAccessCard accountId={7} accountStatus="ARCHIVED" onChanged={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Выдать код' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Выдать пароль' })).not.toBeInTheDocument();
+    expect(screen.getByText(/в архиве/)).toBeInTheDocument();
   });
 });

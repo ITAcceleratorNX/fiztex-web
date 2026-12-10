@@ -12,15 +12,12 @@ export function TestFormModal({
   open,
   onClose,
   test,
-  aiTest = false,
 }: {
   open: boolean;
   onClose: () => void;
   test: Test | null;
-  /** When true, creates/updates an AI test (useAiGeneration=true). */
-  aiTest?: boolean;
 }) {
-  const f = useTestForm({ active: open, test, aiTest, onSaved: onClose });
+  const f = useTestForm({ active: open, test, onSaved: onClose });
 
   return (
     <>
@@ -28,12 +25,8 @@ export function TestFormModal({
         open={open}
         onClose={onClose}
         size="lg"
-        title={f.isEdit ? 'Редактировать тест' : aiTest ? 'Новый AI-тест' : 'Новый вступительный тест'}
-        subtitle={
-          aiTest
-            ? 'Тест по учебным материалам с генерацией вопросов через AI.'
-            : 'Создайте карточку теста и добавьте вопросы вручную. Для тестов по материалам с AI используйте раздел «AI-тесты».'
-        }
+        title={f.isEdit ? 'Редактировать тест' : 'Новый вступительный тест'}
+        subtitle="Создайте карточку теста, затем добавьте вопросы вручную, импортом или генерацией по материалам предмета."
         footer={
           <>
             <Button variant="secondary" onClick={onClose} disabled={f.pending}>
@@ -90,7 +83,7 @@ export function TestFormModal({
                 ))}
               </Select>
             </Field>
-            <Field label="Класс" required hint={aiTest ? 'Для кого предназначен тест' : undefined}>
+            <Field label="Класс" required>
               <Select value={f.form.grade} onChange={(e) => f.set('grade', e.target.value)}>
                 <option value="">Выберите класс</option>
                 {applicantGradeOptions(f.form.grade).map((g) => (

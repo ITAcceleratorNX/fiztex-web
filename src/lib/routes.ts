@@ -44,6 +44,8 @@ export const ROUTES = {
   homework: '/homework',
   /** Учебники учителя: назначения классам и загрузка в библиотеку (LIBRARY-BE-001). */
   textbooks: '/textbooks',
+  /** Учебники школы — каталог и назначения классам, раздел администрации (V179). */
+  schoolTextbooks: '/admin/textbooks',
   /** Личная библиотека и папки учителя. */
   workspace: '/workspace',
   workspaceSection: (code: string) => `/workspace/sections/${encodeURIComponent(code)}`,

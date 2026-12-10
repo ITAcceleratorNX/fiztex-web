@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { ClassTextbookSelect } from '@/components/workspace/ClassTextbookSelect';
 import { WorkspaceMaterialPickerModal } from '@/components/workspace/WorkspaceMaterialPickerModal';
 import { Button } from '@/components/ui/Button';
 import { Field, Select, TextArea, TextInput } from '@/components/ui/Field';
@@ -12,9 +13,10 @@ import { SummaryDocument } from '@/components/ui/SummaryDocument';
 import { usePreparationAiOverview, usePreparationAiSource, useStartPreparationAiGeneration, useUploadWorkspaceFile } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
 import type { SummaryContent } from '@/lib/lessonSummaryApi';
-import type { PreparationAiRequest } from '@/lib/lessonPreparationApi';
+import type { AiSourceRef, PreparationAiRequest } from '@/lib/lessonPreparationApi';
 import { validatePages } from '@/lib/summaryPages';
 import type { WorkspaceSearchItem } from '@/lib/teacherWorkspaceApi';
+import type { ClassTextbookChoice } from '@/lib/textbookModel';
 
 const supported = /\.(pdf|docx|png|jpe?g)$/i;
 const options = [
@@ -30,6 +32,7 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
 }) {
   const [tab, setTab] = useState<SourceTab>('TEXTBOOK');
   const [source, setSource] = useState<WorkspaceSearchItem | null>(null);
+  const [classTextbook, setClassTextbook] = useState<ClassTextbookChoice | null>(null);
   const [picker, setPicker] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [from, setFrom] = useState('');
@@ -41,7 +44,10 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
   const attempt = useRef<{ body: string; key: string }>();
   const overview = usePreparationAiOverview();
   const sourceType = tab === 'TEXTBOOK' ? 'TEXTBOOK' : 'DOCUMENT';
-  const metadata = usePreparationAiSource(sourceType, source?.id ?? null);
+  // Учебник класса (каталог школы) или файл рабочего пространства — ровно один из двух.
+  const sourceRef: AiSourceRef | null = tab === 'TEXTBOOK' && classTextbook ? { bindingId: classTextbook.bindingId }
+    : source?.id != null ? { workspaceItemId: source.id } : null;
+  const metadata = usePreparationAiSource(sourceType, sourceRef);
   const upload = useUploadWorkspaceFile();
   const start = useStartPreparationAiGeneration();
   const job = overview.data?.latestJob;
@@ -55,6 +61,7 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
   function changeTab(next: SourceTab) {
     setTab(next);
     setSource(null);
+    setClassTextbook(null);
     setFile(null);
     setFrom('');
     setTo('');
@@ -83,9 +90,9 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
   }
 
   async function generate() {
-    if (source?.id == null || !metadata.data || pageError || busy || running) return;
+    if (!sourceRef || !metadata.data || pageError || busy || running) return;
     const body: PreparationAiRequest = {
-      sourceType, workspaceItemId: source.id, companionKind: kind,
+      sourceType, ...sourceRef, companionKind: kind,
       language, teacherPrompt: prompt.trim(),
       ...(metadata.data.pageNavigation && from ? { pageFrom: Number(from), pageTo: Number(to || from) } : {}),
     };
@@ -111,12 +118,12 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
 
   return <>
     <Modal open onClose={() => { if (!busy) onClose(); }} title="Создать заготовку с ИИ" size="lg"
-      subtitle="Выберите источник из рабочего пространства. Готовый конспект можно отредактировать перед сохранением."
+      subtitle="Выберите учебник класса или файл из рабочего пространства. Готовый конспект можно отредактировать перед сохранением."
       footer={<>
         <Button variant="secondary" onClick={onClose} disabled={busy}>Закрыть</Button>
         <Button icon={<Sparkles className="size-4" />} onClick={() => void generate()} loading={start.isPending}
           disabled={busy || running || overview.isPending || overview.isError || !overview.data?.aiEnabled
-            || (overview.data?.remainingCalls ?? 0) <= 0 || !source?.id || !metadata.data || Boolean(pageError)}>
+            || (overview.data?.remainingCalls ?? 0) <= 0 || !sourceRef || !metadata.data || Boolean(pageError)}>
           Сгенерировать
         </Button>
       </>}>
@@ -135,7 +142,9 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
               {upload.isPending && <LoadingBlock label="Загружаем файл…" />}
               {upload.isError && file && <Button variant="secondary" onClick={() => void uploadFile(file)}>Повторить загрузку</Button>}
             </> : <div className="space-y-2">
-              <Field label={tab === 'TEXTBOOK' ? 'Учебник' : 'Документ'} required>
+              {tab === 'TEXTBOOK' && <ClassTextbookSelect value={classTextbook}
+                onChange={(next) => { setClassTextbook(next); setSource(null); setFrom(''); setTo(''); setError(''); }} />}
+              <Field label={tab === 'TEXTBOOK' ? 'Свой учебник' : 'Документ'} required={tab !== 'TEXTBOOK'}>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button type="button" variant="secondary" onClick={() => setPicker(true)}>
                     {source ? 'Заменить источник' : 'Выбрать из рабочего пространства'}
@@ -144,7 +153,7 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
                 </div>
               </Field>
             </div>}
-            {source?.id != null && metadata.isPending && <LoadingBlock label="Проверяем источник…" />}
+            {sourceRef && metadata.isPending && <LoadingBlock label="Проверяем источник…" />}
             {metadata.isError && <ErrorBlock message={metadata.error.message} onRetry={() => void metadata.refetch()} />}
             {metadata.data?.pageNavigation && <Field label="Страницы PDF" error={pageError}
               hint={`Всего ${metadata.data.pageCount} стр. За один раз — до ${metadata.data.maxPages}. Номера страниц в файле могут отличаться от печатных.`}>
@@ -183,6 +192,6 @@ export function GenerateLessonPreparationModal({ onClose, onUse }: {
     {picker && <WorkspaceMaterialPickerModal
       usage={tab === 'TEXTBOOK' ? 'SELECT_TEXTBOOK_FOR_LESSON' : 'ATTACH_DOCUMENT_TO_LESSON'}
       type={tab === 'TEXTBOOK' ? 'TEXTBOOK' : 'DOCUMENT'} singleSelect
-      onClose={() => setPicker(false)} onConfirm={(items) => { setSource(items[0] ?? null); setFrom(''); setTo(''); setError(''); }} />}
+      onClose={() => setPicker(false)} onConfirm={(items) => { setSource(items[0] ?? null); setClassTextbook(null); setFrom(''); setTo(''); setError(''); }} />}
   </>;
 }

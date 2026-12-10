@@ -97,7 +97,6 @@ export function TestCreatePage() {
   const f = useTestForm({
     active: true,
     test: null,
-    aiTest: false,
     onSaved: (saved) => navigate(`/admissions/tests/${saved.id}`, { replace: true }),
   });
 

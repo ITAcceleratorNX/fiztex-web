@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, FileUp, ListChecks, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeft, FileUp, FolderOpen, ListChecks, Pencil, Sparkles, Trash2, UserPlus } from 'lucide-react';
 import { useDeleteTest, useTest, useChangeAssignmentVersion } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +13,8 @@ import { LoadingBlock, ErrorBlock, EmptyBlock } from '@/components/ui/StateBlock
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { TestFormModal } from '@/pages/modals/TestFormModal';
 import { TestImportModal } from '@/pages/modals/TestImportModal';
+import { TestGenerateModal } from '@/pages/modals/TestGenerateModal';
+import { DraftReviewBanner } from '@/components/ui/DraftReviewBanner';
 import { AssignModal } from '@/pages/modals/AssignModal';
 import { AssignSuccessModal } from '@/pages/modals/AssignSuccessModal';
 import { formatDate, formatDateTime, pluralRu } from '@/lib/format';
@@ -94,6 +96,7 @@ export function TestDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [generateOpen, setGenerateOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [assignSuccessCount, setAssignSuccessCount] = useState<number | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -152,6 +155,21 @@ export function TestDetailPage() {
               >
                 <Trash2 className="h-4 w-4" />
               </button>
+              <Link
+                to={`/subjects/${test.subjectId}/materials`}
+                title="Материалы предмета для генерации"
+                aria-label={`Материалы предмета «${test.subjectName}»`}
+                className="rounded-xl p-2.5 text-slate-400 transition hover:bg-white hover:text-slate-700"
+              >
+                <FolderOpen className="h-4 w-4" />
+              </Link>
+              <Button
+                variant="secondary"
+                icon={<Sparkles className="h-4 w-4" />}
+                onClick={() => setGenerateOpen(true)}
+              >
+                Сгенерировать вопросы
+              </Button>
               <Button
                 variant="secondary"
                 icon={<FileUp className="h-4 w-4" />}
@@ -184,6 +202,19 @@ export function TestDetailPage() {
               Текущая версия: v{test.currentVersionNumber ?? 1} · {formatDateTime(test.currentVersionCreatedAt)}
             </div>
           </div>
+
+          {test.draftQuestionCount > 0 && (
+            <div className="mt-6">
+              <DraftReviewBanner draftCount={test.draftQuestionCount}>
+                <Link
+                  to={`/tests/${test.id}/questions`}
+                  className="mt-2 inline-block text-xs font-semibold text-amber-900 underline"
+                >
+                  Проверить вопросы
+                </Link>
+              </DraftReviewBanner>
+            </div>
+          )}
 
           <div className="mt-8">
             <div className="mb-2 flex items-center gap-2">
@@ -289,7 +320,13 @@ export function TestDetailPage() {
             </div>
           </div>
 
-          <TestFormModal open={editOpen} onClose={() => setEditOpen(false)} test={test} aiTest={false} />
+          <TestFormModal open={editOpen} onClose={() => setEditOpen(false)} test={test} />
+          <TestGenerateModal
+            open={generateOpen}
+            onClose={() => setGenerateOpen(false)}
+            test={test}
+            onComplete={() => navigate(`/tests/${test.id}/questions`)}
+          />
           <TestImportModal
             open={importOpen}
             onClose={() => setImportOpen(false)}

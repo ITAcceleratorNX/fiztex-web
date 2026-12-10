@@ -86,8 +86,43 @@ export function columnCaption(column: GradebookColumn): { date: string; event: s
     const title = assessmentTitle(column);
     return { date, event: column.maxScore != null ? `${title} / ${column.maxScore}` : title };
   }
-  if (columnState(column) === 'LESSON_CANCELLED') return { date, event: 'Отмена' };
+  // Неактивный урок подписан так же, как действующий (Ж1): его выделяет штриховка столбца и серая
+  // дата, а причина — в подсказке над датой (`inactiveColumnHint`).
   return { date, event: column.lessonNumber != null ? `Урок ${column.lessonNumber}` : 'Урок' };
+}
+
+export type JournalColumnGroups<T> = {
+  /** «Оценки за уроки (ФО)»: уроки и задания в порядке сервера (дата, затем время). */
+  lessons: T[];
+  /** «СОР и СОЧ»: только назначенные работы, по дате проведения. */
+  works: T[];
+};
+
+/**
+ * Группы столбцов журнала (Figma `phyztex` Ж1–Ж3): СОР и СОЧ стоят не среди уроков, а отдельным
+ * блоком после всех ФО, по дате проведения.
+ *
+ * <p>Сервер ставит колонку работы сразу за её уроком (`gradebook-read-contract.md` §3), поэтому
+ * внутри блока работы сортируются заново — устойчиво: работы одного дня остаются в серверном
+ * порядке (по времени урока). Колонок здесь не прибавляется и не убывает — блок работ пуст,
+ * если назначений нет, и тогда его просто не рисуют.
+ */
+export function splitJournalColumns<T>(
+  columns: T[],
+  isWork: (column: T) => boolean,
+  dateOf: (column: T) => string | null | undefined,
+): JournalColumnGroups<T> {
+  const lessons: T[] = [];
+  const works: T[] = [];
+  for (const column of columns) (isWork(column) ? works : lessons).push(column);
+  const order = new Map(works.map((column, index) => [column, index]));
+  works.sort((a, b) => (dateOf(a) ?? '').localeCompare(dateOf(b) ?? '') || order.get(a)! - order.get(b)!);
+  return { lessons, works };
+}
+
+/** Колонка не принимает новых оценок: урок отменён, из прежней версии расписания, задание отменено. */
+export function isInactiveColumn(column: GradebookColumn): boolean {
+  return columnState(column) !== 'ACTIVE';
 }
 
 /**

@@ -5,10 +5,11 @@ import type { TestAiJob } from '@/lib/testTemplateApi';
 import { ApiError } from '@/lib/api';
 import { GenerateWorkspaceTestModal } from './GenerateWorkspaceTestModal';
 
-const state = vi.hoisted(() => ({ overview: vi.fn(), source: vi.fn(), start: vi.fn() }));
+const state = vi.hoisted(() => ({ overview: vi.fn(), source: vi.fn(), start: vi.fn(), classTextbooks: vi.fn() }));
 vi.mock('@/hooks/queries', () => ({
   useTestAiOverview: () => state.overview(),
-  usePreparationAiSource: () => state.source(),
+  usePreparationAiSource: (...args: unknown[]) => state.source(...args),
+  useClassTextbooks: (...args: unknown[]) => state.classTextbooks(...args),
   useStartTestAiGeneration: () => ({ mutateAsync: state.start, isPending: false }),
 }));
 vi.mock('@/components/workspace/WorkspaceMaterialPickerModal', () => ({
@@ -20,6 +21,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   state.overview.mockReturnValue({ data: { aiEnabled: true, remainingCalls: 10 }, refetch: vi.fn() });
   state.source.mockReturnValue({ data: undefined, isPending: false });
+  state.classTextbooks.mockReturnValue({ choices: [{ bindingId: 77, textbookId: 9, title: 'Физика 7 (каталог)',
+    subjectName: 'Физика', format: 'PDF', classes: '7А, 7Б' }], isPending: false, isError: false, refetch: vi.fn() });
   state.start.mockResolvedValue({ id: 5, status: 'PENDING' });
 });
 
@@ -78,7 +81,7 @@ describe('GenerateWorkspaceTestModal', () => {
     state.source.mockReturnValue({ data: { pageNavigation: true, pageCount: 100, maxPages: 30 } });
     renderModal();
     await user.click(screen.getByRole('radio', { name: 'По учебнику' }));
-    await user.click(screen.getByRole('button', { name: 'Выбрать из рабочего пространства' }));
+    await user.click(screen.getByRole('button', { name: 'Свой учебник из рабочего пространства' }));
     await user.click(screen.getByRole('button', { name: 'Выбрать учебник' }));
     expect(screen.getByRole('button', { name: 'Сгенерировать' })).toBeDisabled();
     await user.type(screen.getByRole('spinbutton', { name: 'Со страницы' }), '5');
@@ -87,6 +90,25 @@ describe('GenerateWorkspaceTestModal', () => {
     await waitFor(() => expect(state.start).toHaveBeenCalledWith({ body: expect.objectContaining({
       sourceType: 'TEXTBOOK', workspaceItemId: 12, pageFrom: 5, pageTo: 10,
     }), key: expect.any(String) }));
+  });
+
+  it('учебник класса из каталога школы уходит по назначению вместе со страницами', async () => {
+    const user = userEvent.setup();
+    state.source.mockImplementation((_type: unknown, ref: unknown) => ({
+      data: ref ? { pageNavigation: true, pageCount: 120, maxPages: 30 } : undefined, isPending: false }));
+    renderModal();
+    await user.click(screen.getByRole('radio', { name: 'По учебнику' }));
+    expect(state.classTextbooks).toHaveBeenCalledWith(1);
+    await user.click(screen.getByRole('button', { name: 'Учебник класса' }));
+    await user.click(screen.getByRole('option', { name: /Физика 7 \(каталог\)/ }));
+    expect(state.source).toHaveBeenLastCalledWith('TEXTBOOK', { bindingId: 77 });
+    await user.type(screen.getByRole('spinbutton', { name: 'Со страницы' }), '40');
+    await user.type(screen.getByRole('spinbutton', { name: 'По страницу' }), '44');
+    await user.click(screen.getByRole('button', { name: 'Сгенерировать' }));
+    await waitFor(() => expect(state.start).toHaveBeenCalled());
+    const body = state.start.mock.calls[0][0].body;
+    expect(body).toMatchObject({ sourceType: 'TEXTBOOK', bindingId: 77, pageFrom: 40, pageTo: 44 });
+    expect(body).not.toHaveProperty('workspaceItemId');
   });
 
   it('восстанавливает готовый результат и переносит его только по кнопке', async () => {

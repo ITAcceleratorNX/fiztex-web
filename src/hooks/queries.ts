@@ -3,7 +3,7 @@ import { attestationSettingsApi } from '@/lib/attestationSettingsApi';
 import { createPeriod, updatePeriod } from '@/platform/services/periods';
 import type { CreatePeriodInput, UpdatePeriodInput } from '@/platform/types';
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { ktpApi, type KtpReadScope, type KtpListFilters, type KtpRemovalTarget } from '@/lib/ktpApi';
 import { runningKtp } from '@/lib/ktpModel';
 import { parentCommentsApi, type PublishParentComment } from '@/lib/parentCommentsApi';
@@ -16,7 +16,7 @@ import {
 import {
   kspApi, kspJobRunning, type KspExportFormat, type KspGenerateRequest, type KspJob, type KspSaveRequest, type KspView,
 } from '@/lib/kspApi';
-import { ApiError, api, pageQuery, request, type CopyTestRequest } from '@/lib/api';
+import { ApiError, api, pageQuery, request } from '@/lib/api';
 import { accessRequestsApi, type AccessRequestFilters } from '@/lib/accessRequestsApi';
 import { teacherAccessCodesApi } from '@/lib/teacherAccessCodesApi';
 import { accessJournalApi, type AccessJournalFilters } from '@/lib/accessJournalApi';
@@ -81,7 +81,10 @@ import {
   lessonTextbooksApi,
   teacherTextbooksApi,
   textbookBindingsApi,
+  schoolTextbooksApi,
+  schoolTextbookBindingsApi,
   type BindingFilters,
+  type CatalogFilters,
   type SelectLessonTextbookRequest,
 } from '@/lib/textbooksApi';
 import {
@@ -104,7 +107,8 @@ import type { Schema } from '@/lib/apiSchemas';
 import { notificationCenterApi } from '@/lib/notificationCenterApi';
 import { teacherWorkspaceApi, type WorkspaceSearchQuery } from '@/lib/teacherWorkspaceApi';
 import { testTemplateApi, type TestAiOverview, type TestAiRequest } from '@/lib/testTemplateApi';
-import { lessonPreparationApi, type PreparationAiOverview, type PreparationAiRequest } from '@/lib/lessonPreparationApi';
+import { lessonPreparationApi, type AiSourceRef, type PreparationAiOverview, type PreparationAiRequest } from '@/lib/lessonPreparationApi';
+import { classTextbookChoices, defaultYear, todayIso } from '@/lib/textbookModel';
 import {
   teacherRequestsApi,
   TEACHER_REQUEST_PAGE_SIZE,
@@ -195,7 +199,7 @@ export const keys = {
   lessonPreparationCopyPreview: (lessonId: number, targetId: number) =>
     ['lessons', lessonId, 'preparation-copy', targetId] as const,
   preparationAiOverview: ['teacher-workspace', 'preparation-ai', 'overview'] as const,
-  preparationAiSource: (type: string, id: number) => ['teacher-workspace', 'preparation-ai', 'source', type, id] as const,
+  preparationAiSource: (type: string, source: AiSourceRef | null) => ['teacher-workspace', 'preparation-ai', 'source', type, source] as const,
   lessonSummary: (id: number, childId?: number) => ['lessons', id, 'summary', childId] as const,
   // КСП урока: всё под одним корнем — сохранение и исход задачи меняют и контекст (карточку), и документ.
   ksp: (lessonId: number) => ['lessons', lessonId, 'ksp'] as const,
@@ -236,12 +240,7 @@ export const keys = {
   studyAccessHistory: (grantId: number) => ['study-access', 'history', grantId] as const,
   studyAccessMine: ['study-access', 'mine'] as const,
   subjects: ['subjects'] as const,
-  tests: (useAiGeneration?: boolean) =>
-    useAiGeneration === true
-      ? (['tests', 'ai'] as const)
-      : useAiGeneration === false
-        ? (['tests', 'admission'] as const)
-        : (['tests', 'all'] as const),
+  tests: () => ['tests', 'all'] as const,
   test: (id: number) => ['tests', id] as const,
   testsByGrade: (grade: string) => ['tests', 'grade', grade] as const,
   testQuestions: (id: number) => ['tests', id, 'questions'] as const,
@@ -372,6 +371,9 @@ export const keys = {
   textbookBindingOptions: ['textbooks', 'binding-options'] as const,
   teacherTextbookCard: (id: number) => ['textbooks', 'card', id] as const,
   textbookBindings: (filters: BindingFilters | null) => ['textbooks', 'bindings', filters] as const,
+  schoolTextbookOptions: ['textbooks', 'school', 'options'] as const,
+  schoolTextbookBindings: (filters: BindingFilters | null) => ['textbooks', 'school', 'bindings', filters] as const,
+  schoolTextbookCatalog: (filters: CatalogFilters) => ['textbooks', 'school', 'catalog', filters] as const,
   lessonTextbooks: (lessonId: number) => ['lessons', lessonId, 'textbooks'] as const,
   // Ежемесячная обратная связь учителя (monthly-feedback-contract §7). Листы месяца лежат под
   // общим префиксом: закрытие месяца снимает `editable` сразу у всех.
@@ -969,11 +971,11 @@ export function usePreparationAiOverview(enabled = true) {
   });
 }
 
-export function usePreparationAiSource(type: NonNullable<PreparationAiRequest['sourceType']>, id: number | null) {
+export function usePreparationAiSource(type: NonNullable<PreparationAiRequest['sourceType']>, source: AiSourceRef | null) {
   return useQuery({
-    queryKey: keys.preparationAiSource(type, id ?? 0),
-    queryFn: ({ signal }) => lessonPreparationApi.aiSource(type, id!, signal),
-    enabled: id != null,
+    queryKey: keys.preparationAiSource(type, source),
+    queryFn: ({ signal }) => lessonPreparationApi.aiSource(type, source!, signal),
+    enabled: source != null,
     retry: false,
     staleTime: 60_000,
   });
@@ -1475,10 +1477,14 @@ export function useSubjects() {
 }
 
 // ---- Tests ----
-export function useTests(useAiGeneration?: boolean) {
+/**
+ * Все тесты приёма. Прежние «AI-тесты» — те же вступительные тесты, у которых включена
+ * генерация (`useAiGeneration`); отдельного списка у них больше нет.
+ */
+export function useTests() {
   return useQuery({
-    queryKey: keys.tests(useAiGeneration),
-    queryFn: ({ signal }) => api.listTests(useAiGeneration, signal),
+    queryKey: keys.tests(),
+    queryFn: ({ signal }) => api.listTests(undefined, signal),
   });
 }
 
@@ -1514,17 +1520,6 @@ export function useCreateTest() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['tests'] });
       qc.invalidateQueries({ queryKey: keys.subjects });
-    },
-  });
-}
-
-/** Копия AI-теста во вступительные. Списки обеих вкладок живут под ключом `tests` — сбрасываем оба. */
-export function useCopyTest() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: CopyTestRequest }) => api.copyTest(id, body),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['tests'] });
     },
   });
 }
@@ -3587,11 +3582,37 @@ export function useTextbookBindings(filters: BindingFilters | null) {
 }
 
 /**
- * Общий хвост команд над назначениями. Назначение меняет не только таблицу: у уроков класса
+ * Учебники, назначенные классам учителя (по предмету или все), — источник генерации и вложение
+ * задания. Год — текущий из `/options`: назначения прошлого года к сегодняшней работе не относятся.
+ */
+export function useClassTextbooks(subjectId?: number) {
+  const options = useTextbookBindingOptions();
+  const yearId = defaultYear(options.data)?.id;
+  const bindings = useTextbookBindings(yearId != null ? { academicYearId: yearId, subjectId } : null);
+  const choices = useMemo(() => classTextbookChoices(bindings.data, todayIso()), [bindings.data]);
+  return {
+    choices,
+    isPending: options.isPending || (yearId != null && bindings.isPending),
+    isError: options.isError || bindings.isError,
+    refetch: () => { void (options.isError ? options.refetch() : bindings.refetch()); },
+  };
+}
+
+export function useAttachClassTextbookToHomework() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ homeworkId, bindingId }: { homeworkId: number; bindingId: number }) =>
+      textbookBindingsApi.attachToHomework(homeworkId, bindingId),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['homework'] }); },
+  });
+}
+
+/**
+ * Общий хвост команд над учебниками школы. Назначение меняет не только таблицу: у уроков класса
  * меняется список доступных учебников и `LessonView.textbookCount`, поэтому сбрасываются и
  * уроки — они перечитаются при следующем открытии карточки.
  */
-function useTextbookBindingCommand<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
+function useTextbookCommand<TVars, TResult>(mutationFn: (vars: TVars) => Promise<TResult>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
@@ -3602,25 +3623,83 @@ function useTextbookBindingCommand<TVars, TResult>(mutationFn: (vars: TVars) => 
   });
 }
 
-/** Загрузка в библиотеку. Таблицу не трогает: учебник без назначения в ней не виден. */
+/**
+ * Загрузка в личную библиотеку («Рабочее пространство → Учебники»). Учебник становится
+ * материалом рабочего пространства, поэтому перечитываются его списки.
+ */
 export function useUploadTextbook() {
-  return useMutation({ mutationFn: teacherTextbooksApi.upload });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: teacherTextbooksApi.upload,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['teacher-workspace'] });
+    },
+  });
 }
 
 export function useCheckTextbookDuplicate() {
   return useMutation({ mutationFn: (sha256: string) => teacherTextbooksApi.duplicateCheck(sha256) });
 }
 
+// ---- Школьный каталог учебников (V179) ----
+
+export function useSchoolTextbookOptions(enabled = true) {
+  return useQuery({
+    queryKey: keys.schoolTextbookOptions,
+    queryFn: ({ signal }) => schoolTextbookBindingsApi.options(signal),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSchoolTextbookBindings(filters: BindingFilters | null) {
+  return useQuery({
+    queryKey: keys.schoolTextbookBindings(filters),
+    queryFn: ({ signal }) => schoolTextbookBindingsApi.list(filters as BindingFilters, signal),
+    enabled: filters != null,
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useSchoolTextbookCatalog(filters: CatalogFilters, enabled = true) {
+  return useQuery({
+    queryKey: keys.schoolTextbookCatalog(filters),
+    queryFn: ({ signal }) => schoolTextbooksApi.list(filters, signal),
+    enabled,
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useUploadSchoolTextbook() {
+  return useTextbookCommand(schoolTextbooksApi.upload);
+}
+
+export function useCheckSchoolTextbookDuplicate() {
+  return useMutation({ mutationFn: (sha256: string) => schoolTextbooksApi.duplicateCheck(sha256) });
+}
+
+export function useArchiveSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.archive(textbookId));
+}
+
+export function useRestoreSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.restore(textbookId));
+}
+
+export function useDeleteSchoolTextbook() {
+  return useTextbookCommand((textbookId: number) => schoolTextbooksApi.remove(textbookId));
+}
+
 export function useCreateTextbookBindings() {
-  return useTextbookBindingCommand(textbookBindingsApi.create);
+  return useTextbookCommand(schoolTextbookBindingsApi.create);
 }
 
 export function useTerminateTextbookBinding() {
-  return useTextbookBindingCommand((bindingId: number) => textbookBindingsApi.terminate(bindingId));
+  return useTextbookCommand((bindingId: number) => schoolTextbookBindingsApi.terminate(bindingId));
 }
 
 export function useDeleteTextbookBinding() {
-  return useTextbookBindingCommand((bindingId: number) => textbookBindingsApi.remove(bindingId));
+  return useTextbookCommand((bindingId: number) => schoolTextbookBindingsApi.remove(bindingId));
 }
 
 export function useLessonTextbooks(lessonId: number | null, enabled = true) {

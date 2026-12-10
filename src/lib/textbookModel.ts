@@ -4,6 +4,8 @@ import type {
   BindingOptionsYear,
   CreateBindingsRequest,
   LessonTextbook,
+  SchoolYearOption,
+  Textbook,
   TextbookBinding,
 } from '@/lib/textbooksApi';
 import { pluralRu } from '@/lib/format';
@@ -99,17 +101,23 @@ export function todayIso(now: Date = new Date()): string {
 
 export type Option = { value: string; label: string };
 
+/** Общее у учительских и школьных опций: годы с периодами и признаком «текущий». */
+type YearLike = { id?: number; current?: boolean; periods?: { id?: number; current?: boolean }[] };
+
 /** Год, на котором открывается форма и таблица: текущий, а не первый попавшийся. */
-export function defaultYear(options: BindingOptions | undefined): BindingOptionsYear | undefined {
+export function defaultYear<Y extends YearLike>(options: { years?: Y[] } | undefined): Y | undefined {
   const years = options?.years ?? [];
   return years.find((year) => year.current) ?? years[0];
 }
 
-export function findYear(options: BindingOptions | undefined, yearId: number | null | undefined) {
+export function findYear<Y extends YearLike>(
+  options: { years?: Y[] } | undefined,
+  yearId: number | null | undefined,
+): Y | undefined {
   return options?.years?.find((year) => year.id === yearId);
 }
 
-export function defaultPeriodId(year: BindingOptionsYear | undefined): number | undefined {
+export function defaultPeriodId(year: YearLike | undefined): number | undefined {
   const periods = year?.periods ?? [];
   return (periods.find((period) => period.current) ?? periods[0])?.id;
 }
@@ -133,6 +141,21 @@ export function subjectOptions(year: BindingOptionsYear | undefined, classIds: n
   return [...seen].map(([id, name]) => ({ value: String(id), label: name }));
 }
 
+/** Все предметы, которые учитель ведёт хоть в одном году, — для загрузки личного учебника. */
+export function teacherSubjectOptions(options: BindingOptions | undefined): Option[] {
+  const seen = new Map<number, string>();
+  for (const year of options?.years ?? []) {
+    for (const assignment of year.assignments ?? []) {
+      if (assignment.subjectId != null && !seen.has(assignment.subjectId)) {
+        seen.set(assignment.subjectId, assignment.subjectName ?? '');
+      }
+    }
+  }
+  return [...seen]
+    .map(([id, name]) => ({ value: String(id), label: name }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+}
+
 /** Классы, где учитель ведёт выбранный предмет; без предмета — все его классы. */
 export function classOptions(year: BindingOptionsYear | undefined, subjectId: number | null): Option[] {
   const seen = new Map<number, string>();
@@ -143,6 +166,51 @@ export function classOptions(year: BindingOptionsYear | undefined, subjectId: nu
   }
   return [...seen].map(([id, name]) => ({ value: String(id), label: name }));
 }
+
+/**
+ * Классы года для назначения администрацией — все действующие, по порядку параллелей,
+ * который отдал сервер. Предмет здесь не сужает список: он равен предмету учебника, а
+ * учебник по предмету назначают любому классу школы.
+ */
+export function schoolClassOptions(year: SchoolYearOption | undefined): Option[] {
+  return (year?.classes ?? [])
+    .filter((item) => item.id != null)
+    .map((item) => ({ value: String(item.id), label: item.name ?? '' }));
+}
+
+/** Классы параллели одним нажатием: «все 5-е» — обычный способ раздать учебник. */
+export function gradeGroups(year: SchoolYearOption | undefined): { grade: string; classIds: number[] }[] {
+  const groups = new Map<string, number[]>();
+  for (const item of year?.classes ?? []) {
+    if (item.id == null || !item.grade) continue;
+    groups.set(item.grade, [...(groups.get(item.grade) ?? []), item.id]);
+  }
+  return [...groups].map(([grade, classIds]) => ({ grade, classIds }));
+}
+
+/**
+ * Что можно сделать с учебником каталога. Удаляется только ни разу не назначенный: у
+ * назначенного есть история уроков, его убирают в архив. Заблокированный администрацией
+ * через «Учебники учителей» здесь не трогается.
+ */
+export function catalogActions(textbook: Pick<Textbook, 'status' | 'totalBindingCount'>): {
+  archive: boolean;
+  restore: boolean;
+  remove: boolean;
+} {
+  const active = textbook.status === 'ACTIVE';
+  return {
+    archive: active,
+    restore: textbook.status === 'ARCHIVED',
+    remove: textbook.status !== 'BLOCKED' && (textbook.totalBindingCount ?? 0) === 0,
+  };
+}
+
+export const TEXTBOOK_STATUS_LABEL: Record<string, string> = {
+  ACTIVE: 'Используется',
+  ARCHIVED: 'В архиве',
+  BLOCKED: 'Заблокирован',
+};
 
 /** Значение «весь год» в поле периода: пустой список периодов = все действующие периоды года (контракт §7). */
 export const WHOLE_YEAR = 'year';
@@ -228,4 +296,52 @@ function parsePage(input: string): number | null | undefined {
   if (!trimmed) return null;
   if (!/^\d+$/.test(trimmed)) return undefined;
   return Number(trimmed);
+}
+
+// ── Учебник класса как источник ───────────────────────────────────────────────
+
+/** Учебник, назначенный классам учителя: источник генерации и вложение задания. */
+export type ClassTextbookChoice = {
+  /** Назначение, через которое учитель обращается к файлу (`bindingId` запросов). */
+  bindingId: number;
+  textbookId: number;
+  title: string;
+  subjectName: string;
+  format: TextbookBinding['textbookFormat'];
+  /** «7А, 7Б» — каким классам он назначен. */
+  classes: string;
+};
+
+/**
+ * Учебники классов учителя по предмету — по одному на учебник, а не на назначение: у параллели
+ * один и тот же файл назначен пяти классам, и пять одинаковых строк в выборе ничего не говорят.
+ * Завершённые назначения не предлагаются. Обращение идёт через действующее назначение, если
+ * оно есть: сервер пускает по любому назначению класса учителя, но так строка не зависит от
+ * назначения, которое администратор вот-вот отменит.
+ */
+export function classTextbookChoices(bindings: TextbookBinding[] | undefined, today: string): ClassTextbookChoice[] {
+  const byTextbook = new Map<number, { choice: ClassTextbookChoice; classes: string[]; active: boolean }>();
+  for (const binding of bindings ?? []) {
+    if (binding.id == null || binding.textbookId == null) continue;
+    if (bindingRowState(binding, today).kind === 'ended') continue;
+    const label = bindingClassLabel(binding);
+    const known = byTextbook.get(binding.textbookId);
+    if (!known) {
+      byTextbook.set(binding.textbookId, {
+        choice: { bindingId: binding.id, textbookId: binding.textbookId, title: binding.textbookTitle ?? 'Учебник',
+          subjectName: binding.subjectName ?? '', format: binding.textbookFormat, classes: '' },
+        classes: label ? [label] : [],
+        active: !!binding.active,
+      });
+      continue;
+    }
+    if (label && !known.classes.includes(label)) known.classes.push(label);
+    if (binding.active && !known.active) {
+      known.choice.bindingId = binding.id;
+      known.active = true;
+    }
+  }
+  return [...byTextbook.values()]
+    .map(({ choice, classes }) => ({ ...choice, classes: classes.sort((a, b) => a.localeCompare(b, 'ru')).join(', ') }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'ru'));
 }

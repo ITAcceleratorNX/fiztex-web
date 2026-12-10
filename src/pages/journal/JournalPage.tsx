@@ -76,6 +76,7 @@ import {
 } from '@/lib/journalModel';
 import { finalScaleCaption, missingResultsSummary, weightsCaption } from '@/lib/gradingModel';
 import { JournalFilters, type JournalWindow } from './JournalFilters';
+import { JournalLegend } from './JournalLegend';
 import { JournalTable, type ScoreEditor } from './JournalTable';
 import { PeriodBreakdownModal } from './PeriodBreakdownModal';
 import { YearFinalsTab } from './YearFinalsTab';
@@ -540,7 +541,9 @@ function JournalTab({
         </StickyActionBar>
       )}
       {reasonOpen && <ScoreReasonModal busy={saveScores.isPending} onClose={() => setReasonOpen(false)} onConfirm={(reason) => void save(reason)} />}
-      <Legend policyCaption={data?.gradingPolicy ? weightsCaption(data.gradingPolicy.components) : null} />
+      <JournalLegend
+        policyCaption={data?.gradingPolicy ? `Четверть по политике оценивания: ${weightsCaption(data.gradingPolicy.components)}` : null}
+      />
       <PeriodBreakdownModal
         query={
           breakdown && query
@@ -1016,32 +1019,6 @@ function FinalsScaleNote({ finals }: { finals: ClassFinalGrades }) {
         )}
       </span>
     </p>
-  );
-}
-
-function Legend({ policyCaption }: { policyCaption: string | null }) {
-  return (
-    <div className="flex flex-wrap items-center gap-6 px-1 text-13 text-slate-500">
-      {policyCaption && (
-        <span className="flex items-center gap-2 font-medium text-slate-600">
-          Четверть по политике оценивания: {policyCaption}
-        </span>
-      )}
-      <span className="flex items-center gap-2">
-        <span className="flex size-[26px] items-center justify-center rounded-lg bg-navy-700 text-13 font-bold text-white">
-          4
-        </span>
-        Выставленная оценка
-      </span>
-      <span className="flex items-center gap-2">
-        <span className="size-4 rounded bg-navy-50" />
-        Сегодняшний урок
-      </span>
-      <span className="flex items-center gap-2">
-        <span className="text-13 font-semibold text-slate-400">01.09</span>
-        Урок отменён или из прежней версии расписания — оценки сохранены, новые не ставятся
-      </span>
-    </div>
   );
 }
 

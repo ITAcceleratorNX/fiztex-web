@@ -1,5 +1,4 @@
 import { useEffect, useState, type FocusEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { ExternalLink, Library } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { EntryCard } from '@/components/ui/EntryCard';
@@ -7,7 +6,6 @@ import { Select, TextInput } from '@/components/ui/Field';
 import { useToast } from '@/context/ToastContext';
 import { useClearLessonTextbook, useLessonTextbooks, useSelectLessonTextbook } from '@/hooks/queries';
 import { ApiError } from '@/lib/api';
-import { ROUTES } from '@/lib/routes';
 import { openTextbookFile, textbookFileName } from '@/lib/textbookFile';
 import { lessonTextbookLabel, parsePageRange } from '@/lib/textbookModel';
 import { lessonTextbooksApi, type LessonTextbook, type LessonTextbooks } from '@/lib/textbooksApi';
@@ -100,11 +98,9 @@ function TextbookPicker({ lessonId, data }: { lessonId: number; data: LessonText
 
   if (available.length === 0 && !selected) {
     return (
+      // Назначает администрация (V179): ссылки «Назначить» у учителя нет — ему туда нельзя.
       <p className="text-sm text-slate-400">
-        На дату урока классу не назначено ни одного учебника.{' '}
-        <Link to={ROUTES.textbooks} className="font-semibold text-navy-700 hover:text-navy-800">
-          Назначить учебник
-        </Link>
+        На дату урока классу не назначено ни одного учебника. Учебники классам назначает администрация школы.
       </p>
     );
   }

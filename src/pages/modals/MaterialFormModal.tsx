@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput, TextArea } from '@/components/ui/Field';
-import { Toggle } from '@/components/ui/Toggle';
 import { useUpdateMaterial } from '@/hooks/queries';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
@@ -25,7 +24,6 @@ export function MaterialFormModal({
   const [title, setTitle] = useState('');
   const [topic, setTopic] = useState('');
   const [description, setDescription] = useState('');
-  const [visibleToStudents, setVisibleToStudents] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,7 +31,6 @@ export function MaterialFormModal({
       setTitle(material.title);
       setTopic(material.topic ?? '');
       setDescription(material.description ?? '');
-      setVisibleToStudents(material.visibleToStudents);
       setError(null);
     }
   }, [open, material]);
@@ -53,7 +50,6 @@ export function MaterialFormModal({
           title: title.trim(),
           topic: topic.trim() || null,
           description: description.trim() || null,
-          visibleToStudents,
         },
       });
       toast.success('Материал обновлён');
@@ -95,11 +91,6 @@ export function MaterialFormModal({
         <Field label="Описание" hint="Необязательно">
           <TextArea value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
-        <Toggle
-          checked={visibleToStudents}
-          onChange={setVisibleToStudents}
-          label="Виден ученикам"
-        />
       </form>
     </Modal>
   );

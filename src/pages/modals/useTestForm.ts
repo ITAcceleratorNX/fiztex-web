@@ -39,14 +39,11 @@ function emptyState(): TestFormState {
 export function useTestForm({
   active,
   test,
-  aiTest = false,
   onSaved,
 }: {
   /** Whether this form instance is currently shown (modal `open`, or `true` for a page). */
   active: boolean;
   test: Test | null;
-  /** When true, creates/updates an AI test (useAiGeneration=true). */
-  aiTest?: boolean;
   onSaved: (saved: Test) => void;
 }) {
   const isEdit = Boolean(test);
@@ -119,7 +116,8 @@ export function useTestForm({
       maxAttempts: Number(form.maxAttempts) || 1,
       shuffleQuestions: form.shuffleQuestions,
       shuffleOptions: form.shuffleOptions,
-      useAiGeneration: aiTest ? true : test?.useAiGeneration ?? false,
+      // Генерацию включает её первый запуск (`buildEnableGenerationRequest`), форма флаг только сохраняет.
+      useAiGeneration: test?.useAiGeneration ?? false,
       versionStrategy,
     };
   }
@@ -132,7 +130,7 @@ export function useTestForm({
         toast.success(versionStrategy === 'NEW_VERSION' ? 'Создана новая версия теста' : 'Тест обновлён');
       } else {
         saved = await create.mutateAsync(buildBody());
-        toast.success(aiTest ? 'Тест создан' : 'Карточка теста создана. Теперь добавьте вопросы.');
+        toast.success('Карточка теста создана. Теперь добавьте вопросы.');
       }
       setDecisionOpen(false);
       onSaved(saved);

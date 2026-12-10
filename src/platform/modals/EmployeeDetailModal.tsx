@@ -21,6 +21,7 @@ import {
 } from '@/lib/employeesModel';
 import { statusChip } from '@/lib/serviceRequestsModel';
 import { ACCOUNT_STATUS_LABELS, ROLE_LABELS } from '../labels';
+import { accessResetUnavailableReason } from '../accessResetModel';
 import type { PlatformUser } from '../types';
 import { StatusNotice } from '@/components/ui/StatusNotice';
 
@@ -76,6 +77,8 @@ export function EmployeeDetailModal({
 
   const blockable = canBlock(employee.status);
   const unblockable = canUnblock(employee.status);
+  // Сброс у заблокированного снял бы блокировку, у архивного — вернул бы из архива.
+  const resetUnavailable = accessResetUnavailableReason(employee.status);
   // Смена роли — только между тремя служебными (SERVICE-BE-008 §1): психологу это
   // не предложено вовсе, а не выключенной кнопкой — бэкенд его как источник/цель отклонит.
   // Роль архивного аккаунта менять нечего: бэкенд отвечает отказом, и предлагать это
@@ -97,7 +100,8 @@ export function EmployeeDetailModal({
           <Button
             variant="ghost"
             onClick={onResetAccess}
-            disabled={pending}
+            disabled={pending || resetUnavailable != null}
+            title={resetUnavailable ?? undefined}
             icon={<KeyRound className="size-4" />}
           >
             Сбросить доступ

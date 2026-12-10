@@ -7,6 +7,7 @@ import { Field, TextInput, Select } from '@/components/ui/Field';
 import { EmptyBlock, LoadingBlock, Spinner } from '@/components/ui/StateBlock';
 import {
   useGenerateTest,
+  useUpdateTest,
   useGenerationJob,
   useGenerationJobs,
   useMaterials,
@@ -17,7 +18,11 @@ import { pluralRu } from '@/lib/format';
 import { useToast } from '@/context/ToastContext';
 import { ApiError } from '@/lib/api';
 import type { GenerationJobStatus, QuestionDifficulty, Test } from '@/lib/types';
-import { QUESTION_DIFFICULTIES, QUESTION_DIFFICULTY_LABELS } from '@/lib/testQuestions';
+import {
+  QUESTION_DIFFICULTIES,
+  QUESTION_DIFFICULTY_LABELS,
+  buildEnableGenerationRequest,
+} from '@/lib/testQuestions';
 import { StatusNotice } from '@/components/ui/StatusNotice';
 
 type GenQuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
@@ -49,6 +54,7 @@ export function TestGenerateModal({
   const navigate = useNavigate();
   const toast = useToast();
   const generate = useGenerateTest();
+  const enableGeneration = useUpdateTest();
   const { data: materials, isLoading: materialsLoading } = useMaterials(test.subjectId);
 
   const [selectedMaterialIds, setSelectedMaterialIds] = useState<Set<number>>(new Set());
@@ -65,6 +71,7 @@ export function TestGenerateModal({
   const { data: job } = useGenerationJob(open ? jobId : null);
   const { data: jobHistory } = useGenerationJobs(open ? test.id : null);
   const readyMaterials = (materials ?? []).filter((m) => m.status === 'READY');
+  const starting = generate.isPending || enableGeneration.isPending;
   const isGenerating = jobId != null && job?.status !== 'DONE' && job?.status !== 'FAILED';
 
   useEffect(() => {
@@ -135,6 +142,10 @@ export function TestGenerateModal({
 
     setError(null);
     try {
+      // Первая генерация у вступительного теста: сервер пускает её только с флагом.
+      if (!test.useAiGeneration) {
+        await enableGeneration.mutateAsync({ id: test.id, body: buildEnableGenerationRequest(test) });
+      }
       const result = await generate.mutateAsync({
         testId: test.id,
         body: {
@@ -169,14 +180,14 @@ export function TestGenerateModal({
       <span className="text-xs text-slate-400">Генерация выполняется…</span>
     ) : (
       <>
-        <Button variant="secondary" onClick={onClose} disabled={generate.isPending}>
+        <Button variant="secondary" onClick={onClose} disabled={starting}>
           Отмена
         </Button>
         <Button
           form="test-generate-form"
           type="submit"
           icon={<Sparkles className="h-4 w-4" />}
-          loading={generate.isPending}
+          loading={starting}
           disabled={readyMaterials.length === 0}
         >
           Сгенерировать

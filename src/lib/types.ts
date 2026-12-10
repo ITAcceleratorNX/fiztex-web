@@ -322,6 +322,10 @@ export interface Material {
   mimeType: string;
   fileSize: number;
   status: MaterialStatus;
+  /**
+   * Мёртвый флаг сервера: материалы предмета нигде не показываются ученикам
+   * (`listVisibleToStudents` не вызывается), поэтому в интерфейсе его нет.
+   */
   visibleToStudents: boolean;
   createdAt: string;
   errorMessage: string | null;
@@ -331,7 +335,6 @@ export interface MaterialUpdateRequest {
   title?: string;
   description?: string | null;
   topic?: string | null;
-  visibleToStudents?: boolean;
 }
 
 export interface MaterialDownloadResponse {

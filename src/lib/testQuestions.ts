@@ -231,6 +231,22 @@ export function validateQuestions(questions: QuestionDraft[], minScore?: number)
   return null;
 }
 
+/**
+ * Запрос, который разрешает тесту генерацию по материалам.
+ *
+ * Бэкенд запускает генерацию только у теста с `useAiGeneration` (`TestGenerationService`).
+ * Отдельного раздела «AI-тесты» больше нет: генерация — кнопка вступительного теста, и флаг
+ * включается при первой генерации. Вопросы не передаются — сервер их не трогает; при назначениях
+ * версия остаётся текущей, иначе сервер потребовал бы выбора стратегии.
+ */
+export function buildEnableGenerationRequest(test: Test): TestRequest {
+  return {
+    ...buildTestRequest(test, [], test.assignmentCount > 0 ? 'KEEP_CURRENT' : undefined),
+    useAiGeneration: true,
+    questions: undefined,
+  };
+}
+
 export function buildTestRequest(
   test: Test,
   questions: QuestionRequest[],

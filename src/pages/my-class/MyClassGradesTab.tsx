@@ -11,7 +11,7 @@ import type { Schema } from '@/lib/apiSchemas';
 import { cx } from '@/lib/format';
 import { gradeValueLabel } from '@/lib/gradesModel';
 import { COMPONENT_SHORT, componentsByCode, formatPercent, resultStatusHint } from '@/lib/gradingModel';
-import { formatAverage, shortDate } from '@/lib/journalModel';
+import { formatAverage, shortDate, splitJournalColumns } from '@/lib/journalModel';
 import {
   buildMyClassJournal,
   workCellLabel,
@@ -214,9 +214,17 @@ function JournalBody({
 /**
  * Итоговые колонки закреплены справа, ФИО — слева: оценок в четверти бывает несколько
  * десятков, и без закрепления средний и итог уезжали бы за горизонтальную прокрутку.
+ *
+ * <p>Группы столбцов — как в журнале учителя (Figma `phyztex` Ж1): «Оценки за уроки (ФО)»,
+ * «СОР и СОЧ» отдельным блоком на тёплом фоне по дате работы, итоги. Разделитель групп — 2 px,
+ * внутри групп тонкая сетка. Границы рисуют клетки (`border-separate`): у закреплённой клетки
+ * при `border-collapse` граница уезжала бы вместе с прокруткой.
  */
-const STICKY = 'sticky z-10 bg-surface';
-const HEAD = 'border-b border-line bg-canvas text-10 font-bold uppercase tracking-filter';
+const STICKY = 'sticky z-10';
+const HEAD = 'border-b border-b-line text-10 font-bold uppercase tracking-filter';
+const CELL = 'border-b border-b-journal-grid';
+const GROUP_EDGE = 'border-l-2 border-l-slate-200';
+const GRID_EDGE = 'border-l border-l-journal-grid';
 
 function JournalTable({
   classId,
@@ -235,24 +243,62 @@ function JournalTable({
   showFinals: boolean;
 }) {
   const byPercent = policy != null;
-  const resultEdge = showFinals ? 'right-60 border-x' : 'right-0 border-l';
+  const groups = splitJournalColumns(columns, (column) => column.work != null, (column) => column.date);
+  const ordered = [...groups.lessons, ...groups.works];
+  const edgeOf = (column: JournalColumn): string | false => {
+    if (column === groups.lessons[0]) return false;
+    if (column === groups.works[0]) return groups.lessons.length > 0 ? GROUP_EDGE : false;
+    return GRID_EDGE;
+  };
+  const finalsEdge = ordered.length > 0 ? GROUP_EDGE : false;
+  const resultRight = showFinals ? 'right-60' : 'right-0';
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-max border-collapse text-sm">
+      <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
-            <th scope="col" className={cx(STICKY, HEAD, 'left-0 w-44 min-w-44 border-r px-4 py-3 text-left text-slate-400')}>
+            <th
+              rowSpan={2}
+              scope="col"
+              className={cx(STICKY, HEAD, 'left-0 z-20 bg-canvas w-44 min-w-44 border-r-2 border-r-slate-200 px-4 py-3 text-left text-slate-400')}
+            >
               ФИО ученика
             </th>
-            {columns.map((column) => (
+            {groups.lessons.length > 0 && (
+              <th
+                scope="colgroup"
+                colSpan={groups.lessons.length}
+                className={cx(GROUP_HEAD, 'bg-canvas', groups.lessons.length > CENTERED_GROUP_MAX ? 'text-left' : 'text-center')}
+              >
+                {/* Длинная группа держит подпись у ФИО — центр полусотни уроков за краем окна. */}
+                {groups.lessons.length > CENTERED_GROUP_MAX
+                  ? <span className="sticky left-44 px-4">Оценки за уроки (ФО)</span>
+                  : 'Оценки за уроки (ФО)'}
+              </th>
+            )}
+            {groups.works.length > 0 && (
+              <th
+                scope="colgroup"
+                colSpan={groups.works.length}
+                className={cx(GROUP_HEAD, 'bg-brand-50 text-center', groups.lessons.length > 0 && GROUP_EDGE)}
+              >
+                СОР и СОЧ
+              </th>
+            )}
+            <th scope="colgroup" colSpan={showFinals ? 2 : 1} className={cx(GROUP_HEAD, STICKY, 'right-0 bg-canvas text-center', finalsEdge)}>
+              Итоги за {noun}
+            </th>
+          </tr>
+          <tr>
+            {ordered.map((column) => (
               <th
                 key={column.key}
                 scope="col"
-                className={cx(HEAD, 'w-14 min-w-14 border-r px-1 py-2 text-center font-semibold',
-                  isSummative(column.kind) && 'bg-info-bg')}
+                className={cx(HEAD, 'w-14 min-w-14 px-1 py-2 text-center font-semibold', edgeOf(column),
+                  column.work ? 'bg-brand-50' : isSummative(column.kind) ? 'bg-info-bg' : 'bg-canvas')}
               >
                 <span className="block text-slate-400">{shortDate(column.date)}</span>
-                <span className={cx('block normal-case', isSummative(column.kind) ? 'text-navy-700' : 'font-normal text-slate-500')}>
+                <span className={cx('block whitespace-nowrap normal-case', isSummative(column.kind) ? 'text-navy-700' : 'font-normal text-slate-500')}>
                   {column.work ? workTitle(column) : columnEvent(column.kind)}
                 </span>
               </th>
@@ -260,13 +306,13 @@ function JournalTable({
             <th
               scope="col"
               title={byPercent ? weightsTitle(policy) : `Средний балл шкальных оценок за ${noun}`}
-              className={cx(STICKY, HEAD, resultEdge, 'w-20 min-w-20 px-2 py-3 text-center text-ink')}
+              className={cx(STICKY, HEAD, resultRight, finalsEdge, 'bg-canvas w-20 min-w-20 px-2 py-3 text-center text-ink')}
             >
               <span className="block">{byPercent ? 'Итог, %' : 'Ср. балл'}</span>
               {!showFinals && <span className="block font-normal normal-case text-slate-500">за {noun}</span>}
             </th>
             {showFinals && (
-              <th scope="col" className={cx(STICKY, HEAD, 'right-0 w-60 min-w-60 px-2 py-3 text-center text-ink')}>
+              <th scope="col" className={cx(STICKY, HEAD, GRID_EDGE, 'right-0 bg-canvas w-60 min-w-60 px-2 py-3 text-center text-ink')}>
                 Итог за {noun}
               </th>
             )}
@@ -274,21 +320,21 @@ function JournalTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.studentProfileId} className="border-b border-line last:border-b-0">
+            <tr key={row.studentProfileId} className="[&:last-child>*]:border-b-0">
               <th
                 scope="row"
                 title={row.fullName}
-                className={cx(STICKY, 'left-0 w-44 min-w-44 max-w-44 truncate border-r border-line px-4 py-2 text-left text-xs font-medium text-ink')}
+                className={cx(STICKY, CELL, 'left-0 bg-surface w-44 min-w-44 max-w-44 truncate border-r-2 border-r-slate-200 px-4 py-2 text-left text-xs font-medium text-ink')}
               >
                 {row.shortName}
               </th>
-              {columns.map((column) => {
+              {ordered.map((column) => {
                 const grades = row.cells.get(column.key) ?? [];
                 if (column.work) {
                   const result = row.works.get(column.key);
                   const label = workCellLabel(result, column.work.maxScore);
                   return (
-                    <td key={column.key} className="border-r border-line bg-info-bg px-1 py-2 text-center align-middle">
+                    <td key={column.key} className={cx(CELL, edgeOf(column), 'bg-brand-50 px-1 py-2 text-center align-middle')}>
                       {result?.notTaken ? (
                         <span title="Не выполнял работу" className="mx-auto inline-flex h-6 min-w-8 items-center justify-center rounded-lg bg-slate-100 px-1 text-xs font-semibold text-slate-500">
                           н/в
@@ -304,7 +350,7 @@ function JournalTable({
                 return (
                   <td
                     key={column.key}
-                    className={cx('border-r border-line px-1 py-2 text-center align-middle',
+                    className={cx(CELL, edgeOf(column), 'px-1 py-2 text-center align-middle',
                       isSummative(column.kind) && 'bg-info-bg')}
                   >
                     {grades.length > 0 ? (
@@ -326,7 +372,7 @@ function JournalTable({
                   </td>
                 );
               })}
-              <td className={cx(STICKY, resultEdge, 'w-20 min-w-20 border-line px-2 py-2 text-center text-13 font-bold text-ink')}>
+              <td className={cx(STICKY, CELL, resultRight, finalsEdge, 'bg-surface w-20 min-w-20 px-2 py-2 text-center text-13 font-bold text-ink')}>
                 {byPercent ? <PercentCell row={row} /> : (
                   <span title={averageTitle(row)} className={cx(row.result?.averageGrade == null && 'font-normal text-slate-400')}>
                     {formatAverage(row.result?.averageGrade)}
@@ -334,7 +380,7 @@ function JournalTable({
                 )}
               </td>
               {showFinals && (
-                <td className={cx(STICKY, 'right-0 w-60 min-w-60 px-2 py-2 text-center')}>
+                <td className={cx(STICKY, CELL, GRID_EDGE, 'right-0 bg-surface w-60 min-w-60 px-2 py-2 text-center')}>
                   {row.finals.length > 0 ? (
                     <span className="flex items-center justify-center gap-1">
                       {row.finals.map((final) => (
@@ -358,6 +404,10 @@ function JournalTable({
     </div>
   );
 }
+
+/** Заголовок группы столбцов: подпись капсом и линия под ней. */
+const CENTERED_GROUP_MAX = 10;
+const GROUP_HEAD = 'h-8 whitespace-nowrap border-b-1.5 border-b-slate-300 px-2 text-10 font-bold uppercase tracking-filter text-slate-500';
 
 function averageTitle(row: JournalRow): string {
   const count = row.result?.scaleGradeCount ?? 0;

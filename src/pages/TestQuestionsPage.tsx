@@ -376,8 +376,8 @@ export function TestQuestionsPage() {
     () => violationsByQuestionIndex(activationViolations),
     [activationViolations],
   );
-  const isAi = test?.useAiGeneration === true;
-  const showDraftUi = isAi;
+  // Черновики приносят генерация и импорт; у теста без генерации они бывают после импорта.
+  const showDraftUi = test?.useAiGeneration === true || (test?.draftQuestionCount ?? 0) > 0;
 
   useEffect(() => {
     userEditedRef.current = false;

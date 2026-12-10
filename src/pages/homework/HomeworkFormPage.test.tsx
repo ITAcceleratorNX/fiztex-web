@@ -15,6 +15,8 @@ const listHomework = vi.fn();
 const useLesson = vi.fn();
 const listLessons = vi.fn();
 const myWeek = vi.fn();
+const attachToHomework = vi.fn();
+const classTextbooks = vi.fn();
 
 vi.mock('@/lib/homeworkApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/homeworkApi')>();
@@ -40,8 +42,17 @@ vi.mock('@/lib/lessonsApi', async (importOriginal) => {
   };
 });
 
+vi.mock('@/lib/textbooksApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/textbooksApi')>();
+  return {
+    ...actual,
+    textbookBindingsApi: { attachToHomework: (...args: unknown[]) => attachToHomework(...args) },
+  };
+});
+
 vi.mock('@/hooks/queries', () => ({
   useLesson: (...args: unknown[]) => useLesson(...args),
+  useClassTextbooks: (...args: unknown[]) => classTextbooks(...args),
   keys: { lesson: (id: number) => ['lesson', id] },
 }));
 
@@ -100,6 +111,11 @@ beforeEach(() => {
   myWeek.mockResolvedValue({
     lessons: [{ classId: 7, className: '7А', subjectId: 3, subjectName: 'Математика' }],
   });
+  attachToHomework.mockReset();
+  attachToHomework.mockResolvedValue({ id: 8 });
+  classTextbooks.mockReset();
+  classTextbooks.mockReturnValue({ choices: [{ bindingId: 77, textbookId: 9, title: 'Алгебра 7',
+    subjectName: 'Математика', format: 'PDF', classes: '7А' }], isPending: false, isError: false, refetch: vi.fn() });
   useLesson.mockReset();
   useLesson.mockReturnValue({
     data: { id: 5, classId: 7, subjectId: 3, className: '7А', subjectName: 'Математика', date: '2026-10-15' },
@@ -187,6 +203,21 @@ describe('HomeworkFormPage — срок сдачи', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Открыть черновик' }));
     expect(create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HomeworkFormPage — учебник класса', () => {
+  it('учебник из каталога школы добавляется к заданию по назначению после создания', async () => {
+    renderForm();
+    await fillRequiredFields();
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить учебник класса' }));
+    expect(classTextbooks).toHaveBeenCalledWith(3);
+    await userEvent.click(screen.getByRole('button', { name: 'Учебник класса' }));
+    await userEvent.click(screen.getByRole('option', { name: /Алгебра 7/ }));
+    expect(screen.getByRole('button', { name: 'Убрать Алгебра 7' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'До следующего урока' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Создать черновик' }));
+    await vi.waitFor(() => expect(attachToHomework).toHaveBeenCalledWith(42, 77));
   });
 });
 

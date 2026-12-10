@@ -338,6 +338,7 @@ export function StudentProfilePage() {
             {/* Доступ — отдельной карточкой справа: это действия, а не сведения. */}
             <StudentAccessCard
               accountId={accountId}
+              accountStatus={detail.accountStatus}
               pinSet={Boolean(detail.pinSet)}
               onChanged={() => void reload(true)}
             />
